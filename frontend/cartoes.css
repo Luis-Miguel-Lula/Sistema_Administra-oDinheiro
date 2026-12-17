@@ -1,0 +1,440 @@
+.resumo-cartoes {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 20px;
+  margin: 28px 0;
+}
+
+.resumo-card {
+  background: #fff;
+  padding: 24px;
+  border-radius: 14px;
+  border: 1px solid #e8eee9;
+}
+
+.resumo-card span {
+  color: #718078;
+  font-size: 14px;
+}
+
+.resumo-card h2 {
+  margin-top: 12px;
+  color: #176b45;
+  font-size: 25px;
+}
+
+.secao-cartoes {
+  margin-top: 35px;
+}
+
+.titulo-secao {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 20px;
+}
+
+.titulo-secao h2 {
+  font-size: 21px;
+}
+
+.titulo-secao span {
+  color: #718078;
+  font-size: 14px;
+}
+
+.lista-cartoes {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 20px;
+}
+
+.cartao-item {
+  background: #fff;
+  border: 1px solid #e8eee9;
+  border-radius: 16px;
+  padding: 22px;
+  box-shadow: 0 3px 12px rgba(0, 0, 0, 0.03);
+}
+
+.cartao-item.inativo {
+  opacity: 0.65;
+}
+
+.cartao-visual {
+  background: linear-gradient(135deg, #145c3c, #269365);
+  color: white;
+  padding: 22px;
+  border-radius: 13px;
+  min-height: 145px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  margin-bottom: 20px;
+}
+
+.cartao-visual .cartao-nome {
+  font-size: 17px;
+  font-weight: 600;
+}
+
+.cartao-visual .digitos {
+  letter-spacing: 3px;
+  font-size: 15px;
+}
+
+.cartao-visual .bandeira {
+  text-align: right;
+  font-size: 13px;
+}
+
+.cartao-info {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  margin: 12px 0;
+  font-size: 14px;
+}
+
+.cartao-info span:first-child {
+  color: #718078;
+}
+
+.cartao-info strong {
+  color: #24372d;
+}
+
+.progresso-container {
+  background: #edf2ee;
+  height: 9px;
+  border-radius: 10px;
+  overflow: hidden;
+  margin: 12px 0 7px;
+}
+
+.progresso-barra {
+  height: 100%;
+  background: #21966a;
+  border-radius: 10px;
+  transition: width 0.3s;
+}
+
+.acoes-cartao {
+  display: flex;
+  gap: 10px;
+  margin-top: 20px;
+}
+
+.acoes-cartao button {
+  flex: 1;
+  padding: 10px;
+  border-radius: 8px;
+  border: none;
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.btn-editar {
+  background: #e9f5ee;
+  color: #176b45;
+}
+
+.btn-desativar {
+  background: #fff0ed;
+  color: #c34c3d;
+}
+
+.btn-principal {
+  background: #176b45;
+  color: white;
+  border: none;
+  padding: 12px 19px;
+  border-radius: 9px;
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.btn-principal:hover {
+  background: #105638;
+}
+
+.btn-secundario {
+  background: #edf1ee;
+  color: #34483c;
+  border: none;
+  padding: 12px 18px;
+  border-radius: 9px;
+  cursor: pointer;
+}
+
+.modal {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.5);
+  z-index: 1000;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+
+.modal.aberto {
+  display: flex;
+}
+
+.modal-conteudo {
+  background: white;
+  width: 100%;
+  max-width: 520px;
+  padding: 28px;
+  border-radius: 16px;
+  max-height: 90vh;
+  overflow-y: auto;
+}
+
+.modal-topo {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 25px;
+}
+
+.modal-topo p {
+  color: #718078;
+  font-size: 14px;
+  margin-top: 5px;
+}
+
+.btn-fechar {
+  background: none;
+  border: none;
+  font-size: 28px;
+  cursor: pointer;
+  color: #718078;
+}
+
+.campo {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 17px;
+}
+
+.campo label {
+  font-size: 14px;
+  font-weight: 600;
+  color: #34483c;
+}
+
+.campo input,
+.campo select {
+  width: 100%;
+  padding: 12px;
+  border: 1px solid #dce5de;
+  border-radius: 8px;
+  outline: none;
+  font-size: 14px;
+  background: white;
+}
+
+.campo input:focus,
+.campo select:focus {
+  border-color: #21966a;
+}
+
+.campos-duplos {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 15px;
+}
+
+.modal-acoes {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 25px;
+}
+
+.mensagem {
+  font-size: 14px;
+  margin-top: 10px;
+}
+
+.mensagem.erro {
+  color: #c0392b;
+}
+
+.mensagem.sucesso {
+  color: #176b45;
+}
+
+.vazio,
+.carregando {
+  color: #718078;
+  padding: 25px;
+  text-align: center;
+  grid-column: 1 / -1;
+}
+
+.status-cartao {
+  display: inline-block;
+  font-size: 12px;
+  padding: 5px 9px;
+  border-radius: 20px;
+  background: #e9f5ee;
+  color: #176b45;
+}
+
+.status-cartao.inativo {
+  background: #fff0ed;
+  color: #c34c3d;
+}
+
+@media (max-width: 850px) {
+  .resumo-cartoes {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 600px) {
+  .campos-duplos {
+    grid-template-columns: 1fr;
+  }
+  .modal-conteudo {
+    padding: 20px;
+  }
+}
+
+/* SEÇÕES DE COMPRAS E FATURAS */
+
+.secao-financeira {
+  margin-top: 38px;
+}
+
+.secao-financeira .titulo-secao p {
+  color: #718078;
+  font-size: 14px;
+  margin-top: 6px;
+}
+
+.tabela-container {
+  width: 100%;
+  overflow-x: auto;
+  background: #fff;
+  border: 1px solid #e8eee9;
+  border-radius: 14px;
+}
+
+.tabela-container table {
+  width: 100%;
+  border-collapse: collapse;
+  min-width: 720px;
+}
+
+.tabela-container th,
+.tabela-container td {
+  padding: 16px;
+  text-align: left;
+  border-bottom: 1px solid #edf1ee;
+  font-size: 14px;
+}
+
+.tabela-container th {
+  color: #718078;
+  background: #f8faf8;
+  font-weight: 600;
+}
+
+.tabela-container td {
+  color: #34483c;
+}
+
+.tabela-container tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.lista-faturas {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 18px;
+}
+
+.fatura-card {
+  background: #fff;
+  border: 1px solid #e8eee9;
+  border-radius: 14px;
+  padding: 22px;
+}
+
+.fatura-card h3 {
+  color: #176b45;
+  margin-bottom: 8px;
+}
+
+.fatura-card .fatura-referencia {
+  color: #718078;
+  font-size: 13px;
+  margin-bottom: 18px;
+}
+
+.fatura-linha {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  margin: 12px 0;
+  font-size: 14px;
+}
+
+.fatura-linha span {
+  color: #718078;
+}
+
+.fatura-status {
+  display: inline-block;
+  border-radius: 20px;
+  padding: 6px 10px;
+  font-size: 12px;
+  background: #e9f5ee;
+  color: #176b45;
+  margin-top: 12px;
+}
+
+.fatura-status.fechada {
+  background: #fff4df;
+  color: #966313;
+}
+
+.fatura-status.paga {
+  background: #e9f5ee;
+  color: #176b45;
+}
+
+.fatura-status.cancelada {
+  background: #fff0ed;
+  color: #c34c3d;
+}
+
+.previa-parcela {
+  background: #f2f8f4;
+  color: #176b45;
+  padding: 14px;
+  border-radius: 9px;
+  font-size: 14px;
+  margin: 5px 0 16px;
+}
+
+.btn-principal:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+@media (max-width: 700px) {
+  .secao-financeira .titulo-secao {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 15px;
+  }
+  .secao-financeira .titulo-secao .btn-principal {
+    width: 100%;
+  }
+}
