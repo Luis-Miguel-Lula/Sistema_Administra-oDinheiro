@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <title>Dashboard | Gestão Financeira</title>
+
+    <link rel="stylesheet" href="dashboard.css" />
+  </head>
+
+  <body>
+    <div class="layout">
+      <aside class="sidebar">
+        <div class="marca">
+          <div class="marca-icone">MF</div>
+          <h2>Minha Gestão</h2>
+        </div>
+
+        <nav>
+          <a href="dashboard.html" class="ativo">Dashboard</a>
+          <a href="contas.html">Minhas contas</a>
+          <a href="movimentacoes.html">Movimentações</a>
+          <a href="#">Cartões</a>
+          <a href="#">Investimentos</a>
+          <a href="#">Categorias</a>
+          <a href="#">Relatórios</a>
+        </nav>
+
+        <button id="btnSair" class="botao-sair">Sair da conta</button>
+      </aside>
+
+      <main class="conteudo">
+        <header class="topo">
+          <div>
+            <h1>Dashboard</h1>
+            <p>Acompanhe sua vida financeira.</p>
+          </div>
+
+          <div class="usuario">
+            <div class="avatar" id="avatarUsuario">U</div>
+            <span id="nomeUsuario">Carregando...</span>
+          </div>
+        </header>
+
+        <section class="boas-vindas">
+          <h2>Olá, <span id="primeiroNome">usuário</span>!</h2>
+          <p>Veja como estão suas finanças.</p>
+        </section>
+
+        <section class="indicadores">
+          <article class="card saldo">
+            <p>Saldo total</p>
+            <h2 id="saldoTotal">R$ 0,00</h2>
+            <span>Nas suas contas ativas</span>
+          </article>
+
+          <article class="card">
+            <p>Receitas do mês</p>
+            <h2 id="receitasMes">R$ 0,00</h2>
+            <span>Entradas registradas</span>
+          </article>
+
+          <article class="card">
+            <p>Despesas do mês</p>
+            <h2 id="despesasMes">R$ 0,00</h2>
+            <span>Saídas registradas</span>
+          </article>
+
+          <article class="card">
+            <p>Resultado do mês</p>
+            <h2 id="resultadoMes">R$ 0,00</h2>
+            <span>Receitas menos despesas</span>
+          </article>
+        </section>
+
+        <section class="resumo">
+          <div class="painel">
+            <h3>Resumo financeiro</h3>
+
+            <div class="linha-resumo">
+              <span>Receitas</span>
+              <strong id="resumoReceitas">R$ 0,00</strong>
+            </div>
+
+            <div class="linha-resumo">
+              <span>Despesas</span>
+              <strong id="resumoDespesas">R$ 0,00</strong>
+            </div>
+
+            <div class="linha-resumo">
+              <span>Contas ativas</span>
+              <strong id="totalContas">0</strong>
+            </div>
+          </div>
+
+          <div class="painel">
+            <h3>Últimas movimentações</h3>
+
+            <div id="listaMovimentacoes">
+              <p>Carregando movimentações...</p>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <script src="dashboard.js"></script>
+  </body>
+</html>

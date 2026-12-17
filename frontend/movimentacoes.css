@@ -1,0 +1,270 @@
+.resumo-movimentacoes {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 18px;
+  margin-bottom: 35px;
+}
+
+.resumo-item {
+  background: white;
+  padding: 23px;
+  border-radius: 12px;
+  box-shadow: 0 3px 12px rgba(0, 0, 0, 0.035);
+}
+
+.resumo-item span {
+  color: #829087;
+  font-size: 14px;
+}
+
+.resumo-item h2 {
+  margin-top: 15px;
+  color: #174b31;
+  font-size: 23px;
+}
+
+.acoes-movimentacoes {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 15px;
+  margin-bottom: 25px;
+}
+
+.acoes-movimentacoes p {
+  color: #829087;
+  margin-top: 7px;
+  font-size: 14px;
+}
+
+.botoes-tipo {
+  display: flex;
+  gap: 10px;
+}
+
+.botao-receita,
+.botao-despesa {
+  border: none;
+  padding: 13px 17px;
+  border-radius: 8px;
+  cursor: pointer;
+  font-weight: bold;
+}
+
+.botao-receita {
+  background: #174b31;
+  color: white;
+}
+
+.botao-despesa {
+  background: #fceaea;
+  color: #c03939;
+}
+
+.filtros {
+  display: flex;
+  gap: 18px;
+  margin-bottom: 20px;
+}
+
+.filtros div {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.filtros label {
+  font-size: 13px;
+  font-weight: bold;
+}
+
+.filtros select {
+  min-width: 160px;
+  padding: 11px;
+  border: 1px solid #dce3dd;
+  border-radius: 8px;
+  background: white;
+}
+
+.tabela-container {
+  background: white;
+  border-radius: 12px;
+  overflow-x: auto;
+  box-shadow: 0 3px 12px rgba(0, 0, 0, 0.035);
+}
+
+.tabela-container table {
+  width: 100%;
+  border-collapse: collapse;
+  min-width: 850px;
+}
+
+.tabela-container th,
+.tabela-container td {
+  padding: 17px 14px;
+  text-align: left;
+  border-bottom: 1px solid #edf0ed;
+  font-size: 13px;
+}
+
+.tabela-container th {
+  background: #f8faf8;
+  color: #77847b;
+}
+
+.valor-positivo {
+  color: #16834a;
+  font-weight: bold;
+}
+
+.valor-negativo {
+  color: #dc4545;
+  font-weight: bold;
+}
+
+.status-mov {
+  display: inline-block;
+  padding: 6px 9px;
+  border-radius: 20px;
+  font-size: 11px;
+}
+
+.status-pago {
+  background: #e8f5ec;
+  color: #16834a;
+}
+
+.status-pendente {
+  background: #fff5df;
+  color: #a56b00;
+}
+
+.status-cancelado {
+  background: #f1f1f1;
+  color: #777;
+}
+
+.acoes-tabela {
+  display: flex;
+  gap: 7px;
+}
+
+.acoes-tabela button {
+  border: 1px solid #dce3dd;
+  background: white;
+  padding: 7px 9px;
+  border-radius: 6px;
+  cursor: pointer;
+  color: #174b31;
+}
+
+.acoes-tabela button.cancelar {
+  color: #c03939;
+}
+
+.modal-mov {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.5);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  z-index: 20;
+}
+
+.modal-mov.oculto {
+  display: none;
+}
+
+.modal-conteudo-mov {
+  background: white;
+  width: 100%;
+  max-width: 550px;
+  max-height: 90vh;
+  overflow-y: auto;
+  padding: 27px;
+  border-radius: 13px;
+}
+
+.modal-cabecalho {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 25px;
+}
+
+.modal-cabecalho button {
+  background: transparent;
+  border: none;
+  font-size: 27px;
+  cursor: pointer;
+}
+
+.modal-conteudo-mov form {
+  display: flex;
+  flex-direction: column;
+}
+
+.modal-conteudo-mov label {
+  font-weight: bold;
+  font-size: 13px;
+  margin-bottom: 7px;
+}
+
+.modal-conteudo-mov input,
+.modal-conteudo-mov select,
+.modal-conteudo-mov textarea {
+  padding: 12px;
+  margin-bottom: 17px;
+  border: 1px solid #dce3dd;
+  border-radius: 8px;
+  background: white;
+  font-family: inherit;
+}
+
+.modal-conteudo-mov textarea {
+  resize: vertical;
+}
+
+.botao-salvar-mov {
+  background: #174b31;
+  color: white;
+  border: none;
+  padding: 14px;
+  border-radius: 8px;
+  cursor: pointer;
+  font-weight: bold;
+}
+
+#mensagemMov {
+  margin-bottom: 15px;
+  color: #16834a;
+  font-size: 13px;
+}
+
+#mensagemMov.erro {
+  color: #dc2626;
+}
+
+@media (max-width: 850px) {
+  .resumo-movimentacoes {
+    grid-template-columns: 1fr;
+  }
+  .acoes-movimentacoes {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  .botoes-tipo {
+    flex-wrap: wrap;
+  }
+}
+
+@media (max-width: 550px) {
+  .filtros {
+    flex-direction: column;
+  }
+  .filtros select {
+    width: 100%;
+  }
+}

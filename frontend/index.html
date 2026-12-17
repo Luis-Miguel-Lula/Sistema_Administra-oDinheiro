@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <title>Minha Gestão Financeira</title>
+
+    <link rel="stylesheet" href="style.css" />
+  </head>
+
+  <body>
+    <main class="container">
+      <section class="card">
+        <div class="logo">
+          <span>MF</span>
+        </div>
+
+        <h1>Minha Gestão Financeira</h1>
+
+        <p class="subtitulo">Organize seu dinheiro e acompanhe sua evolução.</p>
+
+        <div class="abas">
+          <button id="abaLogin" class="aba ativa">Entrar</button>
+
+          <button id="abaCadastro" class="aba">Criar conta</button>
+        </div>
+
+        <!-- LOGIN -->
+        <form id="formLogin">
+          <label for="emailLogin">E-mail</label>
+          <input
+            type="email"
+            id="emailLogin"
+            placeholder="Seu e-mail"
+            autocomplete="email"
+            required
+          />
+
+          <label for="senhaLogin">Senha</label>
+          <input
+            type="password"
+            id="senhaLogin"
+            placeholder="Sua senha"
+            autocomplete="current-password"
+            required
+          />
+
+          <button type="submit" class="botao-principal">
+            Entrar no sistema
+          </button>
+        </form>
+
+        <!-- CADASTRO -->
+        <form id="formCadastro" class="oculto">
+          <label for="nomeCadastro">Nome completo</label>
+          <input
+            type="text"
+            id="nomeCadastro"
+            placeholder="Seu nome"
+            maxlength="100"
+            autocomplete="name"
+            required
+          />
+
+          <label for="emailCadastro">E-mail</label>
+          <input
+            type="email"
+            id="emailCadastro"
+            placeholder="Seu e-mail"
+            maxlength="150"
+            autocomplete="email"
+            required
+          />
+
+          <label for="senhaCadastro">Senha</label>
+          <input
+            type="password"
+            id="senhaCadastro"
+            placeholder="Mínimo de 8 caracteres"
+            minlength="8"
+            maxlength="72"
+            autocomplete="new-password"
+            required
+          />
+
+          <button type="submit" class="botao-principal">
+            Criar minha conta
+          </button>
+        </form>
+
+        <p id="mensagem" role="status" aria-live="polite"></p>
+      </section>
+    </main>
+
+    <script src="script.js"></script>
+  </body>
+</html>

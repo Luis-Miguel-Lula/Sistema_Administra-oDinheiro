@@ -1,0 +1,63 @@
+require("dotenv").config();
+
+const express = require("express");
+const path = require("path");
+const cookieParser = require("cookie-parser");
+const helmet = require("helmet");
+
+const { testarConexao } = require("./database");
+const authRoutes = require("./routes/auth");
+const dashboardRoutes = require("./routes/dashboard");
+const contasRoutes = require("./routes/contas");
+const lancamentosRoutes = require("./routes/lancamentos");
+const app = express();
+
+app.use(helmet());
+
+app.use(express.json({ limit: "10kb" }));
+app.use(cookieParser());
+
+// Arquivos do frontend
+app.use(express.static(path.join(__dirname, "../frontend")));
+
+// Rotas de autenticação
+app.use("/api/auth", authRoutes.router);
+app.use("/api/dashboard", dashboardRoutes);
+app.use("/api/contas", contasRoutes);
+app.use("/api/lancamentos", lancamentosRoutes);
+// Teste da API
+app.get("/api/status", (req, res) => {
+  res.json({
+    sistema: "Gestão Financeira Pessoal",
+    status: "online",
+  });
+});
+
+// Erros de rotas inexistentes
+app.use("/api", (req, res) => {
+  res.status(404).json({
+    erro: "Rota não encontrada.",
+  });
+});
+
+const PORT = process.env.PORT || 3000;
+
+async function iniciarServidor() {
+  if (!process.env.JWT_SECRET || process.env.JWT_SECRET.length < 32) {
+    throw new Error("Configure uma JWT_SECRET segura no .env");
+  }
+
+  await testarConexao();
+
+  app.listen(PORT, () => {
+    console.log("--------------------------------");
+    console.log("Sistema financeiro iniciado!");
+    console.log(`http://localhost:${PORT}`);
+    console.log("--------------------------------");
+  });
+}
+
+iniciarServidor().catch((erro) => {
+  console.error("Falha ao iniciar o sistema:", erro.message);
+  process.exit(1);
+});
