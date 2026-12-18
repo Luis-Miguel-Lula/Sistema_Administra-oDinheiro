@@ -419,3 +419,288 @@ router.post("/compras", async (req, res) => {
 });
 
 module.exports = router;
+
+// =====================================================
+// PAGAR FATURA (PARCIAL OU INTEGRAL)
+// =====================================================
+
+router.post("/faturas/:id/pagamentos", async (req, res) => {
+  const idUsuario = req.usuario.id_usuario;
+  const idFatura = Number(req.params.id);
+  const idConta = Number(req.body.id_conta);
+  const valor = String(req.body.valor_pago || "").replace(",", ".");
+  const dataPagamento =
+    req.body.data_pagamento || new Date().toISOString().slice(0, 10);
+
+  function dataValida(data) {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(data)) return false;
+
+    const dataObj = new Date(`${data}T00:00:00Z`);
+
+    return (
+      !Number.isNaN(dataObj.getTime()) &&
+      dataObj.toISOString().slice(0, 10) === data
+    );
+  }
+
+  if (
+    !Number.isInteger(idFatura) ||
+    idFatura <= 0 ||
+    !Number.isInteger(idConta) ||
+    idConta <= 0 ||
+    !/^\d+(\.\d{1,2})?$/.test(valor) ||
+    !Number.isFinite(Number(valor)) ||
+    Number(valor) <= 0 ||
+    Number(valor) > 999999999999.99 ||
+    !dataValida(dataPagamento)
+  ) {
+    return res.status(400).json({
+      erro: "Confira os dados do pagamento.",
+    });
+  }
+
+  const valorCentavos = Math.round(Number(valor) * 100);
+
+  const conexao = await pool.getConnection();
+
+  try {
+    await conexao.beginTransaction();
+
+    // 1. Localizar e bloquear a fatura
+    const [faturas] = await conexao.execute(
+      `
+        SELECT id_fatura, status
+        FROM faturas
+        WHERE id_fatura = ?
+          AND id_usuario = ?
+        FOR UPDATE
+      `,
+      [idFatura, idUsuario],
+    );
+
+    if (faturas.length === 0) {
+      throw new Error("Fatura não encontrada.");
+    }
+
+    if (faturas[0].status === "paga") {
+      throw new Error("Esta fatura já está paga.");
+    }
+
+    if (faturas[0].status === "cancelada") {
+      throw new Error("Não é possível pagar uma fatura cancelada.");
+    }
+
+    // 2. Verificar a conta bancária
+    const [contas] = await conexao.execute(
+      `
+        SELECT id_conta, saldo_inicial
+        FROM contas
+        WHERE id_conta = ?
+          AND id_usuario = ?
+          AND status = 'ativa'
+        FOR UPDATE
+      `,
+      [idConta, idUsuario],
+    );
+
+    if (contas.length === 0) {
+      throw new Error("Selecione uma conta ativa válida.");
+    }
+
+    // 3. Calcular o saldo atual da conta
+    const [saldos] = await conexao.execute(
+      `
+        SELECT
+          c.saldo_inicial
+
+          + COALESCE((
+            SELECT SUM(
+              CASE
+                WHEN l.tipo = 'receita' THEN l.valor
+                WHEN l.tipo = 'despesa' THEN -l.valor
+                ELSE 0
+              END
+            )
+            FROM lancamentos l
+            WHERE l.id_conta = c.id_conta
+              AND l.id_usuario = c.id_usuario
+              AND l.status = 'pago'
+          ), 0)
+
+          + COALESCE((
+            SELECT SUM(
+              CASE
+                WHEN t.id_conta_destino = c.id_conta
+                  THEN t.valor
+                WHEN t.id_conta_origem = c.id_conta
+                  THEN -t.valor
+                ELSE 0
+              END
+            )
+            FROM transferencias t
+            WHERE t.id_usuario = c.id_usuario
+              AND (
+                t.id_conta_destino = c.id_conta
+                OR t.id_conta_origem = c.id_conta
+              )
+              AND t.status = 'realizada'
+          ), 0) AS saldo_atual
+
+        FROM contas c
+        WHERE c.id_conta = ?
+          AND c.id_usuario = ?
+      `,
+      [idConta, idUsuario],
+    );
+
+    const saldoCentavos = Math.round(Number(saldos[0].saldo_atual) * 100);
+
+    if (valorCentavos > saldoCentavos) {
+      throw new Error("Saldo insuficiente na conta selecionada.");
+    }
+
+    // 4. Calcular o valor total da fatura
+    const [totais] = await conexao.execute(
+      `
+        SELECT COALESCE(SUM(valor), 0) AS valor_total
+        FROM parcelas_cartao
+        WHERE id_fatura = ?
+          AND id_usuario = ?
+      `,
+      [idFatura, idUsuario],
+    );
+
+    const [pagamentosAnteriores] = await conexao.execute(
+      `
+        SELECT COALESCE(SUM(valor_pago), 0) AS total_pago
+        FROM pagamentos_fatura
+        WHERE id_fatura = ?
+          AND id_usuario = ?
+      `,
+      [idFatura, idUsuario],
+    );
+
+    const totalCentavos = Math.round(Number(totais[0].valor_total) * 100);
+
+    const jaPagoCentavos = Math.round(
+      Number(pagamentosAnteriores[0].total_pago) * 100,
+    );
+
+    const pendenteCentavos = totalCentavos - jaPagoCentavos;
+
+    if (pendenteCentavos <= 0) {
+      throw new Error("Esta fatura não possui valor pendente.");
+    }
+
+    if (valorCentavos > pendenteCentavos) {
+      throw new Error(
+        "O pagamento não pode ser maior que o valor pendente da fatura.",
+      );
+    }
+
+    // 5. Registrar o pagamento da fatura
+    const descricao = req.body.descricao
+      ? req.body.descricao.trim()
+      : `Pagamento da fatura ${idFatura}`;
+
+    if (descricao.length > 255) {
+      throw new Error("A descrição deve ter até 255 caracteres.");
+    }
+
+    await conexao.execute(
+      `
+        INSERT INTO pagamentos_fatura (
+          id_usuario,
+          id_fatura,
+          id_conta,
+          valor_pago,
+          data_pagamento,
+          descricao
+        )
+        VALUES (?, ?, ?, ?, ?, ?)
+      `,
+      [
+        idUsuario,
+        idFatura,
+        idConta,
+        (valorCentavos / 100).toFixed(2),
+        dataPagamento,
+        descricao,
+      ],
+    );
+
+    // 6. Registrar a saída na conta bancária
+    await conexao.execute(
+      `
+        INSERT INTO lancamentos (
+          id_usuario,
+          id_conta,
+          id_categoria,
+          id_fonte_renda,
+          tipo,
+          descricao,
+          valor,
+          data_lancamento,
+          data_vencimento,
+          data_pagamento,
+          status,
+          observacao
+        )
+        VALUES (?, ?, NULL, NULL, 'despesa', ?, ?, ?, NULL, ?, 'pago', ?)
+      `,
+      [
+        idUsuario,
+        idConta,
+        descricao,
+        (valorCentavos / 100).toFixed(2),
+        dataPagamento,
+        dataPagamento,
+        `Pagamento registrado na fatura ${idFatura}.`,
+      ],
+    );
+
+    // 7. Verificar se a fatura foi totalmente paga
+    const totalPagoAtual = jaPagoCentavos + valorCentavos;
+
+    if (totalPagoAtual >= totalCentavos) {
+      await conexao.execute(
+        `
+          UPDATE faturas
+          SET status = 'paga'
+          WHERE id_fatura = ?
+            AND id_usuario = ?
+        `,
+        [idFatura, idUsuario],
+      );
+
+      await conexao.execute(
+        `
+          UPDATE parcelas_cartao
+          SET status = 'paga'
+          WHERE id_fatura = ?
+            AND id_usuario = ?
+        `,
+        [idFatura, idUsuario],
+      );
+    }
+
+    await conexao.commit();
+
+    return res.json({
+      mensagem: "Pagamento registrado com sucesso!",
+      valor_pago: valorCentavos / 100,
+      valor_pendente: Math.max(totalCentavos - totalPagoAtual, 0) / 100,
+      fatura_paga: totalPagoAtual >= totalCentavos,
+    });
+  } catch (erro) {
+    await conexao.rollback();
+
+    console.error("Erro ao pagar fatura:", erro);
+
+    return res.status(400).json({
+      erro: erro.message || "Não foi possível registrar o pagamento.",
+    });
+  } finally {
+    conexao.release();
+  }
+});

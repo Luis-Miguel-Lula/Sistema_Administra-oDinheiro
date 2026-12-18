@@ -438,3 +438,46 @@
     width: 100%;
   }
 }
+
+/* PAGAMENTO DE FATURA */
+
+#saldoContaPagamento {
+  display: block;
+  margin-top: 7px;
+  color: #64748b;
+  font-size: 13px;
+}
+
+#nomeFaturaPagamento {
+  background: #f1f5f9;
+  cursor: not-allowed;
+}
+
+#modalPagamento .modal-conteudo {
+  max-width: 500px;
+}
+
+#modalPagamento .modal-acoes button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.btn-pagar-fatura {
+  margin-top: 14px;
+  padding: 10px 16px;
+  border: none;
+  border-radius: 8px;
+  background: #15803d;
+  color: #fff;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.btn-pagar-fatura:hover {
+  background: #166534;
+}
+
+.btn-pagar-fatura:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}

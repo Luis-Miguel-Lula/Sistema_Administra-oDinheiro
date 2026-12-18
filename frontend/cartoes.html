@@ -311,7 +311,81 @@
         </form>
       </div>
     </div>
+    <!-- MODAL DE PAGAMENTO DE FATURA -->
+    <div id="modalPagamento" class="modal">
+      <div class="modal-conteudo">
+        <div class="modal-topo">
+          <div>
+            <h2>Pagar fatura</h2>
+            <p>Escolha a conta e informe o valor que deseja pagar.</p>
+          </div>
 
+          <button type="button" id="btnFecharPagamento" class="btn-fechar">
+            ×
+          </button>
+        </div>
+
+        <form id="formPagamento">
+          <input type="hidden" id="idFaturaPagamento" />
+
+          <div class="campo">
+            <label>Fatura selecionada</label>
+            <input type="text" id="nomeFaturaPagamento" readonly />
+          </div>
+
+          <div class="campo">
+            <label for="contaPagamento">Conta bancária</label>
+            <select id="contaPagamento" required>
+              <option value="">Selecione uma conta</option>
+            </select>
+            <small id="saldoContaPagamento"></small>
+          </div>
+
+          <div class="campo">
+            <label for="valorPagamento">Valor do pagamento (R$)</label>
+            <input
+              type="number"
+              id="valorPagamento"
+              min="0.01"
+              step="0.01"
+              placeholder="0,00"
+              required
+            />
+          </div>
+
+          <div class="campo">
+            <label for="dataPagamento">Data do pagamento</label>
+            <input type="date" id="dataPagamento" required />
+          </div>
+
+          <div class="campo">
+            <label for="descricaoPagamento">Descrição</label>
+            <input
+              type="text"
+              id="descricaoPagamento"
+              value="Pagamento de fatura do cartão"
+              required
+            />
+          </div>
+
+          <div id="mensagemPagamento" class="mensagem"></div>
+
+          <div class="modal-acoes">
+            <button
+              type="button"
+              id="btnCancelarPagamento"
+              class="btn-secundario"
+            >
+              Cancelar
+            </button>
+
+            <button type="submit" id="btnSalvarPagamento" class="btn-principal">
+              Confirmar pagamento
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
     <script src="cartoes.js"></script>
   </body>
 </html>

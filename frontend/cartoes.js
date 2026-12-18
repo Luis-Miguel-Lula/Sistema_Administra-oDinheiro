@@ -7,10 +7,13 @@ const listaFaturas = document.getElementById("listaFaturas");
 
 const modalCartao = document.getElementById("modalCartao");
 const modalCompra = document.getElementById("modalCompra");
+const modalPagamento = document.getElementById("modalPagamento");
 
+const formularioPagamento = document.getElementById("formPagamento");
 const formularioCartao = document.getElementById("formCartao");
 const formularioCompra = document.getElementById("formCompra");
 
+let contasPagamento = [];
 let cartoes = [];
 let compras = [];
 let faturas = [];
@@ -69,7 +72,9 @@ async function requisicao(url, opcoes = {}) {
   const dados = await resposta.json().catch(() => ({}));
 
   if (!resposta.ok) {
-    throw new Error(dados.mensagem || "Não foi possível realizar a operação.");
+    throw new Error(
+      dados.mensagem || dados.erro || "Não foi possível realizar a operação.",
+    );
   }
 
   return dados;
@@ -90,8 +95,8 @@ async function carregarCartoes() {
     atualizarSelecaoCartoes();
   } catch (erro) {
     listaCartoes.innerHTML = `
-            <p class="vazio">${escaparHTML(erro.message)}</p>
-        `;
+      <p class="vazio">${escaparHTML(erro.message)}</p>
+    `;
   }
 }
 
@@ -101,8 +106,8 @@ async function carregarCompras() {
     renderizarCompras();
   } catch (erro) {
     listaCompras.innerHTML = `
-            <tr><td colspan="6">${escaparHTML(erro.message)}</td></tr>
-        `;
+      <tr><td colspan="6">${escaparHTML(erro.message)}</td></tr>
+    `;
   }
 }
 
@@ -112,8 +117,8 @@ async function carregarFaturas() {
     renderizarFaturas();
   } catch (erro) {
     listaFaturas.innerHTML = `
-            <p class="vazio">${escaparHTML(erro.message)}</p>
-        `;
+      <p class="vazio">${escaparHTML(erro.message)}</p>
+    `;
   }
 }
 
@@ -145,6 +150,51 @@ async function carregarCategorias() {
   }
 }
 
+// CARREGAR CONTAS PARA PAGAMENTO DE FATURAS
+
+async function carregarContasPagamento() {
+  const seletor = document.getElementById("contaPagamento");
+
+  try {
+    const resposta = await requisicao("/api/contas");
+
+    // A API retorna diretamente um array de contas.
+    contasPagamento = Array.isArray(resposta) ? resposta : [];
+
+    // O status utilizado no banco é "ativa".
+    const contasAtivas = contasPagamento.filter(
+      (conta) => conta.status === "ativa",
+    );
+
+    seletor.innerHTML = '<option value="">Selecione uma conta</option>';
+
+    if (contasAtivas.length === 0) {
+      seletor.innerHTML =
+        '<option value="">Nenhuma conta ativa encontrada</option>';
+
+      atualizarSaldoContaPagamento();
+      return;
+    }
+
+    contasAtivas.forEach((conta) => {
+      const opcao = document.createElement("option");
+
+      opcao.value = conta.id_conta;
+      opcao.textContent = `${conta.nome} — Saldo: ${formatarMoeda(conta.saldo_atual)}`;
+
+      seletor.appendChild(opcao);
+    });
+
+    atualizarSaldoContaPagamento();
+  } catch (erro) {
+    console.error("Erro ao carregar contas para pagamento:", erro);
+
+    contasPagamento = [];
+
+    seletor.innerHTML = '<option value="">Erro ao carregar contas</option>';
+  }
+}
+
 async function carregarPagina() {
   await carregarCartoes();
 
@@ -152,6 +202,7 @@ async function carregarPagina() {
     carregarCompras(),
     carregarFaturas(),
     carregarCategorias(),
+    carregarContasPagamento(),
   ]);
 }
 
@@ -187,8 +238,8 @@ function atualizarResumo() {
 function renderizarCartoes() {
   if (cartoes.length === 0) {
     listaCartoes.innerHTML = `
-            <p class="vazio">Você ainda não possui cartões cadastrados.</p>
-        `;
+      <p class="vazio">Você ainda não possui cartões cadastrados.</p>
+    `;
     return;
   }
 
@@ -204,75 +255,75 @@ function renderizarCartoes() {
       const inativo = cartao.status === "inativo";
 
       return `
-            <article class="cartao-item ${inativo ? "inativo" : ""}">
-                <div class="cartao-visual">
-                    <span class="cartao-nome">
-                        ${escaparHTML(cartao.nome)}
-                    </span>
+        <article class="cartao-item ${inativo ? "inativo" : ""}">
+          <div class="cartao-visual">
+            <span class="cartao-nome">
+              ${escaparHTML(cartao.nome)}
+            </span>
 
-                    <span class="digitos">
-                        •••• ${escaparHTML(cartao.ultimos_quatro_digitos || "----")}
-                    </span>
+            <span class="digitos">
+              •••• ${escaparHTML(cartao.ultimos_quatro_digitos || "----")}
+            </span>
 
-                    <span class="bandeira">
-                        ${escaparHTML(cartao.bandeira || "Cartão")}
-                    </span>
-                </div>
+            <span class="bandeira">
+              ${escaparHTML(cartao.bandeira || "Cartão")}
+            </span>
+          </div>
 
-                <span class="status-cartao ${inativo ? "inativo" : ""}">
-                    ${inativo ? "Inativo" : "Ativo"}
-                </span>
+          <span class="status-cartao ${inativo ? "inativo" : ""}">
+            ${inativo ? "Inativo" : "Ativo"}
+          </span>
 
-                <div class="cartao-info">
-                    <span>Limite total</span>
-                    <strong>${formatarMoeda(limite)}</strong>
-                </div>
+          <div class="cartao-info">
+            <span>Limite total</span>
+            <strong>${formatarMoeda(limite)}</strong>
+          </div>
 
-                <div class="cartao-info">
-                    <span>Utilizado</span>
-                    <strong>${formatarMoeda(utilizado)}</strong>
-                </div>
+          <div class="cartao-info">
+            <span>Utilizado</span>
+            <strong>${formatarMoeda(utilizado)}</strong>
+          </div>
 
-                <div class="progresso-container">
-                    <div class="progresso-barra" style="width: ${percentual}%"></div>
-                </div>
+          <div class="progresso-container">
+            <div class="progresso-barra" style="width: ${percentual}%"></div>
+          </div>
 
-                <div class="cartao-info">
-                    <span>Disponível</span>
-                    <strong>${formatarMoeda(disponivel)}</strong>
-                </div>
+          <div class="cartao-info">
+            <span>Disponível</span>
+            <strong>${formatarMoeda(disponivel)}</strong>
+          </div>
 
-                <div class="cartao-info">
-                    <span>Fechamento</span>
-                    <strong>Dia ${cartao.dia_fechamento}</strong>
-                </div>
+          <div class="cartao-info">
+            <span>Fechamento</span>
+            <strong>Dia ${cartao.dia_fechamento}</strong>
+          </div>
 
-                <div class="cartao-info">
-                    <span>Vencimento</span>
-                    <strong>Dia ${cartao.dia_vencimento}</strong>
-                </div>
+          <div class="cartao-info">
+            <span>Vencimento</span>
+            <strong>Dia ${cartao.dia_vencimento}</strong>
+          </div>
 
-                <div class="acoes-cartao">
-                    <button class="btn-editar"
-                        data-acao="editar"
-                        data-id="${cartao.id_cartao}">
-                        Editar
-                    </button>
+          <div class="acoes-cartao">
+            <button class="btn-editar"
+              data-acao="editar"
+              data-id="${cartao.id_cartao}">
+              Editar
+            </button>
 
-                    ${
-                      !inativo
-                        ? `
-                        <button class="btn-desativar"
-                            data-acao="desativar"
-                            data-id="${cartao.id_cartao}">
-                            Desativar
-                        </button>
-                    `
-                        : ""
-                    }
-                </div>
-            </article>
-        `;
+            ${
+              !inativo
+                ? `
+                  <button class="btn-desativar"
+                    data-acao="desativar"
+                    data-id="${cartao.id_cartao}">
+                    Desativar
+                  </button>
+                `
+                : ""
+            }
+          </div>
+        </article>
+      `;
     })
     .join("");
 }
@@ -305,10 +356,10 @@ function atualizarSelecaoCartoes() {
 function renderizarCompras() {
   if (compras.length === 0) {
     listaCompras.innerHTML = `
-            <tr>
-                <td colspan="6">Nenhuma compra cadastrada.</td>
-            </tr>
-        `;
+      <tr>
+        <td colspan="6">Nenhuma compra cadastrada.</td>
+      </tr>
+    `;
     return;
   }
 
@@ -316,14 +367,14 @@ function renderizarCompras() {
     .map(
       (compra) => `
         <tr>
-            <td>${escaparHTML(compra.descricao)}</td>
-            <td>${escaparHTML(compra.nome_cartao)}</td>
-            <td>${escaparHTML(compra.nome_categoria || "Sem categoria")}</td>
-            <td>${formatarData(compra.data_compra)}</td>
-            <td>${compra.quantidade_parcelas}x</td>
-            <td><strong>${formatarMoeda(compra.valor_total)}</strong></td>
+          <td>${escaparHTML(compra.descricao)}</td>
+          <td>${escaparHTML(compra.nome_cartao)}</td>
+          <td>${escaparHTML(compra.nome_categoria || "Sem categoria")}</td>
+          <td>${formatarData(compra.data_compra)}</td>
+          <td>${compra.quantidade_parcelas}x</td>
+          <td><strong>${formatarMoeda(compra.valor_total)}</strong></td>
         </tr>
-    `,
+      `,
     )
     .join("");
 }
@@ -373,9 +424,11 @@ function atualizarPreviaParcela() {
 document
   .getElementById("btnNovaCompra")
   .addEventListener("click", abrirModalCompra);
+
 document
   .getElementById("btnFecharCompra")
   .addEventListener("click", fecharModalCompra);
+
 document
   .getElementById("btnCancelarCompra")
   .addEventListener("click", fecharModalCompra);
@@ -387,6 +440,7 @@ modalCompra.addEventListener("click", (evento) => {
 document
   .getElementById("compraValor")
   .addEventListener("input", atualizarPreviaParcela);
+
 document
   .getElementById("compraParcelas")
   .addEventListener("change", atualizarPreviaParcela);
@@ -436,13 +490,168 @@ formularioCompra.addEventListener("submit", async (evento) => {
   }
 });
 
+// PAGAMENTO DE FATURAS
+
+function atualizarSaldoContaPagamento() {
+  const idConta = Number(document.getElementById("contaPagamento").value);
+
+  const conta = contasPagamento.find(
+    (item) => Number(item.id_conta) === idConta,
+  );
+
+  const texto = document.getElementById("saldoContaPagamento");
+
+  if (!conta) {
+    texto.textContent = "Selecione uma conta para visualizar o saldo.";
+    return;
+  }
+
+  texto.textContent = `Saldo disponível: ${formatarMoeda(conta.saldo_atual)}`;
+
+  const campoValor = document.getElementById("valorPagamento");
+  campoValor.max = Number(conta.saldo_atual || 0).toFixed(2);
+}
+
+function abrirModalPagamento(fatura) {
+  const contasAtivas = contasPagamento.filter(
+    (conta) => conta.status === "ativa",
+  );
+
+  if (contasAtivas.length === 0) {
+    alert("Você precisa ter uma conta bancária ativa para pagar a fatura.");
+    return;
+  }
+
+  formularioPagamento.reset();
+
+  document.getElementById("idFaturaPagamento").value = fatura.id_fatura;
+
+  document.getElementById("nomeFaturaPagamento").value =
+    `${fatura.nome_cartao} — Em aberto: ${formatarMoeda(fatura.valor_pendente)}`;
+
+  document.getElementById("dataPagamento").value = dataLocalHoje();
+
+  document.getElementById("valorPagamento").value = "";
+  document.getElementById("valorPagamento").max = Number(
+    fatura.valor_pendente || 0,
+  ).toFixed(2);
+
+  document.getElementById("mensagemPagamento").textContent = "";
+  document.getElementById("mensagemPagamento").className = "mensagem";
+
+  document.getElementById("saldoContaPagamento").textContent =
+    "Selecione uma conta para visualizar o saldo.";
+
+  modalPagamento.classList.add("aberto");
+}
+
+function fecharModalPagamento() {
+  modalPagamento.classList.remove("aberto");
+}
+
+document
+  .getElementById("contaPagamento")
+  .addEventListener("change", atualizarSaldoContaPagamento);
+
+document
+  .getElementById("btnFecharPagamento")
+  .addEventListener("click", fecharModalPagamento);
+
+document
+  .getElementById("btnCancelarPagamento")
+  .addEventListener("click", fecharModalPagamento);
+
+modalPagamento.addEventListener("click", (evento) => {
+  if (evento.target === modalPagamento) {
+    fecharModalPagamento();
+  }
+});
+
+formularioPagamento.addEventListener("submit", async (evento) => {
+  evento.preventDefault();
+
+  const botao = document.getElementById("btnSalvarPagamento");
+  const mensagem = document.getElementById("mensagemPagamento");
+
+  const idFatura = Number(document.getElementById("idFaturaPagamento").value);
+
+  const idConta = Number(document.getElementById("contaPagamento").value);
+
+  const valorPago = Number(document.getElementById("valorPagamento").value);
+
+  const conta = contasPagamento.find(
+    (item) => Number(item.id_conta) === idConta,
+  );
+
+  const fatura = faturas.find((item) => Number(item.id_fatura) === idFatura);
+
+  if (!conta || !fatura) {
+    mensagem.textContent = "Não foi possível identificar a conta ou a fatura.";
+    mensagem.className = "mensagem erro";
+    return;
+  }
+
+  if (!Number.isFinite(valorPago) || valorPago <= 0) {
+    mensagem.textContent = "Informe um valor de pagamento válido.";
+    mensagem.className = "mensagem erro";
+    return;
+  }
+
+  if (valorPago > Number(conta.saldo_atual)) {
+    mensagem.textContent = "O valor informado é maior que o saldo da conta.";
+    mensagem.className = "mensagem erro";
+    return;
+  }
+
+  if (valorPago > Number(fatura.valor_pendente)) {
+    mensagem.textContent =
+      "O pagamento não pode ser maior que o valor pendente.";
+    mensagem.className = "mensagem erro";
+    return;
+  }
+
+  const dados = {
+    id_conta: idConta,
+    valor_pago: valorPago,
+    data_pagamento: document.getElementById("dataPagamento").value,
+    descricao: document.getElementById("descricaoPagamento").value.trim(),
+  };
+
+  try {
+    botao.disabled = true;
+    botao.textContent = "Processando...";
+
+    await requisicao(`${API_COMPRAS}/faturas/${idFatura}/pagamentos`, {
+      method: "POST",
+      body: JSON.stringify(dados),
+    });
+
+    mensagem.textContent = "Pagamento registrado com sucesso!";
+    mensagem.className = "mensagem sucesso";
+
+    await Promise.all([
+      carregarCartoes(),
+      carregarFaturas(),
+      carregarContasPagamento(),
+    ]);
+
+    setTimeout(fecharModalPagamento, 900);
+  } catch (erro) {
+    mensagem.textContent = erro.message;
+    mensagem.className = "mensagem erro";
+  } finally {
+    botao.disabled = false;
+    botao.textContent = "Confirmar pagamento";
+  }
+});
+
 // FATURAS
 
 function renderizarFaturas() {
   if (faturas.length === 0) {
     listaFaturas.innerHTML = `
-            <p class="vazio">Nenhuma fatura encontrada. Registre uma compra para começar.</p>
-        `;
+      <p class="vazio">Nenhuma fatura encontrada. Registre uma compra para começar.</p>
+    `;
     return;
   }
 
@@ -451,46 +660,76 @@ function renderizarFaturas() {
       const status = String(fatura.status || "").toLowerCase();
 
       return `
-            <article class="fatura-card">
-                <h3>${escaparHTML(fatura.nome_cartao)}</h3>
+        <article class="fatura-card">
+          <h3>${escaparHTML(fatura.nome_cartao)}</h3>
 
-                <p class="fatura-referencia">
-                    Referência: ${formatarData(fatura.mes_referencia)}
-                </p>
+          <p class="fatura-referencia">
+            Referência: ${formatarData(fatura.mes_referencia)}
+          </p>
 
-                <div class="fatura-linha">
-                    <span>Valor total</span>
-                    <strong>${formatarMoeda(fatura.valor_total)}</strong>
-                </div>
+          <div class="fatura-linha">
+            <span>Valor total</span>
+            <strong>${formatarMoeda(fatura.valor_total)}</strong>
+          </div>
 
-                <div class="fatura-linha">
-                    <span>Valor pago</span>
-                    <strong>${formatarMoeda(fatura.valor_pago)}</strong>
-                </div>
+          <div class="fatura-linha">
+            <span>Valor pago</span>
+            <strong>${formatarMoeda(fatura.valor_pago)}</strong>
+          </div>
 
-                <div class="fatura-linha">
-                    <span>Em aberto</span>
-                    <strong>${formatarMoeda(fatura.valor_pendente)}</strong>
-                </div>
+          <div class="fatura-linha">
+            <span>Em aberto</span>
+            <strong>${formatarMoeda(fatura.valor_pendente)}</strong>
+          </div>
 
-                <div class="fatura-linha">
-                    <span>Fechamento</span>
-                    <strong>${formatarData(fatura.data_fechamento)}</strong>
-                </div>
+          <div class="fatura-linha">
+            <span>Fechamento</span>
+            <strong>${formatarData(fatura.data_fechamento)}</strong>
+          </div>
 
-                <div class="fatura-linha">
-                    <span>Vencimento</span>
-                    <strong>${formatarData(fatura.data_vencimento)}</strong>
-                </div>
+          <div class="fatura-linha">
+            <span>Vencimento</span>
+            <strong>${formatarData(fatura.data_vencimento)}</strong>
+          </div>
 
-                <span class="fatura-status ${escaparHTML(status)}">
-                    ${escaparHTML(status.toUpperCase())}
-                </span>
-            </article>
-        `;
+          <span class="fatura-status ${escaparHTML(status)}">
+            ${escaparHTML(status.toUpperCase())}
+          </span>
+
+          ${
+            Number(fatura.valor_pendente) > 0 &&
+            status !== "paga" &&
+            status !== "cancelada"
+              ? `
+                <button
+                  type="button"
+                  class="btn-pagar-fatura"
+                  data-acao="pagar-fatura"
+                  data-id="${fatura.id_fatura}">
+                  Pagar fatura
+                </button>
+              `
+              : ""
+          }
+        </article>
+      `;
     })
     .join("");
 }
+
+listaFaturas.addEventListener("click", (evento) => {
+  const botao = evento.target.closest('button[data-acao="pagar-fatura"]');
+
+  if (!botao) return;
+
+  const id = Number(botao.dataset.id);
+
+  const fatura = faturas.find((item) => Number(item.id_fatura) === id);
+
+  if (fatura) {
+    abrirModalPagamento(fatura);
+  }
+});
 
 // CADASTRO E EDIÇÃO DE CARTÕES
 
@@ -530,6 +769,7 @@ document.getElementById("btnNovoCartao").addEventListener("click", () => {
 document
   .getElementById("btnFecharModal")
   .addEventListener("click", fecharModalCartao);
+
 document
   .getElementById("btnCancelar")
   .addEventListener("click", fecharModalCartao);
