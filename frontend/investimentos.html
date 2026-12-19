@@ -1,0 +1,436 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Investimentos | Minha Gestão</title>
+
+    <link rel="stylesheet" href="dashboard.css" />
+    <link rel="stylesheet" href="investimentos.css" />
+
+    <script src="investimentos.js" defer></script>
+  </head>
+
+  <body>
+    <div class="layout">
+      <!-- BARRA LATERAL -->
+      <aside class="sidebar">
+        <div class="marca">
+          <div class="marca-icone">MF</div>
+          <h2>Minha Gestão</h2>
+        </div>
+
+        <nav>
+          <a href="dashboard.html">Dashboard</a>
+          <a href="contas.html">Contas</a>
+          <a href="movimentacoes.html">Movimentações</a>
+          <a href="cartoes.html">Cartões</a>
+          <a href="investimentos.html" class="ativo">Investimentos</a>
+          <a href="categorias.html">Categorias</a>
+          <a href="relatorios.html">Relatórios</a>
+        </nav>
+
+        <button id="btnSair" class="botao-sair">Sair da conta</button>
+      </aside>
+
+      <!-- CONTEÚDO -->
+      <main class="conteudo">
+        <section class="pagina-investimentos">
+          <header class="cabecalho-pagina">
+            <div>
+              <h1>Meus investimentos</h1>
+              <p>Acompanhe seu patrimônio e organize seus investimentos.</p>
+            </div>
+
+            <button id="abrirFormulario" class="btn-principal">
+              + Novo investimento
+            </button>
+          </header>
+
+          <!-- RESUMO -->
+          <section class="resumo-investimentos">
+            <article class="card-resumo">
+              <span>Patrimônio investido</span>
+              <h2 id="patrimonioTotal">R$ 0,00</h2>
+            </article>
+
+            <article class="card-resumo">
+              <span>Total aportado</span>
+              <h2 id="totalAportado">R$ 0,00</h2>
+            </article>
+
+            <article class="card-resumo">
+              <span>Rendimentos</span>
+              <h2 id="totalRendimentos">R$ 0,00</h2>
+            </article>
+
+            <article class="card-resumo">
+              <span>Investimentos ativos</span>
+              <h2 id="quantidadeInvestimentos">0</h2>
+            </article>
+          </section>
+
+          <!-- LISTA DE INVESTIMENTOS -->
+          <section class="secao-conteudo">
+            <div class="titulo-secao">
+              <div>
+                <h2>Carteira de investimentos</h2>
+                <p>Veja seus investimentos cadastrados.</p>
+              </div>
+            </div>
+
+            <div class="tabela-container">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Investimento</th>
+                    <th>Tipo</th>
+                    <th>Instituição</th>
+                    <th>Valor investido</th>
+                    <th>Rendimentos</th>
+                    <th>Saldo atual</th>
+                    <th>Ações</th>
+                  </tr>
+                </thead>
+
+                <tbody id="listaInvestimentos">
+                  <tr>
+                    <td colspan="7">Carregando investimentos...</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+
+          <!-- HISTÓRICO -->
+          <section class="secao-conteudo" id="secaoMovimentacoes">
+            <div class="titulo-secao">
+              <div>
+                <h2 id="tituloMovimentacoes">Histórico de movimentações</h2>
+                <p>Acompanhe aportes, resgates e rendimentos.</p>
+              </div>
+            </div>
+
+            <div class="tabela-container">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Data</th>
+                    <th>Investimento</th>
+                    <th>Movimentação</th>
+                    <th>Valor</th>
+                    <th>Descrição</th>
+                  </tr>
+                </thead>
+
+                <tbody id="listaMovimentacoes">
+                  <tr>
+                    <td colspan="5">
+                      Selecione um investimento para consultar.
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+        </section>
+      </main>
+    </div>
+
+    <!-- MODAL: CADASTRO DE INVESTIMENTO -->
+    <div class="modal" id="modalInvestimento">
+      <div class="modal-conteudo">
+        <div class="modal-cabecalho">
+          <h2 id="tituloFormulario">Novo investimento</h2>
+          <button type="button" id="fecharFormulario" class="btn-fechar">
+            ×
+          </button>
+        </div>
+
+        <form id="formInvestimento">
+          <input type="hidden" id="idInvestimento" />
+
+          <div class="campo">
+            <label for="nomeInvestimento">Nome do investimento</label>
+            <input
+              type="text"
+              id="nomeInvestimento"
+              placeholder="Ex.: CDB Banco X"
+              required
+            />
+          </div>
+
+          <div class="campo">
+            <label for="tipoInvestimento">Tipo de investimento</label>
+            <select id="tipoInvestimento" required>
+              <option value="">Selecione</option>
+              <option value="renda_fixa">Renda fixa</option>
+              <option value="acao">Ações</option>
+              <option value="fii">Fundos imobiliários (FIIs)</option>
+              <option value="fundo">Fundos de investimento</option>
+              <option value="tesouro_direto">Tesouro Direto</option>
+              <option value="criptoativo">Criptoativos</option>
+              <option value="outro">Outros</option>
+            </select>
+          </div>
+
+          <div class="campo">
+            <label for="instituicaoInvestimento">Instituição financeira</label>
+            <input
+              type="text"
+              id="instituicaoInvestimento"
+              placeholder="Ex.: Banco, corretora ou plataforma"
+            />
+          </div>
+
+          <div class="campo">
+            <label for="tickerInvestimento">Ticker (opcional)</label>
+            <input
+              type="text"
+              id="tickerInvestimento"
+              placeholder="Ex.: PETR4, MXRF11"
+            />
+          </div>
+
+          <div class="campo">
+            <label for="dataAplicacao">Data da aplicação</label>
+            <input type="date" id="dataAplicacao" required />
+          </div>
+
+          <!-- CONFIGURAÇÕES DE RENDA FIXA -->
+          <section id="secaoRendaFixa" class="secao-renda-fixa" hidden>
+            <div class="titulo-secao-formulario">
+              <h3>Rentabilidade da renda fixa</h3>
+              <p>
+                Informe as condições do investimento para calcular estimativas.
+              </p>
+            </div>
+
+            <div class="campo">
+              <label for="modalidadeRendimento">Modalidade de rendimento</label>
+
+              <select id="modalidadeRendimento">
+                <option value="">Selecione</option>
+                <option value="prefixado">Taxa prefixada</option>
+                <option value="cdi">Percentual do CDI</option>
+                <option value="selic">Percentual da Selic</option>
+                <option value="ipca_mais">IPCA + taxa fixa</option>
+                <option value="poupanca">Poupança</option>
+                <option value="outro">Outra modalidade</option>
+              </select>
+            </div>
+
+            <div id="grupoTaxaJuros" class="campo" hidden>
+              <label for="taxaJuros">Taxa de juros (%)</label>
+              <input
+                type="number"
+                id="taxaJuros"
+                min="0"
+                step="0.000001"
+                placeholder="Ex.: 12"
+              />
+              <small>Informe a taxa contratada. Não digite o símbolo %.</small>
+            </div>
+
+            <div id="grupoPeriodicidade" class="campo" hidden>
+              <label for="periodicidadeTaxa">Periodicidade da taxa</label>
+              <select id="periodicidadeTaxa">
+                <option value="">Selecione</option>
+                <option value="anual">Ao ano</option>
+                <option value="mensal">Ao mês</option>
+              </select>
+            </div>
+
+            <div id="grupoPercentualIndice" class="campo" hidden>
+              <label for="percentualIndice">Percentual do índice (%)</label>
+              <input
+                type="number"
+                id="percentualIndice"
+                min="0"
+                step="0.000001"
+                placeholder="Ex.: 100"
+              />
+              <small>
+                Exemplo: 100 para 100% do CDI ou 90 para 90% da Selic.
+              </small>
+            </div>
+
+            <div id="grupoTaxaReferencia" class="campo" hidden>
+              <label for="taxaReferenciaAnual">
+                Taxa de referência anual (%)
+              </label>
+              <input
+                type="number"
+                id="taxaReferenciaAnual"
+                min="0"
+                step="0.000001"
+                placeholder="Ex.: 14"
+              />
+              <small>
+                Informe uma taxa anual de referência para a estimativa. Ela pode
+                variar ao longo do tempo.
+              </small>
+            </div>
+
+            <div class="campo">
+              <label for="dataVencimento">Data de vencimento</label>
+              <input type="date" id="dataVencimento" />
+            </div>
+
+            <div class="aviso-projecao">
+              <strong>Importante:</strong> os valores projetados são
+              estimativas, não garantias de rendimento. Taxas e índices podem
+              mudar, e impostos e eventuais custos não estão necessariamente
+              incluídos.
+            </div>
+          </section>
+
+          <div class="campo">
+            <label for="descricaoInvestimento">Descrição</label>
+            <textarea
+              id="descricaoInvestimento"
+              rows="3"
+              placeholder="Informações adicionais sobre o investimento"
+            ></textarea>
+          </div>
+
+          <div class="botoes-formulario">
+            <button
+              type="button"
+              id="cancelarFormulario"
+              class="btn-secundario"
+            >
+              Cancelar
+            </button>
+
+            <button type="submit" id="salvarInvestimento" class="btn-principal">
+              Salvar investimento
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- MODAL: MOVIMENTAÇÃO -->
+    <div class="modal" id="modalMovimentacao">
+      <div class="modal-conteudo">
+        <div class="modal-cabecalho">
+          <div>
+            <h2>Nova movimentação</h2>
+            <p id="nomeInvestimentoMovimentacao"></p>
+          </div>
+
+          <button type="button" id="fecharMovimentacao" class="btn-fechar">
+            ×
+          </button>
+        </div>
+
+        <form id="formMovimentacao">
+          <input type="hidden" id="idInvestimentoMovimentacao" />
+
+          <div class="campo">
+            <label for="tipoMovimentacao">Tipo de movimentação</label>
+            <select id="tipoMovimentacao" required>
+              <option value="">Selecione</option>
+              <option value="aporte">Aporte</option>
+              <option value="resgate">Resgate</option>
+              <option value="rendimento">Rendimento</option>
+              <option value="taxa">Taxa ou custo</option>
+            </select>
+          </div>
+
+          <div class="campo">
+            <label for="valorMovimentacao">Valor total (R$)</label>
+            <input
+              type="number"
+              id="valorMovimentacao"
+              min="0.01"
+              step="0.01"
+              placeholder="Ex.: 500,00"
+              required
+            />
+          </div>
+
+          <details class="informacoes-adicionais">
+            <summary>Informações adicionais (opcional)</summary>
+
+            <p>
+              Para investimentos como ações e FIIs, você pode informar a
+              quantidade de unidades compradas e o preço de cada unidade.
+            </p>
+
+            <div class="campo">
+              <label for="quantidadeMovimentacao">
+                Quantidade de unidades
+              </label>
+              <input
+                type="number"
+                id="quantidadeMovimentacao"
+                min="0"
+                step="0.000001"
+                placeholder="Ex.: 10"
+              />
+              <small>
+                Quantas ações, cotas ou unidades você comprou ou vendeu.
+              </small>
+            </div>
+
+            <div class="campo">
+              <label for="precoUnitario">Preço por unidade (R$)</label>
+              <input
+                type="number"
+                id="precoUnitario"
+                min="0"
+                step="0.000001"
+                placeholder="Ex.: 25,50"
+              />
+              <small>Quanto custou cada unidade.</small>
+            </div>
+          </details>
+
+          <div class="campo">
+            <label for="contaMovimentacao">Conta financeira vinculada</label>
+            <select id="contaMovimentacao">
+              <option value="">Nenhuma conta vinculada</option>
+            </select>
+            <small>
+              Selecione a conta utilizada no aporte ou no recebimento do
+              resgate.
+            </small>
+          </div>
+
+          <div class="campo">
+            <label for="dataMovimentacao">Data da movimentação</label>
+            <input type="date" id="dataMovimentacao" required />
+          </div>
+
+          <div class="campo">
+            <label for="descricaoMovimentacao">Descrição</label>
+            <textarea
+              id="descricaoMovimentacao"
+              rows="3"
+              placeholder="Detalhes da movimentação"
+            ></textarea>
+          </div>
+
+          <div class="botoes-formulario">
+            <button
+              type="button"
+              id="cancelarMovimentacao"
+              class="btn-secundario"
+            >
+              Cancelar
+            </button>
+
+            <button type="submit" id="salvarMovimentacao" class="btn-principal">
+              Salvar movimentação
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- NOTIFICAÇÕES -->
+    <div id="notificacao" class="notificacao"></div>
+  </body>
+</html>

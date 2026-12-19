@@ -12,6 +12,7 @@ const contasRoutes = require("./routes/contas");
 const lancamentosRoutes = require("./routes/lancamentos");
 const cartoesRoutes = require("./routes/cartoes");
 const comprasCartaoRoutes = require("./routes/compras-cartao");
+const investimentosRoutes = require("./routes/investimentos");
 const app = express();
 
 app.use(helmet());
@@ -29,6 +30,7 @@ app.use("/api/contas", contasRoutes);
 app.use("/api/lancamentos", lancamentosRoutes);
 app.use("/api/cartoes", cartoesRoutes);
 app.use("/api/compras-cartao", comprasCartaoRoutes);
+app.use("/api/investimentos", investimentosRoutes);
 // Teste da API
 app.get("/api/status", (req, res) => {
   res.json({
