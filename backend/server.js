@@ -6,6 +6,7 @@ const cookieParser = require("cookie-parser");
 const helmet = require("helmet");
 
 const { testarConexao } = require("./database");
+
 const authRoutes = require("./routes/auth");
 const dashboardRoutes = require("./routes/dashboard");
 const contasRoutes = require("./routes/contas");
@@ -13,6 +14,8 @@ const lancamentosRoutes = require("./routes/lancamentos");
 const cartoesRoutes = require("./routes/cartoes");
 const comprasCartaoRoutes = require("./routes/compras-cartao");
 const investimentosRoutes = require("./routes/investimentos");
+const noticiasRoutes = require("./routes/noticias");
+
 const app = express();
 
 app.use(helmet());
@@ -25,12 +28,18 @@ app.use(express.static(path.join(__dirname, "../frontend")));
 
 // Rotas de autenticação
 app.use("/api/auth", authRoutes.router);
+
+// Rotas do sistema
 app.use("/api/dashboard", dashboardRoutes);
 app.use("/api/contas", contasRoutes);
 app.use("/api/lancamentos", lancamentosRoutes);
 app.use("/api/cartoes", cartoesRoutes);
 app.use("/api/compras-cartao", comprasCartaoRoutes);
 app.use("/api/investimentos", investimentosRoutes);
+
+// Notícias do mercado financeiro
+app.use("/api/noticias", noticiasRoutes);
+
 // Teste da API
 app.get("/api/status", (req, res) => {
   res.json({

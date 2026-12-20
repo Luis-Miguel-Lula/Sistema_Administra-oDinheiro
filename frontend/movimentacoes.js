@@ -57,7 +57,8 @@ async function api(url, opcoes = {}) {
   return dados;
 }
 
-// CARREGAR USUARIO
+// CARREGAR USUÁRIO
+
 async function carregarUsuario() {
   const dados = await api("/api/auth/me");
 
@@ -66,6 +67,7 @@ async function carregarUsuario() {
 }
 
 // CARREGAR DADOS AUXILIARES
+
 async function carregarDadosAuxiliares() {
   const [listaContas, listaCategorias, listaFontes] = await Promise.all([
     api("/api/contas"),
@@ -96,6 +98,7 @@ async function carregarDadosAuxiliares() {
 }
 
 // ATUALIZAR CATEGORIAS
+
 function atualizarCategorias() {
   $("categoria").replaceChildren();
 
@@ -115,6 +118,7 @@ function atualizarCategorias() {
 }
 
 // ATUALIZAR FONTES
+
 function atualizarFontes() {
   const campo = $("campoFonte");
 
@@ -145,7 +149,8 @@ function atualizarPagamento() {
   }
 }
 
-// LISTAR MOVIMENTACOES
+// LISTAR MOVIMENTAÇÕES
+
 async function carregarMovimentacoes() {
   const parametros = new URLSearchParams();
 
@@ -164,6 +169,7 @@ async function carregarMovimentacoes() {
 }
 
 // ATUALIZAR RESUMO
+
 function atualizarResumo() {
   const pagas = movimentacoes.filter((item) => item.status === "pago");
 
@@ -181,6 +187,7 @@ function atualizarResumo() {
 }
 
 // RENDERIZAR TABELA
+
 function renderizarMovimentacoes() {
   const tabela = $("tabelaMovimentacoes");
   tabela.replaceChildren();
@@ -264,6 +271,7 @@ function renderizarMovimentacoes() {
 }
 
 // ABRIR MODAL
+
 function abrirModal(tipo) {
   editando = null;
 
@@ -288,6 +296,7 @@ function abrirModal(tipo) {
 }
 
 // EDITAR
+
 function abrirEdicao(item) {
   if (!contas.some((c) => Number(c.id_conta) === Number(item.id_conta))) {
     alert(
@@ -334,6 +343,7 @@ function abrirEdicao(item) {
 }
 
 // FECHAR MODAL
+
 function fecharModal() {
   $("modalMovimentacao").classList.add("oculto");
   editando = null;
@@ -348,12 +358,14 @@ $("modalMovimentacao").addEventListener("click", (event) => {
 });
 
 // MUDAR TIPO
+
 $("tipo").addEventListener("change", () => {
   atualizarCategorias();
   atualizarFontes();
 });
 
 // MUDAR STATUS
+
 $("status").addEventListener("change", atualizarPagamento);
 
 $("dataLancamento").addEventListener("change", () => {
@@ -363,6 +375,7 @@ $("dataLancamento").addEventListener("change", () => {
 });
 
 // CADASTRAR OU EDITAR
+
 $("formMovimentacao").addEventListener("submit", async (event) => {
   event.preventDefault();
 
@@ -408,7 +421,8 @@ $("formMovimentacao").addEventListener("submit", async (event) => {
   }
 });
 
-// CANCELAR
+// CANCELAR MOVIMENTAÇÃO
+
 async function cancelarMovimentacao(id) {
   const confirmar = confirm(
     "Deseja cancelar esta movimentação? O histórico será preservado.",
@@ -430,24 +444,69 @@ async function cancelarMovimentacao(id) {
 }
 
 // FILTROS
+
 $("filtroTipo").addEventListener("change", carregarMovimentacoes);
 $("filtroStatus").addEventListener("change", carregarMovimentacoes);
 
-// BOTOES
+// BOTÕES
+
 $("btnReceita").addEventListener("click", () => abrirModal("receita"));
 $("btnDespesa").addEventListener("click", () => abrirModal("despesa"));
 
-// SAIR
-$("btnSair").addEventListener("click", async () => {
+// SAIR DA CONTA COM CONFIRMAÇÃO
+
+// Abrir confirmação
+
+$("btnSair").addEventListener("click", () => {
+  $("modalSaida").classList.remove("oculto");
+});
+
+// Cancelar saída
+
+$("btnCancelarSaida").addEventListener("click", () => {
+  $("modalSaida").classList.add("oculto");
+});
+
+// Fechar clicando fora da caixa
+
+$("modalSaida").addEventListener("click", (event) => {
+  if (event.target === $("modalSaida")) {
+    $("modalSaida").classList.add("oculto");
+  }
+});
+
+// Fechar pressionando ESC
+
+document.addEventListener("keydown", (event) => {
+  if (event.key === "Escape") {
+    $("modalSaida").classList.add("oculto");
+  }
+});
+
+// Confirmar saída
+
+$("btnConfirmarSaida").addEventListener("click", async () => {
+  const botao = $("btnConfirmarSaida");
+
+  botao.disabled = true;
+  botao.textContent = "Saindo...";
+
   try {
-    await api("/api/auth/logout", { method: "POST" });
-    window.location.href = "/";
+    await api("/api/auth/logout", {
+      method: "POST",
+    });
+
+    window.location.replace("/");
   } catch (erro) {
     alert(erro.message);
+
+    botao.disabled = false;
+    botao.textContent = "Sim, sair";
   }
 });
 
 // INICIAR
+
 async function iniciar() {
   try {
     await carregarUsuario();

@@ -242,3 +242,81 @@
     flex-direction: column;
   }
 }
+
+/* MODAL DE CONFIRMAÇÃO DE SAÍDA */
+
+.modal-saida-fundo {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.55);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 20px;
+  z-index: 100;
+}
+
+.modal-saida-fundo.oculto {
+  display: none;
+}
+
+.modal-saida-caixa {
+  width: 100%;
+  max-width: 420px;
+  background: white;
+  padding: 30px;
+  border-radius: 14px;
+  text-align: center;
+  box-shadow: 0 10px 35px rgba(0, 0, 0, 0.15);
+}
+
+.modal-saida-icone {
+  font-size: 35px;
+  margin-bottom: 15px;
+}
+
+.modal-saida-caixa h2 {
+  color: #174b31;
+  margin-bottom: 12px;
+}
+
+.modal-saida-caixa p {
+  color: #77847b;
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.modal-saida-botoes {
+  display: flex;
+  gap: 12px;
+  margin-top: 25px;
+}
+
+.modal-saida-botoes button {
+  flex: 1;
+  padding: 12px;
+  border-radius: 8px;
+  cursor: pointer;
+  font-weight: bold;
+}
+
+.botao-cancelar-saida {
+  background: white;
+  border: 1px solid #dce5dd;
+  color: #174b31;
+}
+
+.botao-confirmar-saida {
+  background: #174b31;
+  border: none;
+  color: white;
+}
+
+.botao-confirmar-saida:hover {
+  background: #286342;
+}
+
+.botao-confirmar-saida:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}

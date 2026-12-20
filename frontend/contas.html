@@ -24,7 +24,7 @@
           <a href="movimentacoes.html">Movimentações</a>
           <a href="cartoes.html">Cartões</a>
           <a href="investimentos.html">Investimentos</a>
-          <a href="categorias.html">Categorias</a>
+          <a href="noticias.html">Notícias do Mercado</a>
           <a href="relatorios.html">Relatórios</a>
         </nav>
 
@@ -83,6 +83,7 @@
 
             <form id="formConta">
               <label for="nomeConta">Nome da conta</label>
+
               <input
                 type="text"
                 id="nomeConta"
@@ -92,6 +93,7 @@
               />
 
               <label for="tipoConta">Tipo da conta</label>
+
               <select id="tipoConta" required>
                 <option value="">Selecione</option>
                 <option value="corrente">Conta corrente</option>
@@ -102,6 +104,7 @@
               </select>
 
               <label for="instituicao">Banco ou instituição</label>
+
               <input
                 type="text"
                 id="instituicao"
@@ -110,6 +113,7 @@
               />
 
               <label for="saldoInicial">Saldo inicial (R$)</label>
+
               <input
                 type="number"
                 id="saldoInicial"
@@ -130,6 +134,39 @@
 
               <p id="mensagemConta" role="status" aria-live="polite"></p>
             </form>
+          </div>
+        </div>
+
+        <!-- MODAL DE CONFIRMAÇÃO DE SAÍDA -->
+
+        <div id="modalSaida" class="modal-saida-fundo oculto">
+          <div class="modal-saida-caixa">
+            <div class="modal-saida-icone">🚪</div>
+
+            <h2>Sair da conta?</h2>
+
+            <p>
+              Tem certeza de que deseja encerrar sua sessão? Você precisará
+              entrar novamente para acessar seus dados.
+            </p>
+
+            <div class="modal-saida-botoes">
+              <button
+                type="button"
+                id="btnCancelarSaida"
+                class="botao-cancelar-saida"
+              >
+                Cancelar
+              </button>
+
+              <button
+                type="button"
+                id="btnConfirmarSaida"
+                class="botao-confirmar-saida"
+              >
+                Sim, sair
+              </button>
+            </div>
           </div>
         </div>
       </main>

@@ -3,6 +3,10 @@ const modalConta = document.getElementById("modalConta");
 const formConta = document.getElementById("formConta");
 const mensagemConta = document.getElementById("mensagemConta");
 
+const modalSaida = document.getElementById("modalSaida");
+const btnCancelarSaida = document.getElementById("btnCancelarSaida");
+const btnConfirmarSaida = document.getElementById("btnConfirmarSaida");
+
 let contas = [];
 let contaEditando = null;
 
@@ -29,7 +33,8 @@ const icones = {
   outro: "💳",
 };
 
-// Requisições à API
+// REQUISIÇÕES À API
+
 async function requisicao(url, opcoes = {}) {
   const resposta = await fetch(url, {
     credentials: "same-origin",
@@ -53,7 +58,8 @@ async function requisicao(url, opcoes = {}) {
   return dados;
 }
 
-// CARREGAR USUARIO
+// CARREGAR USUÁRIO
+
 async function carregarUsuario() {
   const resposta = await requisicao("/api/auth/me");
 
@@ -67,6 +73,7 @@ async function carregarUsuario() {
 }
 
 // LISTAR CONTAS
+
 async function carregarContas() {
   try {
     contas = await requisicao("/api/contas");
@@ -78,6 +85,7 @@ async function carregarContas() {
 }
 
 // MOSTRAR CONTAS
+
 function renderizarContas() {
   listaContas.replaceChildren();
 
@@ -179,6 +187,7 @@ function renderizarContas() {
 }
 
 // ABRIR MODAL DE CADASTRO
+
 document.getElementById("btnNovaConta").addEventListener("click", () => {
   contaEditando = null;
 
@@ -196,7 +205,8 @@ document.getElementById("btnNovaConta").addEventListener("click", () => {
   modalConta.classList.remove("oculto");
 });
 
-// ABRIR MODAL DE EDICAO
+// ABRIR MODAL DE EDIÇÃO
+
 function abrirEdicao(id) {
   const conta = contas.find((item) => item.id_conta === id);
 
@@ -214,6 +224,7 @@ function abrirEdicao(id) {
 
   // O saldo inicial não deve ser alterado
   // pela edição dos dados da conta.
+
   document.getElementById("saldoInicial").value = conta.saldo_inicial;
 
   document.getElementById("saldoInicial").disabled = true;
@@ -226,7 +237,8 @@ function abrirEdicao(id) {
   modalConta.classList.remove("oculto");
 }
 
-// FECHAR MODAL
+// FECHAR MODAL DE CADASTRO
+
 function fecharModal() {
   modalConta.classList.add("oculto");
   formConta.reset();
@@ -238,6 +250,7 @@ document
   .addEventListener("click", fecharModal);
 
 // SALVAR CONTA
+
 formConta.addEventListener("submit", async (event) => {
   event.preventDefault();
 
@@ -282,6 +295,7 @@ formConta.addEventListener("submit", async (event) => {
 });
 
 // DESATIVAR CONTA
+
 async function desativarConta(id) {
   const confirmar = confirm(
     "Deseja realmente desativar esta conta? O histórico será preservado.",
@@ -302,26 +316,65 @@ async function desativarConta(id) {
   }
 }
 
-// SAIR
-document.getElementById("btnSair").addEventListener("click", async () => {
+// SAIR DA CONTA COM CONFIRMAÇÃO
+
+// Abrir confirmação
+
+document.getElementById("btnSair").addEventListener("click", () => {
+  modalSaida.classList.remove("oculto");
+});
+
+// Cancelar saída
+
+btnCancelarSaida.addEventListener("click", () => {
+  modalSaida.classList.add("oculto");
+});
+
+// Fechar clicando fora da caixa
+
+modalSaida.addEventListener("click", (event) => {
+  if (event.target === modalSaida) {
+    modalSaida.classList.add("oculto");
+  }
+});
+
+// Fechar pressionando ESC
+
+document.addEventListener("keydown", (event) => {
+  if (event.key === "Escape") {
+    modalSaida.classList.add("oculto");
+  }
+});
+
+// Confirmar saída
+
+btnConfirmarSaida.addEventListener("click", async () => {
+  btnConfirmarSaida.disabled = true;
+  btnConfirmarSaida.textContent = "Saindo...";
+
   try {
     await requisicao("/api/auth/logout", {
       method: "POST",
     });
 
-    window.location.href = "/";
+    window.location.replace("/");
   } catch (erro) {
     alert(erro.message);
+
+    btnConfirmarSaida.disabled = false;
+    btnConfirmarSaida.textContent = "Sim, sair";
   }
 });
 
 // INICIAR
+
 async function iniciarPagina() {
   try {
     await carregarUsuario();
     await carregarContas();
   } catch (erro) {
     console.error(erro);
+
     if (erro.message !== "Sessão encerrada.") {
       alert("Não foi possível carregar a página.");
     }

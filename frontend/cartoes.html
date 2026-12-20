@@ -25,7 +25,7 @@
           <a href="movimentacoes.html">Movimentações</a>
           <a href="cartoes.html" class="ativo">Cartões</a>
           <a href="investimentos.html">Investimentos</a>
-          <a href="categorias.html">Categorias</a>
+          <a href="noticias.html">Notícias do Mercado</a>
           <a href="relatorios.html">Relatórios</a>
         </nav>
 
@@ -311,6 +311,7 @@
         </form>
       </div>
     </div>
+
     <!-- MODAL DE PAGAMENTO DE FATURA -->
     <div id="modalPagamento" class="modal">
       <div class="modal-conteudo">
@@ -386,6 +387,44 @@
         </form>
       </div>
     </div>
+
+    <!-- MODAL DE CONFIRMAÇÃO DE SAÍDA -->
+    <div id="modalSaida" class="modal-saida-fundo oculto">
+      <div
+        class="modal-saida-caixa"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="tituloModalSaida"
+      >
+        <div class="modal-saida-icone">🚪</div>
+
+        <h2 id="tituloModalSaida">Sair da conta?</h2>
+
+        <p>
+          Tem certeza de que deseja encerrar sua sessão? Você precisará entrar
+          novamente para acessar seus dados.
+        </p>
+
+        <div class="modal-saida-botoes">
+          <button
+            type="button"
+            id="btnCancelarSaida"
+            class="botao-cancelar-saida"
+          >
+            Cancelar
+          </button>
+
+          <button
+            type="button"
+            id="btnConfirmarSaida"
+            class="botao-confirmar-saida"
+          >
+            Sim, sair
+          </button>
+        </div>
+      </div>
+    </div>
+
     <script src="cartoes.js"></script>
   </body>
 </html>

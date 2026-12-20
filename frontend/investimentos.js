@@ -182,10 +182,10 @@ async function carregarInvestimentos() {
     console.error("Erro ao carregar investimentos:", erro);
 
     elemento("listaInvestimentos").innerHTML = `
-            <tr>
-                <td colspan="7">Não foi possível carregar os investimentos.</td>
-            </tr>
-        `;
+      <tr>
+        <td colspan="7">Não foi possível carregar os investimentos.</td>
+      </tr>
+    `;
 
     mostrarNotificacao(erro.message, "erro");
   }
@@ -226,10 +226,10 @@ function renderizarInvestimentos() {
 
   if (!investimentos.length) {
     lista.innerHTML = `
-            <tr>
-                <td colspan="7">Nenhum investimento cadastrado.</td>
-            </tr>
-        `;
+      <tr>
+        <td colspan="7">Nenhum investimento cadastrado.</td>
+      </tr>
+    `;
     return;
   }
 
@@ -251,78 +251,78 @@ function renderizarInvestimentos() {
 
       const projecao = investimento.modalidade_rendimento
         ? `
-                <div class="informacao-projecao">
-                    <small>${nomeModalidade(investimento.modalidade_rendimento)}</small>
-                    <small>
-                        Estimativa mensal:
-                        ${formatarMoeda(investimento.rendimento_estimado_mes)}
-                    </small>
-                    <small>
-                        Estimativa anual:
-                        ${formatarMoeda(investimento.rendimento_estimado_ano)}
-                    </small>
-                    ${
-                      investimento.valor_projetado_vencimento !== null &&
-                      investimento.valor_projetado_vencimento !== undefined
-                        ? `<small>Estimativa no vencimento: ${formatarMoeda(investimento.valor_projetado_vencimento)}</small>`
-                        : ""
-                    }
-                </div>
-            `
+          <div class="informacao-projecao">
+            <small>${nomeModalidade(investimento.modalidade_rendimento)}</small>
+            <small>
+              Estimativa mensal:
+              ${formatarMoeda(investimento.rendimento_estimado_mes)}
+            </small>
+            <small>
+              Estimativa anual:
+              ${formatarMoeda(investimento.rendimento_estimado_ano)}
+            </small>
+            ${
+              investimento.valor_projetado_vencimento !== null &&
+              investimento.valor_projetado_vencimento !== undefined
+                ? `<small>Estimativa no vencimento: ${formatarMoeda(investimento.valor_projetado_vencimento)}</small>`
+                : ""
+            }
+          </div>
+        `
         : "";
 
       return `
-            <tr>
-                <td>
-                    <strong>${nome}</strong>
-                    ${ticker}
-                    ${projecao}
-                </td>
+        <tr>
+          <td>
+            <strong>${nome}</strong>
+            ${ticker}
+            ${projecao}
+          </td>
 
-                <td>${escaparHTML(tipo)}</td>
-                <td>${instituicao}</td>
-                <td>${formatarMoeda(aportado)}</td>
-                <td>${formatarMoeda(rendimentos)}</td>
-                <td>${formatarMoeda(saldo)}</td>
+          <td>${escaparHTML(tipo)}</td>
+          <td>${instituicao}</td>
+          <td>${formatarMoeda(aportado)}</td>
+          <td>${formatarMoeda(rendimentos)}</td>
+          <td>${formatarMoeda(saldo)}</td>
 
-                <td>
-                    <div class="acoes-investimento">
-                        <button
-                            type="button"
-                            data-acao="detalhes"
-                            data-id="${id}"
-                            class="btn-acao"
-                        >
-                            Histórico
-                        </button>
+          <td>
+            <div class="acoes-investimento">
+              <button
+                type="button"
+                data-acao="detalhes"
+                data-id="${id}"
+                class="btn-acao"
+              >
+                Histórico
+              </button>
 
-                        <button
-                            type="button"
-                            data-acao="movimentar"
-                            data-id="${id}"
-                            class="btn-acao"
-                        >
-                            Movimentar
-                        </button>
+              <button
+                type="button"
+                data-acao="movimentar"
+                data-id="${id}"
+                class="btn-acao"
+              >
+                Movimentar
+              </button>
 
-                        <button
-                            type="button"
-                            data-acao="editar"
-                            data-id="${id}"
-                            class="btn-acao"
-                        >
-                            Editar
-                        </button>
+              <button
+                type="button"
+                data-acao="editar"
+                data-id="${id}"
+                class="btn-acao"
+              >
+                Editar
+              </button>
 
-                        ${
-                          status !== "encerrado"
-                            ? `<button type="button" data-acao="encerrar" data-id="${id}" class="btn-acao btn-perigo">Encerrar</button>`
-                            : `<span>Encerrado</span>`
-                        }
-                    </div>
-                </td>
-            </tr>
-        `;
+              ${
+                status !== "encerrado"
+                  ? `<button type="button" data-acao="encerrar" data-id="${id}" class="btn-acao btn-perigo">Encerrar</button>`
+                  : `<span>Encerrado</span>`
+              }
+            </div>
+          </td>
+        </tr>
+      `;
     })
     .join("");
 }
@@ -340,8 +340,8 @@ async function carregarContas() {
     const select = elemento("contaMovimentacao");
 
     select.innerHTML = `
-            <option value="">Nenhuma conta vinculada</option>
-        `;
+      <option value="">Nenhuma conta vinculada</option>
+    `;
 
     contas.forEach(function (conta) {
       const option = document.createElement("option");
@@ -722,31 +722,31 @@ function renderizarMovimentacoes(movimentacoes) {
 
   if (!movimentacoes.length) {
     lista.innerHTML = `
-            <tr>
-                <td colspan="5">Nenhuma movimentação encontrada.</td>
-            </tr>
-        `;
+      <tr>
+        <td colspan="5">Nenhuma movimentação encontrada.</td>
+      </tr>
+    `;
     return;
   }
 
   lista.innerHTML = movimentacoes
     .map(function (movimentacao) {
       return `
-            <tr>
-                <td>${formatarData(movimentacao.data_movimentacao)}</td>
-                <td>${escaparHTML(movimentacao.nome_investimento || movimentacao.investimento || "-")}</td>
-                <td>${escaparHTML(nomeTipoMovimentacao(movimentacao.tipo))}</td>
-                <td>${formatarMoeda(movimentacao.valor)}</td>
-                <td>
-                    ${escaparHTML(movimentacao.descricao || "-")}
-                    ${
-                      movimentacao.conta
-                        ? `<small>Conta: ${escaparHTML(movimentacao.conta)}</small>`
-                        : ""
-                    }
-                </td>
-            </tr>
-        `;
+        <tr>
+          <td>${formatarData(movimentacao.data_movimentacao)}</td>
+          <td>${escaparHTML(movimentacao.nome_investimento || movimentacao.investimento || "-")}</td>
+          <td>${escaparHTML(nomeTipoMovimentacao(movimentacao.tipo))}</td>
+          <td>${formatarMoeda(movimentacao.valor)}</td>
+          <td>
+            ${escaparHTML(movimentacao.descricao || "-")}
+            ${
+              movimentacao.conta
+                ? `<small>Conta: ${escaparHTML(movimentacao.conta)}</small>`
+                : ""
+            }
+          </td>
+        </tr>
+      `;
     })
     .join("");
 }
@@ -779,6 +779,7 @@ async function encerrarInvestimento(id) {
 elemento("abrirFormulario").addEventListener("click", abrirModalInvestimento);
 
 elemento("fecharFormulario").addEventListener("click", fecharModalInvestimento);
+
 elemento("cancelarFormulario").addEventListener(
   "click",
   fecharModalInvestimento,
@@ -788,18 +789,21 @@ elemento("fecharMovimentacao").addEventListener(
   "click",
   fecharModalMovimentacao,
 );
+
 elemento("cancelarMovimentacao").addEventListener(
   "click",
   fecharModalMovimentacao,
 );
 
 elemento("formInvestimento").addEventListener("submit", salvarInvestimento);
+
 elemento("formMovimentacao").addEventListener("submit", salvarMovimentacao);
 
 elemento("tipoInvestimento").addEventListener(
   "change",
   atualizarCamposRendaFixa,
 );
+
 elemento("modalidadeRendimento").addEventListener(
   "change",
   atualizarCamposRendaFixa,
@@ -830,17 +834,57 @@ elemento("listaInvestimentos").addEventListener("click", function (evento) {
   }
 });
 
-elemento("btnSair").addEventListener("click", async function () {
+/* =========================================
+   SAÍDA SEGURA DO SISTEMA
+========================================= */
+
+const modalSaida = elemento("modalSaida");
+const btnCancelarSaida = elemento("btnCancelarSaida");
+const btnConfirmarSaida = elemento("btnConfirmarSaida");
+
+function abrirModalSaida() {
+  modalSaida.classList.remove("oculto");
+}
+
+function fecharModalSaida() {
+  modalSaida.classList.add("oculto");
+}
+
+elemento("btnSair").addEventListener("click", abrirModalSaida);
+
+btnCancelarSaida.addEventListener("click", fecharModalSaida);
+
+modalSaida.addEventListener("click", function (evento) {
+  if (evento.target === modalSaida) {
+    fecharModalSaida();
+  }
+});
+
+document.addEventListener("keydown", function (evento) {
+  if (evento.key === "Escape" && !modalSaida.classList.contains("oculto")) {
+    fecharModalSaida();
+  }
+});
+
+btnConfirmarSaida.addEventListener("click", async function () {
+  btnConfirmarSaida.disabled = true;
+  btnConfirmarSaida.textContent = "Saindo...";
+
   try {
-    await fetch("/api/auth/logout", {
-      method: "POST",
-      credentials: "include",
-    });
+    await requisicao("/api/auth/logout", "POST");
+
+    window.location.replace("/");
   } catch (erro) {
     console.error("Erro ao sair:", erro);
-  }
 
-  window.location.href = "login.html";
+    mostrarNotificacao(
+      "Não foi possível encerrar a sessão. Tente novamente.",
+      "erro",
+    );
+
+    btnConfirmarSaida.disabled = false;
+    btnConfirmarSaida.textContent = "Sim, sair";
+  }
 });
 
 /* =========================================

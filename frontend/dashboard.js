@@ -7,7 +7,6 @@ const formatarDinheiro = (valor) => {
 
 async function carregarDashboard() {
   try {
-    // Verificar usuário autenticado
     const respostaUsuario = await fetch("/api/auth/me", {
       credentials: "same-origin",
     });
@@ -29,7 +28,6 @@ async function carregarDashboard() {
       .charAt(0)
       .toUpperCase();
 
-    // Buscar informações financeiras
     const resposta = await fetch("/api/dashboard", {
       credentials: "same-origin",
     });
@@ -66,7 +64,6 @@ async function carregarDashboard() {
 
     document.getElementById("totalContas").textContent = dados.total_contas;
 
-    // Exibir últimas movimentações
     const lista = document.getElementById("listaMovimentacoes");
 
     lista.replaceChildren();
@@ -112,17 +109,62 @@ async function carregarDashboard() {
   }
 }
 
-// Encerrar sessão
-document.getElementById("btnSair").addEventListener("click", async () => {
+// Elementos da janela de saída
+const btnSair = document.getElementById("btnSair");
+const modalSair = document.getElementById("modalSair");
+const btnCancelarSair = document.getElementById("btnCancelarSair");
+const btnConfirmarSair = document.getElementById("btnConfirmarSair");
+
+function abrirModalSair() {
+  modalSair.classList.add("aberto");
+  modalSair.setAttribute("aria-hidden", "false");
+  btnCancelarSair.focus();
+}
+
+function fecharModalSair() {
+  modalSair.classList.remove("aberto");
+  modalSair.setAttribute("aria-hidden", "true");
+  btnSair.focus();
+}
+
+btnSair.addEventListener("click", abrirModalSair);
+
+btnCancelarSair.addEventListener("click", fecharModalSair);
+
+modalSair.addEventListener("click", (evento) => {
+  if (evento.target === modalSair) {
+    fecharModalSair();
+  }
+});
+
+document.addEventListener("keydown", (evento) => {
+  if (evento.key === "Escape" && modalSair.classList.contains("aberto")) {
+    fecharModalSair();
+  }
+});
+
+btnConfirmarSair.addEventListener("click", async () => {
+  btnConfirmarSair.disabled = true;
+  btnConfirmarSair.textContent = "Saindo...";
+
   try {
-    await fetch("/api/auth/logout", {
+    const resposta = await fetch("/api/auth/logout", {
       method: "POST",
       credentials: "same-origin",
     });
 
-    window.location.href = "/";
+    if (!resposta.ok) {
+      throw new Error("Não foi possível encerrar a sessão.");
+    }
+
+    window.location.replace("/");
   } catch (erro) {
-    alert("Não foi possível encerrar a sessão.");
+    console.error(erro);
+
+    alert("Não foi possível encerrar a sessão. Tente novamente.");
+
+    btnConfirmarSair.disabled = false;
+    btnConfirmarSair.textContent = "Sim, sair";
   }
 });
 

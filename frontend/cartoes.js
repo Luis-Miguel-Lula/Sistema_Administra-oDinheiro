@@ -864,18 +864,53 @@ listaCartoes.addEventListener("click", async (evento) => {
   }
 });
 
-// SAIR DO SISTEMA
+// SAÍDA SEGURA DO SISTEMA
 
-document.getElementById("btnSair").addEventListener("click", async () => {
+const modalSaida = document.getElementById("modalSaida");
+const btnCancelarSaida = document.getElementById("btnCancelarSaida");
+const btnConfirmarSaida = document.getElementById("btnConfirmarSaida");
+
+function abrirModalSaida() {
+  modalSaida.classList.remove("oculto");
+}
+
+function fecharModalSaida() {
+  modalSaida.classList.add("oculto");
+}
+
+document.getElementById("btnSair").addEventListener("click", abrirModalSaida);
+
+btnCancelarSaida.addEventListener("click", fecharModalSaida);
+
+modalSaida.addEventListener("click", (evento) => {
+  if (evento.target === modalSaida) {
+    fecharModalSaida();
+  }
+});
+
+document.addEventListener("keydown", (evento) => {
+  if (evento.key === "Escape" && !modalSaida.classList.contains("oculto")) {
+    fecharModalSaida();
+  }
+});
+
+btnConfirmarSaida.addEventListener("click", async () => {
+  btnConfirmarSaida.disabled = true;
+  btnConfirmarSaida.textContent = "Saindo...";
+
   try {
     await requisicao("/api/auth/logout", {
       method: "POST",
     });
-  } catch (erro) {
-    console.error("Erro ao sair:", erro);
-  }
 
-  window.location.href = "index.html";
+    window.location.replace("/");
+  } catch (erro) {
+    alert("Não foi possível encerrar a sessão. Tente novamente.");
+    console.error("Erro ao sair:", erro);
+
+    btnConfirmarSaida.disabled = false;
+    btnConfirmarSaida.textContent = "Sim, sair";
+  }
 });
 
 // INICIALIZAÇÃO

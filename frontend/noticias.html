@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <title>Notícias do Mercado | Minha Gestão</title>
+
+    <link rel="stylesheet" href="dashboard.css" />
+    <link rel="stylesheet" href="noticias.css" />
+  </head>
+
+  <body>
+    <div class="layout">
+      <aside class="sidebar">
+        <div class="marca">
+          <div class="marca-icone">MF</div>
+          <h2>Minha Gestão</h2>
+        </div>
+
+        <nav>
+          <a href="dashboard.html">Dashboard</a>
+          <a href="contas.html">Minhas contas</a>
+          <a href="movimentacoes.html">Movimentações</a>
+          <a href="cartoes.html">Cartões</a>
+          <a href="investimentos.html">Investimentos</a>
+          <a href="noticias.html" class="ativo">Notícias do Mercado</a>
+          <a href="relatorios.html">Relatórios</a>
+        </nav>
+
+        <button id="btnSair" class="botao-sair">Sair da conta</button>
+      </aside>
+
+      <main class="conteudo">
+        <header class="topo">
+          <div>
+            <h1>Notícias do Mercado</h1>
+            <p>Acompanhe as principais notícias do mercado financeiro.</p>
+          </div>
+        </header>
+
+        <section class="noticias-introducao">
+          <div>
+            <h2>Fique por dentro do mercado</h2>
+            <p>
+              Acompanhe informações sobre economia, empresas e mercado
+              financeiro em um só lugar.
+            </p>
+          </div>
+
+          <button type="button" id="btnAtualizarNoticias">
+            Atualizar notícias
+          </button>
+        </section>
+
+        <section class="noticias-conteudo">
+          <div class="noticias-cabecalho">
+            <div>
+              <h2>Últimas notícias</h2>
+              <p id="statusNoticias">Carregando notícias...</p>
+            </div>
+          </div>
+
+          <div id="listaNoticias" class="lista-noticias">
+            <p class="noticias-carregando">
+              Buscando notícias do mercado financeiro...
+            </p>
+          </div>
+
+          <p class="noticias-aviso">
+            Conteúdo exclusivamente informativo. As notícias não constituem
+            recomendação de investimento.
+          </p>
+        </section>
+      </main>
+    </div>
+
+    <!-- Janela de confirmação de saída -->
+    <div
+      class="modal-fundo"
+      id="modalSair"
+      aria-hidden="true"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="tituloModalSair"
+    >
+      <div class="modal">
+        <div class="modal-icone">↗</div>
+
+        <h2 id="tituloModalSair">Sair da sua conta?</h2>
+
+        <p>
+          Tem certeza de que deseja encerrar sua sessão? Você precisará entrar
+          novamente para acessar suas informações.
+        </p>
+
+        <div class="modal-botoes">
+          <button type="button" id="btnCancelarSair" class="botao-cancelar">
+            Cancelar
+          </button>
+
+          <button type="button" id="btnConfirmarSair" class="botao-confirmar">
+            Sim, sair
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <script src="noticias.js"></script>
+  </body>
+</html>

@@ -3,9 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-
     <title>Dashboard | Gestão Financeira</title>
-
     <link rel="stylesheet" href="dashboard.css" />
   </head>
 
@@ -23,7 +21,7 @@
           <a href="movimentacoes.html">Movimentações</a>
           <a href="cartoes.html">Cartões</a>
           <a href="investimentos.html">Investimentos</a>
-          <a href="categorias.html">Categorias</a>
+          <a href="noticias.html">Notícias do Mercado</a>
           <a href="relatorios.html">Relatórios</a>
         </nav>
 
@@ -96,13 +94,43 @@
 
           <div class="painel">
             <h3>Últimas movimentações</h3>
-
             <div id="listaMovimentacoes">
               <p>Carregando movimentações...</p>
             </div>
           </div>
         </section>
       </main>
+    </div>
+
+    <!-- Janela de confirmação de saída -->
+    <div
+      class="modal-fundo"
+      id="modalSair"
+      aria-hidden="true"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="tituloModalSair"
+    >
+      <div class="modal">
+        <div class="modal-icone">↗</div>
+
+        <h2 id="tituloModalSair">Sair da sua conta?</h2>
+
+        <p>
+          Tem certeza de que deseja encerrar sua sessão? Você precisará entrar
+          novamente para acessar suas informações.
+        </p>
+
+        <div class="modal-botoes">
+          <button type="button" id="btnCancelarSair" class="botao-cancelar">
+            Cancelar
+          </button>
+
+          <button type="button" id="btnConfirmarSair" class="botao-confirmar">
+            Sim, sair
+          </button>
+        </div>
+      </div>
     </div>
 
     <script src="dashboard.js"></script>
