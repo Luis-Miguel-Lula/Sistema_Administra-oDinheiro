@@ -189,38 +189,54 @@ function fecharModalSair() {
   modalSair.setAttribute("aria-hidden", "true");
 }
 
-btnSair.addEventListener("click", abrirModalSair);
+if (btnSair && modalSair && btnCancelarSair && btnConfirmarSair) {
+  btnSair.addEventListener("click", function () {
+    abrirModalSair();
+  });
 
-btnCancelarSair.addEventListener("click", fecharModalSair);
-
-modalSair.addEventListener("click", function (evento) {
-  if (evento.target === modalSair) {
+  btnCancelarSair.addEventListener("click", function () {
     fecharModalSair();
-  }
-});
+  });
 
-btnConfirmarSair.addEventListener("click", async function () {
-  btnConfirmarSair.disabled = true;
-  btnConfirmarSair.textContent = "Saindo...";
-
-  try {
-    const resposta = await fetch("/api/auth/logout", {
-      method: "POST",
-      credentials: "same-origin",
-    });
-
-    if (!resposta.ok) {
-      throw new Error("Não foi possível encerrar a sessão.");
+  modalSair.addEventListener("click", function (evento) {
+    if (evento.target === modalSair) {
+      fecharModalSair();
     }
+  });
 
-    window.location.replace("/");
-  } catch (erro) {
-    alert("Erro ao sair da conta. Tente novamente.");
+  document.addEventListener("keydown", function (evento) {
+    if (evento.key === "Escape" && modalSair.classList.contains("ativo")) {
+      fecharModalSair();
+    }
+  });
 
-    btnConfirmarSair.disabled = false;
-    btnConfirmarSair.textContent = "Sim, sair";
-  }
-});
+  btnConfirmarSair.addEventListener("click", async function () {
+    btnConfirmarSair.disabled = true;
+    btnConfirmarSair.textContent = "Saindo...";
+
+    try {
+      const resposta = await fetch("/api/auth/logout", {
+        method: "POST",
+        credentials: "same-origin",
+      });
+
+      if (!resposta.ok) {
+        throw new Error("Não foi possível encerrar a sessão.");
+      }
+
+      window.location.replace("/");
+    } catch (erro) {
+      console.error("Erro ao sair:", erro);
+
+      alert("Erro ao sair da conta. Tente novamente.");
+
+      btnConfirmarSair.disabled = false;
+      btnConfirmarSair.textContent = "Sim, sair";
+    }
+  });
+} else {
+  console.error("Não foi possível localizar os elementos do modal de saída.");
+}
 
 // Verificar sessão e carregar notícias
 async function iniciarPagina() {
