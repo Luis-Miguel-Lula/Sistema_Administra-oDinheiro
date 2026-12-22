@@ -15,10 +15,19 @@ const cartoesRoutes = require("./routes/cartoes");
 const comprasCartaoRoutes = require("./routes/compras-cartao");
 const investimentosRoutes = require("./routes/investimentos");
 const noticiasRoutes = require("./routes/noticias");
-
+const relatoriosRoutes = require("./routes/relatorios");
 const app = express();
 
-app.use(helmet());
+app.use(
+  helmet({
+    contentSecurityPolicy: {
+      directives: {
+        scriptSrc: ["'self'", "https://cdn.jsdelivr.net"],
+        scriptSrcElem: ["'self'", "https://cdn.jsdelivr.net"],
+      },
+    },
+  }),
+);
 
 app.use(express.json({ limit: "10kb" }));
 app.use(cookieParser());
@@ -36,7 +45,7 @@ app.use("/api/lancamentos", lancamentosRoutes);
 app.use("/api/cartoes", cartoesRoutes);
 app.use("/api/compras-cartao", comprasCartaoRoutes);
 app.use("/api/investimentos", investimentosRoutes);
-
+app.use("/api/relatorios", relatoriosRoutes);
 // Notícias do mercado financeiro
 app.use("/api/noticias", noticiasRoutes);
 

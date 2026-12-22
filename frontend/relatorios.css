@@ -1,0 +1,412 @@
+/* ÁREA PRINCIPAL */
+
+.relatorio-intro {
+  background: linear-gradient(120deg, #123d2c, #1c6848);
+  color: #ffffff;
+  padding: 30px;
+  border-radius: 16px;
+  margin-bottom: 24px;
+}
+
+.etiqueta {
+  display: inline-block;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 1.5px;
+  color: #b8e5c9;
+  margin-bottom: 10px;
+}
+
+.relatorio-intro h2 {
+  font-size: 25px;
+  margin-bottom: 8px;
+}
+
+.relatorio-intro p {
+  color: #e0f1e7;
+  font-size: 14px;
+}
+
+/* PAINÉIS */
+
+.painel {
+  background: #ffffff;
+  border: 1px solid #e8ece9;
+  border-radius: 14px;
+  padding: 24px;
+  box-shadow: 0 3px 12px rgba(20, 50, 35, 0.04);
+  min-width: 0;
+}
+
+.filtros {
+  margin-bottom: 24px;
+}
+
+.titulo-secao {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 15px;
+  margin-bottom: 22px;
+}
+
+.titulo-secao h3,
+.exportacao h3 {
+  color: #20352a;
+  font-size: 17px;
+  margin-bottom: 6px;
+}
+
+.titulo-secao p,
+.exportacao p {
+  color: #7b8980;
+  font-size: 13px;
+}
+
+/* FILTROS */
+
+.filtros-campos {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr auto;
+  align-items: end;
+  gap: 15px;
+}
+
+.campo {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.campo label {
+  font-size: 13px;
+  font-weight: 600;
+  color: #425349;
+}
+
+.campo input,
+.campo select {
+  width: 100%;
+  height: 43px;
+  padding: 0 12px;
+  border: 1px solid #dce4de;
+  border-radius: 8px;
+  background: #ffffff;
+  color: #26382d;
+  font-family: inherit;
+  font-size: 13px;
+  outline: none;
+}
+
+.campo input:focus,
+.campo select:focus {
+  border-color: #278653;
+  box-shadow: 0 0 0 3px rgba(39, 134, 83, 0.1);
+}
+
+.acoes-filtro {
+  display: flex;
+  gap: 8px;
+}
+
+.botao-principal,
+.botao-secundario {
+  min-height: 43px;
+  padding: 0 16px;
+  border-radius: 8px;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: 0.2s;
+}
+
+.botao-principal {
+  background: #176b43;
+  color: #ffffff;
+  border: 1px solid #176b43;
+}
+
+.botao-principal:hover {
+  background: #105735;
+}
+
+.botao-secundario {
+  background: #ffffff;
+  color: #405449;
+  border: 1px solid #dce4de;
+}
+
+.botao-secundario:hover {
+  background: #f3f7f4;
+}
+
+.mensagem {
+  min-height: 18px;
+  margin-top: 12px;
+  font-size: 13px;
+  color: #b45309;
+}
+
+/* INDICADORES */
+
+.indicadores-relatorio {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 17px;
+  margin-bottom: 24px;
+}
+
+.indicador-card {
+  background: #ffffff;
+  border: 1px solid #e8ece9;
+  border-radius: 13px;
+  padding: 21px;
+  min-width: 0;
+  box-shadow: 0 3px 12px rgba(20, 50, 35, 0.04);
+}
+
+.indicador-topo {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  color: #69786e;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.indicador-icone {
+  width: 32px;
+  height: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 9px;
+  font-size: 18px;
+  background: #edf5ef;
+  color: #176b43;
+}
+
+.indicador-card h2 {
+  font-size: 23px;
+  margin: 18px 0 7px;
+  color: #24372b;
+  overflow-wrap: anywhere;
+}
+
+.indicador-card p {
+  color: #849087;
+  font-size: 12px;
+}
+
+.indicador-card.receita {
+  border-top: 3px solid #23965b;
+}
+
+.indicador-card.despesa {
+  border-top: 3px solid #d65b5b;
+}
+
+.indicador-card.saldo-relatorio {
+  border-top: 3px solid #3c83bd;
+}
+
+.indicador-card.compras {
+  border-top: 3px solid #d29a38;
+}
+
+/* GRÁFICOS */
+
+.graficos-grid {
+  display: grid;
+  grid-template-columns: 1.4fr 1fr;
+  gap: 20px;
+  margin-bottom: 24px;
+}
+
+.grafico-painel {
+  min-height: 360px;
+}
+
+.grafico-container {
+  position: relative;
+  width: 100%;
+  height: 270px;
+}
+
+.grafico-circular {
+  max-width: 340px;
+  margin: 0 auto;
+}
+
+/* TABELAS */
+
+.tabela-painel {
+  margin-bottom: 24px;
+}
+
+.tabela-responsiva {
+  width: 100%;
+  overflow-x: auto;
+}
+
+.tabela-responsiva table {
+  width: 100%;
+  border-collapse: collapse;
+  min-width: 380px;
+}
+
+.tabela-responsiva th {
+  background: #f5f8f6;
+  color: #65746a;
+  font-size: 12px;
+  font-weight: 700;
+  text-align: left;
+  padding: 13px 15px;
+}
+
+.tabela-responsiva td {
+  padding: 15px;
+  border-bottom: 1px solid #edf0ed;
+  color: #435248;
+  font-size: 13px;
+}
+
+.tabela-responsiva td:last-child,
+.tabela-responsiva th:last-child {
+  text-align: right;
+}
+
+.linha-destaque td {
+  background: #f4f8f5;
+  color: #176b43;
+  font-weight: 700;
+}
+
+.observacao {
+  margin-top: 15px;
+  color: #78857c;
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+/* EXPORTAÇÃO */
+
+.exportacao {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  margin-bottom: 25px;
+}
+
+.botoes-exportacao {
+  display: flex;
+  gap: 10px;
+}
+
+.botoes-exportacao button span {
+  margin-right: 5px;
+  font-size: 16px;
+}
+
+/* IMPRESSÃO / PDF */
+
+@media print {
+  body {
+    background: #ffffff !important;
+  }
+  .sidebar,
+  .filtros,
+  .botoes-exportacao,
+  .modal-fundo {
+    display: none !important;
+  }
+  .layout {
+    display: block !important;
+  }
+  .conteudo {
+    width: 100% !important;
+    padding: 10px !important;
+    margin: 0 !important;
+  }
+  .topo {
+    margin-bottom: 20px;
+  }
+  .relatorio-intro,
+  .painel,
+  .indicador-card {
+    box-shadow: none !important;
+    break-inside: avoid;
+  }
+  .graficos-grid {
+    grid-template-columns: 1.4fr 1fr;
+  }
+  .indicadores-relatorio {
+    grid-template-columns: repeat(4, 1fr);
+  }
+  .exportacao {
+    display: none !important;
+  }
+  .tabela-responsiva {
+    overflow: visible;
+  }
+}
+
+/* RESPONSIVIDADE */
+
+@media (max-width: 1100px) {
+  .indicadores-relatorio {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .filtros-campos {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .graficos-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 650px) {
+  .relatorio-intro {
+    padding: 22px;
+  }
+  .relatorio-intro h2 {
+    font-size: 21px;
+  }
+  .indicadores-relatorio {
+    grid-template-columns: 1fr;
+  }
+  .filtros-campos {
+    grid-template-columns: 1fr;
+  }
+  .acoes-filtro {
+    flex-direction: column;
+  }
+  .acoes-filtro button {
+    width: 100%;
+  }
+  .exportacao {
+    align-items: stretch;
+    flex-direction: column;
+  }
+  .botoes-exportacao {
+    flex-direction: column;
+  }
+  .botoes-exportacao button {
+    width: 100%;
+  }
+  .painel {
+    padding: 18px;
+  }
+  .grafico-painel {
+    min-height: 320px;
+  }
+  .grafico-container {
+    height: 230px;
+  }
+  .topo {
+    gap: 15px;
+  }
+}

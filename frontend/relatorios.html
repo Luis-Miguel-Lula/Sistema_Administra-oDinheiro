@@ -1,0 +1,288 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Relatórios | Gestão Financeira</title>
+
+    <link rel="stylesheet" href="dashboard.css" />
+    <link rel="stylesheet" href="relatorios.css" />
+  </head>
+
+  <body>
+    <div class="layout">
+      <aside class="sidebar">
+        <div class="marca">
+          <div class="marca-icone">MF</div>
+          <h2>Minha Gestão</h2>
+        </div>
+
+        <nav>
+          <a href="dashboard.html">Dashboard</a>
+          <a href="contas.html">Minhas contas</a>
+          <a href="movimentacoes.html">Movimentações</a>
+          <a href="cartoes.html">Cartões</a>
+          <a href="investimentos.html">Investimentos</a>
+          <a href="noticias.html">Notícias do Mercado</a>
+          <a href="relatorios.html" class="ativo">Relatórios</a>
+        </nav>
+
+        <button id="btnSair" class="botao-sair">Sair da conta</button>
+      </aside>
+
+      <main class="conteudo">
+        <header class="topo">
+          <div>
+            <h1>Relatórios financeiros</h1>
+            <p>Analise seus resultados e acompanhe sua evolução financeira.</p>
+          </div>
+
+          <div class="usuario">
+            <div class="avatar">MF</div>
+            <span>Minha conta</span>
+          </div>
+        </header>
+
+        <section class="relatorio-intro">
+          <div>
+            <span class="etiqueta">ANÁLISE FINANCEIRA</span>
+            <h2>Visão geral das suas finanças</h2>
+            <p>
+              Consulte receitas, despesas, investimentos e compras realizadas no
+              cartão.
+            </p>
+          </div>
+        </section>
+
+        <section class="painel filtros">
+          <div class="titulo-secao">
+            <div>
+              <h3>Filtros do relatório</h3>
+              <p>Escolha o período e a conta que deseja analisar.</p>
+            </div>
+          </div>
+
+          <div class="filtros-campos">
+            <div class="campo">
+              <label for="dataInicio">Data inicial</label>
+              <input type="date" id="dataInicio" />
+            </div>
+
+            <div class="campo">
+              <label for="dataFim">Data final</label>
+              <input type="date" id="dataFim" />
+            </div>
+
+            <div class="campo">
+              <label for="filtroConta">Conta</label>
+              <select id="filtroConta">
+                <option value="">Todas as contas</option>
+              </select>
+            </div>
+
+            <div class="acoes-filtro">
+              <button id="btnFiltrar" class="botao-principal">
+                Aplicar filtros
+              </button>
+
+              <button id="btnLimpar" class="botao-secundario">Limpar</button>
+            </div>
+          </div>
+
+          <p id="mensagemRelatorio" class="mensagem" aria-live="polite"></p>
+        </section>
+
+        <section class="indicadores-relatorio">
+          <article class="indicador-card receita">
+            <div class="indicador-topo">
+              <span>Receitas pagas</span>
+              <span class="indicador-icone">↗</span>
+            </div>
+            <h2 id="totalReceitas">R$ 0,00</h2>
+            <p>Entradas no período</p>
+          </article>
+
+          <article class="indicador-card despesa">
+            <div class="indicador-topo">
+              <span>Despesas pagas</span>
+              <span class="indicador-icone">↘</span>
+            </div>
+            <h2 id="totalDespesas">R$ 0,00</h2>
+            <p>Saídas no período</p>
+          </article>
+
+          <article class="indicador-card saldo-relatorio">
+            <div class="indicador-topo">
+              <span>Resultado do período</span>
+              <span class="indicador-icone">＝</span>
+            </div>
+            <h2 id="saldoPeriodo">R$ 0,00</h2>
+            <p>Receitas menos despesas</p>
+          </article>
+
+          <article class="indicador-card compras">
+            <div class="indicador-topo">
+              <span>Compras no cartão</span>
+              <span class="indicador-icone">▣</span>
+            </div>
+            <h2 id="totalCompras">R$ 0,00</h2>
+            <p><span id="quantidadeCompras">0</span> compras registradas</p>
+          </article>
+        </section>
+
+        <section class="graficos-grid">
+          <article class="painel grafico-painel">
+            <div class="titulo-secao">
+              <div>
+                <h3>Receitas x despesas</h3>
+                <p>Comparação mensal das movimentações pagas.</p>
+              </div>
+            </div>
+
+            <div class="grafico-container">
+              <canvas id="graficoEvolucao"></canvas>
+            </div>
+          </article>
+
+          <article class="painel grafico-painel">
+            <div class="titulo-secao">
+              <div>
+                <h3>Despesas por categoria</h3>
+                <p>Distribuição dos seus gastos.</p>
+              </div>
+            </div>
+
+            <div class="grafico-container grafico-circular">
+              <canvas id="graficoCategorias"></canvas>
+            </div>
+          </article>
+        </section>
+
+        <section class="painel tabela-painel">
+          <div class="titulo-secao">
+            <div>
+              <h3>Resumo dos investimentos</h3>
+              <p>Movimentações registradas no período.</p>
+            </div>
+          </div>
+
+          <div class="tabela-responsiva">
+            <table>
+              <thead>
+                <tr>
+                  <th>Movimentação</th>
+                  <th>Valor</th>
+                </tr>
+              </thead>
+
+              <tbody>
+                <tr>
+                  <td>Total aportado</td>
+                  <td id="totalAportado">R$ 0,00</td>
+                </tr>
+                <tr>
+                  <td>Total resgatado</td>
+                  <td id="totalResgatado">R$ 0,00</td>
+                </tr>
+                <tr>
+                  <td>Rendimentos</td>
+                  <td id="totalRendimentos">R$ 0,00</td>
+                </tr>
+                <tr>
+                  <td>Taxas</td>
+                  <td id="totalTaxas">R$ 0,00</td>
+                </tr>
+                <tr class="linha-destaque">
+                  <td>Resultado das movimentações</td>
+                  <td id="resultadoInvestimentos">R$ 0,00</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <section class="painel tabela-painel">
+          <div class="titulo-secao">
+            <div>
+              <h3>Parcelas dos cartões</h3>
+              <p>Valores separados por situação de pagamento.</p>
+            </div>
+          </div>
+
+          <div class="tabela-responsiva">
+            <table>
+              <thead>
+                <tr>
+                  <th>Status</th>
+                  <th>Quantidade</th>
+                  <th>Valor total</th>
+                </tr>
+              </thead>
+
+              <tbody id="tabelaParcelas">
+                <tr>
+                  <td colspan="3">Carregando dados...</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <p class="observacao">
+            As compras no cartão são apresentadas separadamente das despesas
+            pagas para evitar duplicidade nos cálculos do fluxo financeiro.
+          </p>
+        </section>
+
+        <section class="painel exportacao">
+          <div>
+            <h3>Exportar relatório</h3>
+            <p>Salve os resultados para consultar posteriormente.</p>
+          </div>
+
+          <div class="botoes-exportacao">
+            <button id="btnExportarPDF" class="botao-principal">
+              <span>↓</span> Salvar como PDF
+            </button>
+
+            <button id="btnExportarCSV" class="botao-secundario">
+              <span>↓</span> Exportar CSV
+            </button>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <div
+      class="modal-fundo"
+      id="modalSair"
+      aria-hidden="true"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="tituloModalSair"
+    >
+      <div class="modal">
+        <div class="modal-icone">↗</div>
+
+        <h2 id="tituloModalSair">Sair da sua conta?</h2>
+
+        <p>
+          Tem certeza de que deseja encerrar sua sessão? Você precisará entrar
+          novamente para acessar suas informações.
+        </p>
+
+        <div class="modal-botoes">
+          <button type="button" id="btnCancelarSair" class="botao-cancelar">
+            Cancelar
+          </button>
+
+          <button type="button" id="btnConfirmarSair" class="botao-confirmar">
+            Sim, sair
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="relatorios.js"></script>
+  </body>
+</html>
