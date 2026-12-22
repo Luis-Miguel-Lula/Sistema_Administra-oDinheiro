@@ -1,0 +1,278 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Metas financeiras | Minha Gestão</title>
+
+    <link rel="stylesheet" href="dashboard.css" />
+    <link rel="stylesheet" href="metas.css" />
+  </head>
+
+  <body>
+    <div class="layout">
+      <aside class="sidebar">
+        <div class="marca">
+          <div class="marca-icone">MF</div>
+          <h2>Minha Gestão</h2>
+        </div>
+
+        <nav>
+          <a href="dashboard.html">Dashboard</a>
+          <a href="contas.html">Minhas contas</a>
+          <a href="movimentacoes.html">Movimentações</a>
+          <a href="cartoes.html">Cartões</a>
+          <a href="investimentos.html">Investimentos</a>
+          <a href="metas.html" class="ativo">Metas financeiras</a>
+          <a href="noticias.html">Notícias do Mercado</a>
+          <a href="relatorios.html">Relatórios</a>
+        </nav>
+
+        <button id="btnSair" class="botao-sair">Sair da conta</button>
+      </aside>
+
+      <main class="conteudo">
+        <header class="topo">
+          <div>
+            <h1>Metas financeiras</h1>
+            <p>Planeje seus objetivos e acompanhe suas conquistas.</p>
+          </div>
+
+          <div class="usuario">
+            <div class="avatar">MF</div>
+            <span>Minha conta</span>
+          </div>
+        </header>
+
+        <section class="metas-intro">
+          <div>
+            <span class="etiqueta">PLANEJAMENTO FINANCEIRO</span>
+            <h2>Todo grande objetivo começa com um plano.</h2>
+            <p>
+              Defina quanto deseja alcançar, acompanhe seu progresso e organize
+              suas metas financeiras.
+            </p>
+          </div>
+
+          <div class="intro-icone">◎</div>
+        </section>
+
+        <section class="indicadores-metas">
+          <article class="indicador-meta">
+            <span>Total de metas</span>
+            <h2 id="totalMetas">0</h2>
+            <p>Objetivos cadastrados</p>
+          </article>
+
+          <article class="indicador-meta">
+            <span>Em andamento</span>
+            <h2 id="metasAndamento">0</h2>
+            <p>Objetivos ativos</p>
+          </article>
+
+          <article class="indicador-meta">
+            <span>Concluídas</span>
+            <h2 id="metasConcluidas">0</h2>
+            <p>Objetivos alcançados</p>
+          </article>
+
+          <article class="indicador-meta">
+            <span>Total acumulado</span>
+            <h2 id="totalAcumulado">R$ 0,00</h2>
+            <p>Valor registrado nas metas</p>
+          </article>
+        </section>
+
+        <section class="area-metas">
+          <div class="cabecalho-metas">
+            <div>
+              <h2>Meus objetivos</h2>
+              <p>Acompanhe o progresso de cada meta.</p>
+            </div>
+
+            <button id="btnNovaMeta" class="botao-principal">
+              + Nova meta
+            </button>
+          </div>
+
+          <div class="filtros-metas">
+            <label for="filtroStatus">Filtrar por situação</label>
+
+            <select id="filtroStatus">
+              <option value="todas">Todas as metas</option>
+              <option value="em_andamento">Em andamento</option>
+              <option value="concluida">Concluídas</option>
+              <option value="cancelada">Canceladas</option>
+            </select>
+          </div>
+
+          <p id="mensagemMetas" class="mensagem" aria-live="polite"></p>
+
+          <div id="listaMetas" class="lista-metas">
+            <p class="estado-vazio">Carregando metas...</p>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <!-- MODAL DE CADASTRO E EDIÇÃO -->
+    <div
+      class="modal-fundo"
+      id="modalMeta"
+      aria-hidden="true"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="tituloModalMeta"
+    >
+      <div class="modal modal-meta">
+        <h2 id="tituloModalMeta">Nova meta financeira</h2>
+        <p>Preencha os dados do seu objetivo.</p>
+
+        <form id="formMeta">
+          <div class="campo-meta">
+            <label for="nomeMeta">Nome da meta *</label>
+            <input
+              type="text"
+              id="nomeMeta"
+              maxlength="100"
+              placeholder="Ex.: Comprar um computador"
+              required
+            />
+          </div>
+
+          <div class="campo-meta">
+            <label for="descricaoMeta">Descrição</label>
+            <textarea
+              id="descricaoMeta"
+              rows="3"
+              placeholder="Descreva seu objetivo..."
+            ></textarea>
+          </div>
+
+          <div class="campos-duplos">
+            <div class="campo-meta">
+              <label for="valorObjetivo">Valor desejado *</label>
+              <input
+                type="number"
+                id="valorObjetivo"
+                min="0.01"
+                step="0.01"
+                placeholder="5000.00"
+                required
+              />
+            </div>
+
+            <div class="campo-meta" id="campoValorAtual">
+              <label for="valorAtual">Valor já acumulado</label>
+              <input
+                type="number"
+                id="valorAtual"
+                min="0"
+                step="0.01"
+                value="0"
+              />
+            </div>
+          </div>
+
+          <div class="campos-duplos">
+            <div class="campo-meta">
+              <label for="dataInicio">Data de início *</label>
+              <input type="date" id="dataInicio" required />
+            </div>
+
+            <div class="campo-meta">
+              <label for="dataLimite">Prazo final</label>
+              <input type="date" id="dataLimite" />
+            </div>
+          </div>
+
+          <div class="botoes-modal">
+            <button type="button" id="btnCancelarMeta" class="botao-secundario">
+              Cancelar
+            </button>
+
+            <button type="submit" id="btnSalvarMeta" class="botao-principal">
+              Salvar meta
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- MODAL PARA ADICIONAR VALOR -->
+    <div
+      class="modal-fundo"
+      id="modalAdicionar"
+      aria-hidden="true"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="tituloModalAdicionar"
+    >
+      <div class="modal modal-meta">
+        <h2 id="tituloModalAdicionar">Adicionar valor</h2>
+        <p id="nomeMetaAdicionar"></p>
+
+        <form id="formAdicionar">
+          <div class="campo-meta">
+            <label for="valorAdicionar">Valor a adicionar</label>
+            <input
+              type="number"
+              id="valorAdicionar"
+              min="0.01"
+              step="0.01"
+              placeholder="100.00"
+              required
+            />
+          </div>
+
+          <div class="botoes-modal">
+            <button
+              type="button"
+              id="btnCancelarAdicionar"
+              class="botao-secundario"
+            >
+              Cancelar
+            </button>
+
+            <button type="submit" class="botao-principal">
+              Adicionar valor
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- MODAL DE SAÍDA -->
+    <div
+      class="modal-fundo"
+      id="modalSair"
+      aria-hidden="true"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="tituloModalSair"
+    >
+      <div class="modal">
+        <div class="modal-icone">↗</div>
+
+        <h2 id="tituloModalSair">Sair da sua conta?</h2>
+
+        <p>
+          Tem certeza de que deseja encerrar sua sessão? Você precisará entrar
+          novamente para acessar suas informações.
+        </p>
+
+        <div class="modal-botoes">
+          <button type="button" id="btnCancelarSair" class="botao-cancelar">
+            Cancelar
+          </button>
+
+          <button type="button" id="btnConfirmarSair" class="botao-confirmar">
+            Sim, sair
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <script src="metas.js"></script>
+  </body>
+</html>

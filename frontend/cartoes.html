@@ -1,6 +1,7 @@
 <!doctype html>
 <html lang="pt-BR">
-  <head>
+
+<head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 
@@ -8,149 +9,150 @@
 
     <link rel="stylesheet" href="dashboard.css" />
     <link rel="stylesheet" href="cartoes.css" />
-  </head>
+</head>
 
-  <body>
+<body>
     <div class="layout">
-      <!-- MENU LATERAL -->
-      <aside class="sidebar">
-        <div class="marca">
-          <div class="marca-icone">MF</div>
-          <h2>Minha Gestão</h2>
-        </div>
+        <!-- MENU LATERAL -->
+        <aside class="sidebar">
+            <div class="marca">
+                <div class="marca-icone">MF</div>
+                <h2>Minha Gestão</h2>
+            </div>
 
-        <nav>
-          <a href="dashboard.html">Dashboard</a>
-          <a href="contas.html">Minhas contas</a>
-          <a href="movimentacoes.html">Movimentações</a>
-          <a href="cartoes.html" class="ativo">Cartões</a>
-          <a href="investimentos.html">Investimentos</a>
-          <a href="noticias.html">Notícias do Mercado</a>
-          <a href="relatorios.html">Relatórios</a>
-        </nav>
+            <nav>
+                <a href="dashboard.html">Dashboard</a>
+                <a href="contas.html">Minhas contas</a>
+                <a href="movimentacoes.html">Movimentações</a>
+                <a href="cartoes.html" class="ativo">Cartões</a>
+                <a href="investimentos.html">Investimentos</a>
+                <a href="noticias.html">Notícias do Mercado</a>
+                <a href="relatorios.html">Relatórios</a>
+                <a href="metas.html">Metas financeiras</a>
+            </nav>
 
-        <button id="btnSair" class="botao-sair">Sair da conta</button>
-      </aside>
+            <button id="btnSair" class="botao-sair">Sair da conta</button>
+        </aside>
 
-      <!-- CONTEÚDO PRINCIPAL -->
-      <main class="conteudo">
-        <header class="topo">
-          <div>
-            <h1>Cartões de crédito</h1>
-            <p>Gerencie seus cartões, compras e faturas.</p>
-          </div>
+        <!-- CONTEÚDO PRINCIPAL -->
+        <main class="conteudo">
+            <header class="topo">
+                <div>
+                    <h1>Cartões de crédito</h1>
+                    <p>Gerencie seus cartões, compras e faturas.</p>
+                </div>
 
-          <button id="btnNovoCartao" class="btn-principal">
+                <button id="btnNovoCartao" class="btn-principal">
             + Novo cartão
           </button>
-        </header>
+            </header>
 
-        <!-- RESUMO -->
-        <section class="resumo-cartoes">
-          <article class="resumo-card">
-            <span>Limite total</span>
-            <h2 id="limiteTotal">R$ 0,00</h2>
-          </article>
+            <!-- RESUMO -->
+            <section class="resumo-cartoes">
+                <article class="resumo-card">
+                    <span>Limite total</span>
+                    <h2 id="limiteTotal">R$ 0,00</h2>
+                </article>
 
-          <article class="resumo-card">
-            <span>Limite utilizado</span>
-            <h2 id="limiteUtilizado">R$ 0,00</h2>
-          </article>
+                <article class="resumo-card">
+                    <span>Limite utilizado</span>
+                    <h2 id="limiteUtilizado">R$ 0,00</h2>
+                </article>
 
-          <article class="resumo-card">
-            <span>Limite disponível</span>
-            <h2 id="limiteDisponivel">R$ 0,00</h2>
-          </article>
-        </section>
+                <article class="resumo-card">
+                    <span>Limite disponível</span>
+                    <h2 id="limiteDisponivel">R$ 0,00</h2>
+                </article>
+            </section>
 
-        <!-- MEUS CARTÕES -->
-        <section class="secao-cartoes">
-          <div class="titulo-secao">
-            <h2>Meus cartões</h2>
-            <span id="quantidadeCartoes">0 cartões</span>
-          </div>
+            <!-- MEUS CARTÕES -->
+            <section class="secao-cartoes">
+                <div class="titulo-secao">
+                    <h2>Meus cartões</h2>
+                    <span id="quantidadeCartoes">0 cartões</span>
+                </div>
 
-          <div id="listaCartoes" class="lista-cartoes">
-            <p class="carregando">Carregando cartões...</p>
-          </div>
-        </section>
+                <div id="listaCartoes" class="lista-cartoes">
+                    <p class="carregando">Carregando cartões...</p>
+                </div>
+            </section>
 
-        <!-- COMPRAS -->
-        <section class="secao-financeira">
-          <div class="titulo-secao">
-            <div>
-              <h2>Compras no cartão</h2>
-              <p>Consulte e registre suas compras.</p>
-            </div>
+            <!-- COMPRAS -->
+            <section class="secao-financeira">
+                <div class="titulo-secao">
+                    <div>
+                        <h2>Compras no cartão</h2>
+                        <p>Consulte e registre suas compras.</p>
+                    </div>
 
-            <button id="btnNovaCompra" class="btn-principal">
+                    <button id="btnNovaCompra" class="btn-principal">
               + Nova compra
             </button>
-          </div>
+                </div>
 
-          <div class="tabela-container">
-            <table>
-              <thead>
-                <tr>
-                  <th>Descrição</th>
-                  <th>Cartão</th>
-                  <th>Categoria</th>
-                  <th>Data</th>
-                  <th>Parcelas</th>
-                  <th>Valor total</th>
-                </tr>
-              </thead>
+                <div class="tabela-container">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Descrição</th>
+                                <th>Cartão</th>
+                                <th>Categoria</th>
+                                <th>Data</th>
+                                <th>Parcelas</th>
+                                <th>Valor total</th>
+                            </tr>
+                        </thead>
 
-              <tbody id="listaCompras">
-                <tr>
-                  <td colspan="6">Carregando compras...</td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
-        </section>
+                        <tbody id="listaCompras">
+                            <tr>
+                                <td colspan="6">Carregando compras...</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
 
-        <!-- FATURAS -->
-        <section class="secao-financeira">
-          <div class="titulo-secao">
-            <div>
-              <h2>Faturas</h2>
-              <p>Acompanhe os valores e vencimentos dos seus cartões.</p>
-            </div>
-          </div>
+            <!-- FATURAS -->
+            <section class="secao-financeira">
+                <div class="titulo-secao">
+                    <div>
+                        <h2>Faturas</h2>
+                        <p>Acompanhe os valores e vencimentos dos seus cartões.</p>
+                    </div>
+                </div>
 
-          <div id="listaFaturas" class="lista-faturas">
-            <p class="carregando">Carregando faturas...</p>
-          </div>
-        </section>
-      </main>
+                <div id="listaFaturas" class="lista-faturas">
+                    <p class="carregando">Carregando faturas...</p>
+                </div>
+            </section>
+        </main>
     </div>
 
     <!-- MODAL DE CARTÃO -->
     <div id="modalCartao" class="modal">
-      <div class="modal-conteudo">
-        <div class="modal-topo">
-          <div>
-            <h2 id="tituloModal">Novo cartão</h2>
-            <p>Preencha as informações do seu cartão.</p>
-          </div>
+        <div class="modal-conteudo">
+            <div class="modal-topo">
+                <div>
+                    <h2 id="tituloModal">Novo cartão</h2>
+                    <p>Preencha as informações do seu cartão.</p>
+                </div>
 
-          <button type="button" id="btnFecharModal" class="btn-fechar">
+                <button type="button" id="btnFecharModal" class="btn-fechar">
             ×
           </button>
-        </div>
+            </div>
 
-        <form id="formCartao">
-          <input type="hidden" id="idCartao" />
+            <form id="formCartao">
+                <input type="hidden" id="idCartao" />
 
-          <div class="campo">
-            <label for="nome">Nome do cartão</label>
-            <input type="text" id="nome" required />
-          </div>
+                <div class="campo">
+                    <label for="nome">Nome do cartão</label>
+                    <input type="text" id="nome" required />
+                </div>
 
-          <div class="campo">
-            <label for="bandeira">Bandeira</label>
-            <select id="bandeira">
+                <div class="campo">
+                    <label for="bandeira">Bandeira</label>
+                    <select id="bandeira">
               <option value="">Selecione</option>
               <option value="Visa">Visa</option>
               <option value="Mastercard">Mastercard</option>
@@ -159,116 +161,87 @@
               <option value="Hipercard">Hipercard</option>
               <option value="Outra">Outra</option>
             </select>
-          </div>
+                </div>
 
-          <div class="campo">
-            <label for="ultimosDigitos">Últimos quatro dígitos</label>
-            <input
-              type="text"
-              id="ultimosDigitos"
-              maxlength="4"
-              inputmode="numeric"
-            />
-          </div>
+                <div class="campo">
+                    <label for="ultimosDigitos">Últimos quatro dígitos</label>
+                    <input type="text" id="ultimosDigitos" maxlength="4" inputmode="numeric" />
+                </div>
 
-          <div class="campo">
-            <label for="limite">Limite do cartão (R$)</label>
-            <input type="number" id="limite" min="0" step="0.01" required />
-          </div>
+                <div class="campo">
+                    <label for="limite">Limite do cartão (R$)</label>
+                    <input type="number" id="limite" min="0" step="0.01" required />
+                </div>
 
-          <div class="campos-duplos">
-            <div class="campo">
-              <label for="diaFechamento">Dia de fechamento</label>
-              <input
-                type="number"
-                id="diaFechamento"
-                min="1"
-                max="31"
-                required
-              />
-            </div>
+                <div class="campos-duplos">
+                    <div class="campo">
+                        <label for="diaFechamento">Dia de fechamento</label>
+                        <input type="number" id="diaFechamento" min="1" max="31" required />
+                    </div>
 
-            <div class="campo">
-              <label for="diaVencimento">Dia de vencimento</label>
-              <input
-                type="number"
-                id="diaVencimento"
-                min="1"
-                max="31"
-                required
-              />
-            </div>
-          </div>
+                    <div class="campo">
+                        <label for="diaVencimento">Dia de vencimento</label>
+                        <input type="number" id="diaVencimento" min="1" max="31" required />
+                    </div>
+                </div>
 
-          <div id="mensagemFormulario" class="mensagem"></div>
+                <div id="mensagemFormulario" class="mensagem"></div>
 
-          <div class="modal-acoes">
-            <button type="button" id="btnCancelar" class="btn-secundario">
+                <div class="modal-acoes">
+                    <button type="button" id="btnCancelar" class="btn-secundario">
               Cancelar
             </button>
 
-            <button type="submit" class="btn-principal" id="btnSalvar">
+                    <button type="submit" class="btn-principal" id="btnSalvar">
               Salvar cartão
             </button>
-          </div>
-        </form>
-      </div>
+                </div>
+            </form>
+        </div>
     </div>
 
     <!-- MODAL DE COMPRA -->
     <div id="modalCompra" class="modal">
-      <div class="modal-conteudo">
-        <div class="modal-topo">
-          <div>
-            <h2>Nova compra</h2>
-            <p>Registre uma compra realizada no cartão.</p>
-          </div>
+        <div class="modal-conteudo">
+            <div class="modal-topo">
+                <div>
+                    <h2>Nova compra</h2>
+                    <p>Registre uma compra realizada no cartão.</p>
+                </div>
 
-          <button type="button" id="btnFecharCompra" class="btn-fechar">
+                <button type="button" id="btnFecharCompra" class="btn-fechar">
             ×
           </button>
-        </div>
+            </div>
 
-        <form id="formCompra">
-          <div class="campo">
-            <label for="compraDescricao">Descrição da compra</label>
-            <input
-              type="text"
-              id="compraDescricao"
-              placeholder="Ex: Compra no supermercado"
-              required
-            />
-          </div>
+            <form id="formCompra">
+                <div class="campo">
+                    <label for="compraDescricao">Descrição da compra</label>
+                    <input type="text" id="compraDescricao" placeholder="Ex: Compra no supermercado" required />
+                </div>
 
-          <div class="campo">
-            <label for="compraCartao">Cartão utilizado</label>
-            <select id="compraCartao" required>
+                <div class="campo">
+                    <label for="compraCartao">Cartão utilizado</label>
+                    <select id="compraCartao" required>
               <option value="">Selecione um cartão</option>
             </select>
-          </div>
+                </div>
 
-          <div class="campo">
-            <label for="compraCategoria">Categoria</label>
-            <select id="compraCategoria">
+                <div class="campo">
+                    <label for="compraCategoria">Categoria</label>
+                    <select id="compraCategoria">
               <option value="">Sem categoria</option>
             </select>
-          </div>
+                </div>
 
-          <div class="campo">
-            <label for="compraValor">Valor total (R$)</label>
-            <input
-              type="number"
-              id="compraValor"
-              min="0.01"
-              step="0.01"
-              placeholder="0,00"
-              required
-            />
-          </div>
+                <div class="campo">
+                    <label for="compraValor">Valor total (R$)</label>
+                    <input type="number" id="compraValor" min="0.01" step="0.01" placeholder="0,00" required />
+                </div>
 
-          <div class="campo">
-            <label for="compraParcelas">Quantidade de parcelas</label>
-            <select id="compraParcelas" required>
+                <div class="campo">
+                    <label for="compraParcelas">Quantidade de parcelas</label>
+                    <select id="compraParcelas" required>
               <option value="1">À vista (1x)</option>
               <option value="2">2 vezes</option>
               <option value="3">3 vezes</option>
@@ -286,145 +259,116 @@
               <option value="36">36 vezes</option>
               <option value="48">48 vezes</option>
             </select>
-          </div>
+                </div>
 
-          <div class="campo">
-            <label for="compraData">Data da compra</label>
-            <input type="date" id="compraData" required />
-          </div>
+                <div class="campo">
+                    <label for="compraData">Data da compra</label>
+                    <input type="date" id="compraData" required />
+                </div>
 
-          <div id="previaParcela" class="previa-parcela">
-            Preencha o valor para visualizar as parcelas.
-          </div>
+                <div id="previaParcela" class="previa-parcela">
+                    Preencha o valor para visualizar as parcelas.
+                </div>
 
-          <div id="mensagemCompra" class="mensagem"></div>
+                <div id="mensagemCompra" class="mensagem"></div>
 
-          <div class="modal-acoes">
-            <button type="button" id="btnCancelarCompra" class="btn-secundario">
+                <div class="modal-acoes">
+                    <button type="button" id="btnCancelarCompra" class="btn-secundario">
               Cancelar
             </button>
 
-            <button type="submit" id="btnSalvarCompra" class="btn-principal">
+                    <button type="submit" id="btnSalvarCompra" class="btn-principal">
               Registrar compra
             </button>
-          </div>
-        </form>
-      </div>
+                </div>
+            </form>
+        </div>
     </div>
 
     <!-- MODAL DE PAGAMENTO DE FATURA -->
     <div id="modalPagamento" class="modal">
-      <div class="modal-conteudo">
-        <div class="modal-topo">
-          <div>
-            <h2>Pagar fatura</h2>
-            <p>Escolha a conta e informe o valor que deseja pagar.</p>
-          </div>
+        <div class="modal-conteudo">
+            <div class="modal-topo">
+                <div>
+                    <h2>Pagar fatura</h2>
+                    <p>Escolha a conta e informe o valor que deseja pagar.</p>
+                </div>
 
-          <button type="button" id="btnFecharPagamento" class="btn-fechar">
+                <button type="button" id="btnFecharPagamento" class="btn-fechar">
             ×
           </button>
-        </div>
+            </div>
 
-        <form id="formPagamento">
-          <input type="hidden" id="idFaturaPagamento" />
+            <form id="formPagamento">
+                <input type="hidden" id="idFaturaPagamento" />
 
-          <div class="campo">
-            <label>Fatura selecionada</label>
-            <input type="text" id="nomeFaturaPagamento" readonly />
-          </div>
+                <div class="campo">
+                    <label>Fatura selecionada</label>
+                    <input type="text" id="nomeFaturaPagamento" readonly />
+                </div>
 
-          <div class="campo">
-            <label for="contaPagamento">Conta bancária</label>
-            <select id="contaPagamento" required>
+                <div class="campo">
+                    <label for="contaPagamento">Conta bancária</label>
+                    <select id="contaPagamento" required>
               <option value="">Selecione uma conta</option>
             </select>
-            <small id="saldoContaPagamento"></small>
-          </div>
+                    <small id="saldoContaPagamento"></small>
+                </div>
 
-          <div class="campo">
-            <label for="valorPagamento">Valor do pagamento (R$)</label>
-            <input
-              type="number"
-              id="valorPagamento"
-              min="0.01"
-              step="0.01"
-              placeholder="0,00"
-              required
-            />
-          </div>
+                <div class="campo">
+                    <label for="valorPagamento">Valor do pagamento (R$)</label>
+                    <input type="number" id="valorPagamento" min="0.01" step="0.01" placeholder="0,00" required />
+                </div>
 
-          <div class="campo">
-            <label for="dataPagamento">Data do pagamento</label>
-            <input type="date" id="dataPagamento" required />
-          </div>
+                <div class="campo">
+                    <label for="dataPagamento">Data do pagamento</label>
+                    <input type="date" id="dataPagamento" required />
+                </div>
 
-          <div class="campo">
-            <label for="descricaoPagamento">Descrição</label>
-            <input
-              type="text"
-              id="descricaoPagamento"
-              value="Pagamento de fatura do cartão"
-              required
-            />
-          </div>
+                <div class="campo">
+                    <label for="descricaoPagamento">Descrição</label>
+                    <input type="text" id="descricaoPagamento" value="Pagamento de fatura do cartão" required />
+                </div>
 
-          <div id="mensagemPagamento" class="mensagem"></div>
+                <div id="mensagemPagamento" class="mensagem"></div>
 
-          <div class="modal-acoes">
-            <button
-              type="button"
-              id="btnCancelarPagamento"
-              class="btn-secundario"
-            >
+                <div class="modal-acoes">
+                    <button type="button" id="btnCancelarPagamento" class="btn-secundario">
               Cancelar
             </button>
 
-            <button type="submit" id="btnSalvarPagamento" class="btn-principal">
+                    <button type="submit" id="btnSalvarPagamento" class="btn-principal">
               Confirmar pagamento
             </button>
-          </div>
-        </form>
-      </div>
+                </div>
+            </form>
+        </div>
     </div>
 
     <!-- MODAL DE CONFIRMAÇÃO DE SAÍDA -->
     <div id="modalSaida" class="modal-saida-fundo oculto">
-      <div
-        class="modal-saida-caixa"
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="tituloModalSaida"
-      >
-        <div class="modal-saida-icone">🚪</div>
+        <div class="modal-saida-caixa" role="dialog" aria-modal="true" aria-labelledby="tituloModalSaida">
+            <div class="modal-saida-icone">🚪</div>
 
-        <h2 id="tituloModalSaida">Sair da conta?</h2>
+            <h2 id="tituloModalSaida">Sair da conta?</h2>
 
-        <p>
-          Tem certeza de que deseja encerrar sua sessão? Você precisará entrar
-          novamente para acessar seus dados.
-        </p>
+            <p>
+                Tem certeza de que deseja encerrar sua sessão? Você precisará entrar novamente para acessar seus dados.
+            </p>
 
-        <div class="modal-saida-botoes">
-          <button
-            type="button"
-            id="btnCancelarSaida"
-            class="botao-cancelar-saida"
-          >
+            <div class="modal-saida-botoes">
+                <button type="button" id="btnCancelarSaida" class="botao-cancelar-saida">
             Cancelar
           </button>
 
-          <button
-            type="button"
-            id="btnConfirmarSaida"
-            class="botao-confirmar-saida"
-          >
+                <button type="button" id="btnConfirmarSaida" class="botao-confirmar-saida">
             Sim, sair
           </button>
+            </div>
         </div>
-      </div>
     </div>
 
     <script src="cartoes.js"></script>
-  </body>
+</body>
+
 </html>

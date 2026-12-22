@@ -16,6 +16,7 @@ const comprasCartaoRoutes = require("./routes/compras-cartao");
 const investimentosRoutes = require("./routes/investimentos");
 const noticiasRoutes = require("./routes/noticias");
 const relatoriosRoutes = require("./routes/relatorios");
+const metasRoutes = require("./routes/metas");
 const app = express();
 
 app.use(
@@ -46,6 +47,7 @@ app.use("/api/cartoes", cartoesRoutes);
 app.use("/api/compras-cartao", comprasCartaoRoutes);
 app.use("/api/investimentos", investimentosRoutes);
 app.use("/api/relatorios", relatoriosRoutes);
+app.use("/api/metas", metasRoutes);
 // Notícias do mercado financeiro
 app.use("/api/noticias", noticiasRoutes);
 
