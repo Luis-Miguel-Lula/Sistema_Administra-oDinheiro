@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Nova senha | Minha Gestão Financeira</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+
+  <body>
+    <main class="container">
+      <section class="card">
+        <div class="logo"><span>MF</span></div>
+
+        <h1>Crie uma nova senha</h1>
+
+        <p class="subtitulo">Escolha uma senha nova para acessar sua conta.</p>
+
+        <form id="formRedefinir">
+          <label for="novaSenha">Nova senha</label>
+          <input
+            type="password"
+            id="novaSenha"
+            placeholder="Mínimo de 8 caracteres"
+            minlength="8"
+            maxlength="72"
+            autocomplete="new-password"
+            required
+          />
+
+          <label for="confirmarSenha">Confirmar nova senha</label>
+          <input
+            type="password"
+            id="confirmarSenha"
+            placeholder="Digite novamente sua senha"
+            minlength="8"
+            maxlength="72"
+            autocomplete="new-password"
+            required
+          />
+
+          <button type="submit" class="botao-principal" id="btnRedefinir">
+            Salvar nova senha
+          </button>
+        </form>
+
+        <p id="mensagem" role="status" aria-live="polite"></p>
+
+        <div class="recuperar-link">
+          <a href="/index.html">Voltar para o login</a>
+        </div>
+      </section>
+    </main>
+
+    <script src="redefinir-senha.js"></script>
+  </body>
+</html>

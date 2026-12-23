@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Recuperar senha | Minha Gestão Financeira</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+
+  <body>
+    <main class="container">
+      <section class="card">
+        <div class="logo"><span>MF</span></div>
+
+        <h1>Recuperar senha</h1>
+
+        <p class="subtitulo">
+          Informe seu e-mail para receber o link de recuperação.
+        </p>
+
+        <form id="formRecuperar">
+          <label for="emailRecuperar">E-mail cadastrado</label>
+          <input
+            type="email"
+            id="emailRecuperar"
+            placeholder="Seu e-mail"
+            autocomplete="email"
+            maxlength="150"
+            required
+          />
+
+          <button type="submit" class="botao-principal" id="btnRecuperar">
+            Enviar link de recuperação
+          </button>
+        </form>
+
+        <p id="mensagem" role="status" aria-live="polite"></p>
+
+        <div class="recuperar-link">
+          <a href="/index.html">Voltar para o login</a>
+        </div>
+      </section>
+    </main>
+
+    <script src="recuperar-senha.js"></script>
+  </body>
+</html>

@@ -6,7 +6,6 @@ const formCadastro = document.getElementById("formCadastro");
 
 const mensagem = document.getElementById("mensagem");
 
-// Alternar telas
 abaLogin.addEventListener("click", () => {
   formLogin.classList.remove("oculto");
   formCadastro.classList.add("oculto");
@@ -27,7 +26,6 @@ abaCadastro.addEventListener("click", () => {
   mensagem.textContent = "";
 });
 
-// Função para enviar requisições
 async function requisicao(url, dados) {
   const resposta = await fetch(url, {
     method: "POST",
@@ -62,8 +60,6 @@ formLogin.addEventListener("submit", async (event) => {
 
     mensagem.textContent = resultado.mensagem;
 
-    console.log("Usuário autenticado:", resultado.usuario);
-
     window.location.href = "/dashboard.html";
   } catch (erro) {
     mensagem.className = "erro";
@@ -86,8 +82,6 @@ formCadastro.addEventListener("submit", async (event) => {
     });
 
     mensagem.textContent = resultado.mensagem;
-
-    console.log("Usuário cadastrado:", resultado.usuario);
 
     window.location.href = "/dashboard.html";
   } catch (erro) {

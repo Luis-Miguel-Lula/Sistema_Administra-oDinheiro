@@ -135,3 +135,21 @@ input:focus {
 #mensagem.erro {
   color: #dc2626;
 }
+
+.recuperar-link {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: -8px;
+  margin-bottom: 18px;
+}
+
+.recuperar-link a {
+  color: #166534;
+  font-size: 13px;
+  text-decoration: none;
+  font-weight: bold;
+}
+
+.recuperar-link a:hover {
+  text-decoration: underline;
+}
