@@ -23,9 +23,9 @@
           <a href="movimentacoes.html">Movimentações</a>
           <a href="cartoes.html">Cartões</a>
           <a href="investimentos.html">Investimentos</a>
-          <a href="metas.html" class="ativo">Metas financeiras</a>
           <a href="noticias.html">Notícias do Mercado</a>
           <a href="relatorios.html">Relatórios</a>
+          <a href="metas.html" class="ativo">Metas financeiras</a>
         </nav>
 
         <button id="btnSair" class="botao-sair">Sair da conta</button>
@@ -239,6 +239,49 @@
             </button>
           </div>
         </form>
+      </div>
+    </div>
+
+    <!-- MODAL DE HISTÓRICO -->
+    <div
+      class="modal-fundo"
+      id="modalHistorico"
+      aria-hidden="true"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="tituloModalHistorico"
+    >
+      <div class="modal modal-meta modal-historico">
+        <h2 id="tituloModalHistorico">Histórico de contribuições</h2>
+        <p id="nomeMetaHistorico"></p>
+
+        <div class="resumo-historico">
+          <div>
+            <span>Contribuições</span>
+            <strong id="quantidadeContribuicoes">0</strong>
+          </div>
+
+          <div>
+            <span>Total contribuído</span>
+            <strong id="totalContribuicoes">R$ 0,00</strong>
+          </div>
+        </div>
+
+        <h3 class="titulo-lista-historico">Movimentações registradas</h3>
+
+        <div id="listaHistorico" class="lista-historico">
+          <p class="estado-vazio">Carregando histórico...</p>
+        </div>
+
+        <div class="botoes-modal">
+          <button
+            type="button"
+            id="btnFecharHistorico"
+            class="botao-secundario"
+          >
+            Fechar
+          </button>
+        </div>
       </div>
     </div>
 

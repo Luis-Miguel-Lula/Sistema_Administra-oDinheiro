@@ -242,6 +242,10 @@ function renderizarMetas() {
       });
     }
 
+    criarBotao(acoes, "Ver histórico", "", function () {
+      abrirHistorico(meta);
+    });
+
     criarBotao(acoes, "Excluir", "perigo", function () {
       excluirMeta(meta.id_meta);
     });
@@ -429,6 +433,124 @@ async function excluirMeta(id) {
   }
 }
 
+// ABRIR HISTÓRICO DE CONTRIBUIÇÕES
+async function abrirHistorico(meta) {
+  const modal = elemento("modalHistorico");
+
+  elemento("nomeMetaHistorico").textContent = meta.nome;
+
+  elemento("quantidadeContribuicoes").textContent = "0";
+  elemento("totalContribuicoes").textContent = moeda(0);
+
+  elemento("listaHistorico").innerHTML =
+    '<p class="estado-vazio">Carregando histórico...</p>';
+
+  modal.classList.add("aberto");
+  modal.setAttribute("aria-hidden", "false");
+
+  try {
+    const resultado = await requisicao(
+      "/api/metas/" + meta.id_meta + "/historico",
+      "GET",
+    );
+
+    const historico = Array.isArray(resultado.historico)
+      ? resultado.historico
+      : [];
+
+    const total = historico.reduce(function (soma, item) {
+      return soma + Number(item.valor_adicionado);
+    }, 0);
+
+    elemento("quantidadeContribuicoes").textContent = historico.length;
+
+    elemento("totalContribuicoes").textContent = moeda(total);
+
+    renderizarHistorico(historico);
+  } catch (erro) {
+    console.error("Erro ao carregar histórico:", erro);
+
+    elemento("listaHistorico").innerHTML =
+      '<p class="estado-vazio">Não foi possível carregar o histórico.</p>';
+
+    mostrarMensagem(erro.message, true);
+  }
+}
+
+// RENDERIZAR HISTÓRICO
+function renderizarHistorico(historico) {
+  const lista = elemento("listaHistorico");
+
+  lista.innerHTML = "";
+
+  if (historico.length === 0) {
+    lista.innerHTML =
+      '<p class="estado-vazio">Ainda não existem contribuições registradas para esta meta.</p>';
+
+    return;
+  }
+
+  historico.forEach(function (item) {
+    const registro = document.createElement("div");
+    registro.className = "item-historico";
+
+    const informacoes = document.createElement("div");
+    informacoes.className = "informacoes-historico";
+
+    const titulo = document.createElement("strong");
+    titulo.textContent = "Contribuição";
+
+    const data = document.createElement("span");
+    data.textContent = formatarDataHora(item.data_contribuicao);
+
+    const valor = document.createElement("strong");
+    valor.className = "valor-historico";
+    valor.textContent = "+ " + moeda(item.valor_adicionado);
+
+    informacoes.appendChild(titulo);
+    informacoes.appendChild(data);
+
+    registro.appendChild(informacoes);
+    registro.appendChild(valor);
+
+    lista.appendChild(registro);
+  });
+}
+
+// FORMATAR DATA E HORA DO MYSQL
+function formatarDataHora(data) {
+  if (!data) {
+    return "Data não informada";
+  }
+
+  const texto = String(data);
+  const partes = texto.split(" ");
+  const dataPartes = partes[0].slice(0, 10).split("-");
+
+  if (dataPartes.length !== 3) {
+    return texto;
+  }
+
+  const hora = partes[1] ? partes[1].slice(0, 8) : "";
+
+  return (
+    dataPartes[2] +
+    "/" +
+    dataPartes[1] +
+    "/" +
+    dataPartes[0] +
+    (hora ? " às " + hora : "")
+  );
+}
+
+// FECHAR HISTÓRICO
+function fecharHistorico() {
+  const modal = elemento("modalHistorico");
+
+  modal.classList.remove("aberto");
+  modal.setAttribute("aria-hidden", "true");
+}
+
 // MODAL DE SAÍDA
 function configurarModalSair() {
   const modal = elemento("modalSair");
@@ -492,6 +614,14 @@ document.addEventListener("DOMContentLoaded", function () {
   );
 
   elemento("formAdicionar").addEventListener("submit", adicionarValor);
+
+  elemento("btnFecharHistorico").addEventListener("click", fecharHistorico);
+
+  elemento("modalHistorico").addEventListener("click", function (evento) {
+    if (evento.target === elemento("modalHistorico")) {
+      fecharHistorico();
+    }
+  });
 
   elemento("filtroStatus").addEventListener("change", renderizarMetas);
 

@@ -314,7 +314,7 @@ router.put("/:id", async (req, res) => {
   }
 });
 
-// ADICIONAR VALOR À META
+// ADICIONAR VALOR À META E REGISTRAR NO HISTÓRICO
 router.patch("/:id/adicionar", async (req, res) => {
   const idUsuario = req.usuario.id_usuario;
   const idMeta = req.params.id;
@@ -332,8 +332,43 @@ router.patch("/:id/adicionar", async (req, res) => {
     });
   }
 
+  let conexao;
+
   try {
-    const [resultado] = await pool.execute(
+    conexao = await pool.getConnection();
+
+    await conexao.beginTransaction();
+
+    // Verificar se a meta pertence ao usuário
+    const [metas] = await conexao.execute(
+      `
+        SELECT id_meta, status
+        FROM metas_financeiras
+        WHERE id_meta = ?
+          AND id_usuario = ?
+        FOR UPDATE
+      `,
+      [idMeta, idUsuario],
+    );
+
+    if (metas.length === 0) {
+      await conexao.rollback();
+
+      return res.status(404).json({
+        erro: "Meta não encontrada.",
+      });
+    }
+
+    if (metas[0].status !== "em_andamento") {
+      await conexao.rollback();
+
+      return res.status(400).json({
+        erro: "Esta meta não está disponível para receber novos valores.",
+      });
+    }
+
+    // Atualizar o valor acumulado da meta
+    await conexao.execute(
       `
         UPDATE metas_financeiras
 
@@ -348,34 +383,24 @@ router.patch("/:id/adicionar", async (req, res) => {
 
         WHERE id_meta = ?
           AND id_usuario = ?
-          AND status = 'em_andamento'
       `,
       [valor, valor, idMeta, idUsuario],
     );
 
-    if (resultado.affectedRows === 0) {
-      const [metas] = await pool.execute(
-        `
-          SELECT status
-          FROM metas_financeiras
-          WHERE id_meta = ?
-            AND id_usuario = ?
-        `,
-        [idMeta, idUsuario],
-      );
+    // Registrar a contribuição no histórico
+    await conexao.execute(
+      `
+        INSERT INTO historico_metas (
+          id_meta,
+          valor_adicionado
+        )
+        VALUES (?, ?)
+      `,
+      [idMeta, valor],
+    );
 
-      if (metas.length === 0) {
-        return res.status(404).json({
-          erro: "Meta não encontrada.",
-        });
-      }
-
-      return res.status(400).json({
-        erro: "Esta meta não está disponível para receber novos valores.",
-      });
-    }
-
-    const [metasAtualizadas] = await pool.execute(
+    // Consultar os dados atualizados
+    const [metasAtualizadas] = await conexao.execute(
       `
         SELECT
           id_meta,
@@ -390,15 +415,82 @@ router.patch("/:id/adicionar", async (req, res) => {
       [idMeta, idUsuario],
     );
 
+    await conexao.commit();
+
     return res.json({
-      mensagem: "Valor adicionado com sucesso.",
+      mensagem: "Valor adicionado e registrado no histórico com sucesso.",
       meta: metasAtualizadas[0],
     });
   } catch (erro) {
+    if (conexao) {
+      await conexao.rollback();
+    }
+
     console.error("Erro ao adicionar valor à meta:", erro);
 
     return res.status(500).json({
       erro: "Não foi possível adicionar o valor à meta.",
+    });
+  } finally {
+    if (conexao) {
+      conexao.release();
+    }
+  }
+});
+
+// CONSULTAR HISTÓRICO DE CONTRIBUIÇÕES
+router.get("/:id/historico", async (req, res) => {
+  const idUsuario = req.usuario.id_usuario;
+  const idMeta = req.params.id;
+
+  if (!idValido(idMeta)) {
+    return res.status(400).json({
+      erro: "Identificador da meta inválido.",
+    });
+  }
+
+  try {
+    // Verificar se a meta pertence ao usuário
+    const [metas] = await pool.execute(
+      `
+        SELECT id_meta, nome
+        FROM metas_financeiras
+        WHERE id_meta = ?
+          AND id_usuario = ?
+      `,
+      [idMeta, idUsuario],
+    );
+
+    if (metas.length === 0) {
+      return res.status(404).json({
+        erro: "Meta não encontrada.",
+      });
+    }
+
+    // Buscar as contribuições
+    const [historico] = await pool.execute(
+      `
+        SELECT
+          id_historico,
+          id_meta,
+          valor_adicionado,
+          data_contribuicao
+        FROM historico_metas
+        WHERE id_meta = ?
+        ORDER BY data_contribuicao DESC, id_historico DESC
+      `,
+      [idMeta],
+    );
+
+    return res.json({
+      meta: metas[0],
+      historico: historico,
+    });
+  } catch (erro) {
+    console.error("Erro ao consultar histórico:", erro);
+
+    return res.status(500).json({
+      erro: "Não foi possível consultar o histórico.",
     });
   }
 });
