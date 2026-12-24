@@ -3,6 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#174b31" />
 
     <title>Minhas Contas | Gestão Financeira</title>
 
@@ -15,72 +16,189 @@
       <aside class="sidebar">
         <div class="marca">
           <div class="marca-icone">MF</div>
-          <h2>Minha Gestão</h2>
+
+          <div class="marca-texto">
+            <h2>Minha Gestão</h2>
+            <span>CONTROLE FINANCEIRO</span>
+          </div>
         </div>
 
-        <nav>
-          <a href="dashboard.html">Dashboard</a>
-          <a href="contas.html" class="ativo">Minhas contas</a>
-          <a href="movimentacoes.html">Movimentações</a>
-          <a href="cartoes.html">Cartões</a>
-          <a href="assinaturas.html">Assinaturas</a>
-          <a href="investimentos.html">Investimentos</a>
-          <a href="noticias.html">Notícias do Mercado</a>
-          <a href="relatorios.html">Relatórios</a>
-          <a href="metas.html">Metas financeiras</a>
+        <div class="navegacao-titulo">MENU PRINCIPAL</div>
+
+        <nav aria-label="Menu principal">
+          <a href="dashboard.html">
+            <span class="nav-icone">⌂</span>
+            <span>Dashboard</span>
+          </a>
+
+          <a href="contas.html" class="ativo" aria-current="page">
+            <span class="nav-icone">▤</span>
+            <span>Minhas contas</span>
+          </a>
+
+          <a href="movimentacoes.html">
+            <span class="nav-icone">⇄</span>
+            <span>Movimentações</span>
+          </a>
+
+          <a href="cartoes.html">
+            <span class="nav-icone">▣</span>
+            <span>Cartões</span>
+          </a>
+
+          <a href="assinaturas.html">
+            <span class="nav-icone">↻</span>
+            <span>Assinaturas</span>
+          </a>
+
+          <a href="investimentos.html">
+            <span class="nav-icone">↗</span>
+            <span>Investimentos</span>
+          </a>
+
+          <a href="noticias.html">
+            <span class="nav-icone">▧</span>
+            <span>Notícias do Mercado</span>
+          </a>
+
+          <div class="nav-divisor"></div>
+
+          <a href="relatorios.html">
+            <span class="nav-icone">▥</span>
+            <span>Relatórios</span>
+          </a>
+
+          <a href="metas.html">
+            <span class="nav-icone">◎</span>
+            <span>Metas financeiras</span>
+          </a>
         </nav>
 
-        <button id="btnSair" class="botao-sair">Sair da conta</button>
+        <div class="sidebar-rodape">
+          <div class="sidebar-status">
+            <span class="status-indicador"></span> Sistema financeiro
+          </div>
+
+          <button id="btnSair" class="botao-sair" type="button">
+            <span class="nav-icone">↪</span>
+            <span>Sair da conta</span>
+          </button>
+        </div>
       </aside>
 
       <main class="conteudo">
         <header class="topo">
-          <div>
+          <div class="topo-titulo">
+            <span class="sobretitulo">GESTÃO FINANCEIRA</span>
             <h1>Minhas contas</h1>
             <p>Gerencie suas contas e acompanhe seus saldos.</p>
           </div>
 
           <div class="usuario">
+            <div class="usuario-informacao">
+              <strong id="nomeUsuario">Carregando...</strong>
+              <span>Minha conta</span>
+            </div>
+
             <div class="avatar" id="avatarUsuario">U</div>
-            <span id="nomeUsuario">Carregando...</span>
           </div>
         </header>
 
-        <section class="contas-resumo">
-          <div class="resumo-card">
-            <span>Saldo total das contas ativas</span>
+        <!-- INTRODUÇÃO -->
+
+        <section class="boas-vindas contas-boas-vindas">
+          <div class="boas-vindas-conteudo">
+            <span class="boas-vindas-etiqueta">ORGANIZAÇÃO FINANCEIRA</span>
+
+            <h2>Suas contas em um só lugar.</h2>
+
+            <p>
+              Acompanhe seus saldos, organize suas instituições financeiras e
+              mantenha suas contas sempre atualizadas.
+            </p>
+          </div>
+
+          <div class="boas-vindas-decoracao" aria-hidden="true">
+            <div class="decoracao-circulo circulo-um"></div>
+            <div class="decoracao-circulo circulo-dois"></div>
+            <div class="decoracao-simbolo">R$</div>
+          </div>
+        </section>
+
+        <!-- RESUMO DAS CONTAS -->
+
+        <section class="contas-resumo" aria-label="Resumo das contas">
+          <article class="resumo-card resumo-saldo">
+            <div class="resumo-card-topo">
+              <span>Saldo total das contas ativas</span>
+              <span class="resumo-icone">R$</span>
+            </div>
+
             <h2 id="saldoGeral">R$ 0,00</h2>
-          </div>
 
-          <div class="resumo-card">
-            <span>Contas ativas</span>
+            <p>Soma dos saldos das suas contas ativas</p>
+          </article>
+
+          <article class="resumo-card resumo-quantidade">
+            <div class="resumo-card-topo">
+              <span>Contas ativas</span>
+              <span class="resumo-icone">▤</span>
+            </div>
+
             <h2 id="quantidadeContas">0</h2>
+
+            <p>Contas disponíveis na sua gestão</p>
+          </article>
+        </section>
+
+        <!-- LISTA DE CONTAS -->
+
+        <section class="secao-contas">
+          <div class="cabecalho-contas">
+            <div>
+              <span class="sobretitulo">SEU DINHEIRO</span>
+              <h2>Contas cadastradas</h2>
+              <p>Visualize e administre suas contas financeiras.</p>
+            </div>
+
+            <button id="btnNovaConta" class="botao-adicionar" type="button">
+              <span aria-hidden="true">+</span>
+              Nova conta
+            </button>
+          </div>
+
+          <div id="listaContas" class="lista-contas">
+            <p>Carregando contas...</p>
           </div>
         </section>
 
-        <section class="cabecalho-contas">
-          <div>
-            <h2>Suas contas cadastradas</h2>
-            <p>Visualize e administre suas contas financeiras.</p>
-          </div>
+        <footer class="rodape">
+          <span>Minha Gestão Financeira</span>
+          <span>Organização para suas decisões.</span>
+        </footer>
 
-          <button id="btnNovaConta" class="botao-adicionar">
-            + Nova conta
-          </button>
-        </section>
-
-        <section id="listaContas" class="lista-contas">
-          <p>Carregando contas...</p>
-        </section>
-
-        <!-- MODAL DE CADASTRO E EDICAO -->
+        <!-- MODAL DE CADASTRO E EDIÇÃO -->
 
         <div id="modalConta" class="modal oculto">
-          <div class="modal-conteudo">
+          <div
+            class="modal-conteudo"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="tituloModal"
+          >
             <div class="modal-topo">
-              <h2 id="tituloModal">Cadastrar conta</h2>
+              <div>
+                <span class="sobretitulo">DADOS FINANCEIROS</span>
+                <h2 id="tituloModal">Cadastrar conta</h2>
+              </div>
 
-              <button id="btnFecharModal" type="button">&times;</button>
+              <button
+                id="btnFecharModal"
+                type="button"
+                aria-label="Fechar janela"
+              >
+                &times;
+              </button>
             </div>
 
             <form id="formConta">
@@ -141,10 +259,15 @@
         <!-- MODAL DE CONFIRMAÇÃO DE SAÍDA -->
 
         <div id="modalSaida" class="modal-saida-fundo oculto">
-          <div class="modal-saida-caixa">
-            <div class="modal-saida-icone">🚪</div>
+          <div
+            class="modal-saida-caixa"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="tituloSaida"
+          >
+            <div class="modal-saida-icone">↗</div>
 
-            <h2>Sair da conta?</h2>
+            <h2 id="tituloSaida">Sair da conta?</h2>
 
             <p>
               Tem certeza de que deseja encerrar sua sessão? Você precisará
