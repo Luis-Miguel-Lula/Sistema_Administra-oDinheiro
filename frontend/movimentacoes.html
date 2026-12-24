@@ -3,6 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#174b31" />
 
     <title>Movimentações | Gestão Financeira</title>
 
@@ -15,126 +16,282 @@
       <aside class="sidebar">
         <div class="marca">
           <div class="marca-icone">MF</div>
-          <h2>Minha Gestão</h2>
+
+          <div class="marca-texto">
+            <h2>Minha Gestão</h2>
+            <span>CONTROLE FINANCEIRO</span>
+          </div>
         </div>
 
-        <nav>
-          <a href="dashboard.html">Dashboard</a>
-          <a href="contas.html">Minhas contas</a>
-          <a href="movimentacoes.html" class="ativo">Movimentações</a>
-          <a href="cartoes.html">Cartões</a>
-          <a href="assinaturas.html">Assinaturas</a>
-          <a href="investimentos.html">Investimentos</a>
-          <a href="noticias.html">Notícias do Mercado</a>
-          <a href="relatorios.html">Relatórios</a>
-          <a href="metas.html">Metas financeiras</a>
+        <div class="navegacao-titulo">MENU PRINCIPAL</div>
+
+        <nav aria-label="Menu principal">
+          <a href="dashboard.html">
+            <span class="nav-icone">⌂</span>
+            <span>Dashboard</span>
+          </a>
+
+          <a href="contas.html">
+            <span class="nav-icone">▤</span>
+            <span>Minhas contas</span>
+          </a>
+
+          <a href="movimentacoes.html" class="ativo" aria-current="page">
+            <span class="nav-icone">⇄</span>
+            <span>Movimentações</span>
+          </a>
+
+          <a href="cartoes.html">
+            <span class="nav-icone">▣</span>
+            <span>Cartões</span>
+          </a>
+
+          <a href="assinaturas.html">
+            <span class="nav-icone">↻</span>
+            <span>Assinaturas</span>
+          </a>
+
+          <a href="investimentos.html">
+            <span class="nav-icone">↗</span>
+            <span>Investimentos</span>
+          </a>
+
+          <a href="noticias.html">
+            <span class="nav-icone">▧</span>
+            <span>Notícias do Mercado</span>
+          </a>
+
+          <div class="nav-divisor"></div>
+
+          <a href="relatorios.html">
+            <span class="nav-icone">▥</span>
+            <span>Relatórios</span>
+          </a>
+
+          <a href="metas.html">
+            <span class="nav-icone">◎</span>
+            <span>Metas financeiras</span>
+          </a>
         </nav>
 
-        <button id="btnSair" class="botao-sair">Sair da conta</button>
+        <div class="sidebar-rodape">
+          <div class="sidebar-status">
+            <span class="status-indicador"></span> Sistema financeiro
+          </div>
+
+          <button id="btnSair" class="botao-sair" type="button">
+            <span class="nav-icone">↪</span>
+            <span>Sair da conta</span>
+          </button>
+        </div>
       </aside>
 
       <main class="conteudo">
         <header class="topo">
-          <div>
+          <div class="topo-titulo">
+            <span class="sobretitulo">GESTÃO FINANCEIRA</span>
             <h1>Movimentações</h1>
             <p>Controle suas receitas e despesas.</p>
           </div>
 
           <div class="usuario">
+            <div class="usuario-informacao">
+              <strong id="nomeUsuario">Carregando...</strong>
+              <span>Minha conta</span>
+            </div>
+
             <div class="avatar" id="avatarUsuario">U</div>
-            <span id="nomeUsuario">Carregando...</span>
           </div>
         </header>
 
-        <section class="resumo-movimentacoes">
-          <article class="resumo-item">
-            <span>Receitas pagas</span>
-            <h2 id="totalReceitas">R$ 0,00</h2>
-          </article>
+        <!-- INTRODUÇÃO -->
 
-          <article class="resumo-item">
-            <span>Despesas pagas</span>
-            <h2 id="totalDespesas">R$ 0,00</h2>
-          </article>
+        <section class="boas-vindas movimentacoes-boas-vindas">
+          <div class="boas-vindas-conteudo">
+            <span class="boas-vindas-etiqueta">CONTROLE FINANCEIRO</span>
 
-          <article class="resumo-item">
-            <span>Resultado</span>
-            <h2 id="resultado">R$ 0,00</h2>
-          </article>
-        </section>
+            <h2>Acompanhe cada entrada e saída.</h2>
 
-        <section class="acoes-movimentacoes">
-          <div>
-            <h2>Histórico financeiro</h2>
-            <p>Consulte e organize seus lançamentos.</p>
+            <p>
+              Registre suas receitas, organize suas despesas e acompanhe o
+              histórico das suas movimentações financeiras.
+            </p>
           </div>
 
-          <div class="botoes-tipo">
-            <button id="btnReceita" class="botao-receita">
-              + Nova receita
-            </button>
-
-            <button id="btnDespesa" class="botao-despesa">
-              + Nova despesa
-            </button>
+          <div class="boas-vindas-decoracao" aria-hidden="true">
+            <div class="decoracao-circulo circulo-um"></div>
+            <div class="decoracao-circulo circulo-dois"></div>
+            <div class="decoracao-simbolo">⇄</div>
           </div>
         </section>
 
-        <section class="filtros">
-          <div>
-            <label for="filtroTipo">Tipo</label>
-            <select id="filtroTipo">
-              <option value="">Todos</option>
-              <option value="receita">Receitas</option>
-              <option value="despesa">Despesas</option>
-            </select>
+        <!-- RESUMO FINANCEIRO -->
+
+        <section class="secao-resumo-mov">
+          <div class="secao-cabecalho">
+            <div>
+              <span class="sobretitulo">ACOMPANHAMENTO</span>
+              <h2>Resumo financeiro</h2>
+            </div>
           </div>
 
-          <div>
-            <label for="filtroStatus">Situação</label>
-            <select id="filtroStatus">
-              <option value="">Todas</option>
-              <option value="pago">Pago</option>
-              <option value="pendente">Pendente</option>
-              <option value="cancelado">Cancelado</option>
-            </select>
+          <div class="resumo-movimentacoes">
+            <article class="resumo-item resumo-receitas">
+              <div class="resumo-item-topo">
+                <span>Receitas pagas</span>
+                <span class="resumo-icone">↗</span>
+              </div>
+
+              <h2 id="totalReceitas">R$ 0,00</h2>
+
+              <p>Entradas financeiras confirmadas</p>
+            </article>
+
+            <article class="resumo-item resumo-despesas">
+              <div class="resumo-item-topo">
+                <span>Despesas pagas</span>
+                <span class="resumo-icone">↘</span>
+              </div>
+
+              <h2 id="totalDespesas">R$ 0,00</h2>
+
+              <p>Saídas financeiras confirmadas</p>
+            </article>
+
+            <article class="resumo-item resumo-resultado">
+              <div class="resumo-item-topo">
+                <span>Resultado</span>
+                <span class="resumo-icone">＝</span>
+              </div>
+
+              <h2 id="resultado">R$ 0,00</h2>
+
+              <p>Receitas menos despesas pagas</p>
+            </article>
           </div>
         </section>
 
-        <section class="tabela-container">
-          <table>
-            <thead>
-              <tr>
-                <th>Descrição</th>
-                <th>Categoria / Fonte</th>
-                <th>Conta</th>
-                <th>Data</th>
-                <th>Valor</th>
-                <th>Situação</th>
-                <th>Ações</th>
-              </tr>
-            </thead>
+        <!-- HISTÓRICO -->
 
-            <tbody id="tabelaMovimentacoes">
-              <tr>
-                <td colspan="7">Carregando movimentações...</td>
-              </tr>
-            </tbody>
-          </table>
+        <section class="secao-historico">
+          <div class="acoes-movimentacoes">
+            <div>
+              <span class="sobretitulo">SEU DINHEIRO</span>
+              <h2>Histórico financeiro</h2>
+              <p>Consulte e organize seus lançamentos.</p>
+            </div>
+
+            <div class="botoes-tipo">
+              <button id="btnReceita" class="botao-receita" type="button">
+                <span aria-hidden="true">+</span>
+                Nova receita
+              </button>
+
+              <button id="btnDespesa" class="botao-despesa" type="button">
+                <span aria-hidden="true">+</span>
+                Nova despesa
+              </button>
+            </div>
+          </div>
+
+          <!-- FILTROS -->
+
+          <div class="painel-filtros">
+            <div class="filtros-cabecalho">
+              <div>
+                <span class="filtros-icone">☷</span>
+                <strong>Filtrar movimentações</strong>
+              </div>
+            </div>
+
+            <div class="filtros">
+              <div class="filtro-campo">
+                <label for="filtroTipo">Tipo de movimentação</label>
+
+                <select id="filtroTipo">
+                  <option value="">Todos os tipos</option>
+                  <option value="receita">Receitas</option>
+                  <option value="despesa">Despesas</option>
+                </select>
+              </div>
+
+              <div class="filtro-campo">
+                <label for="filtroStatus">Situação</label>
+
+                <select id="filtroStatus">
+                  <option value="">Todas as situações</option>
+                  <option value="pago">Pago</option>
+                  <option value="pendente">Pendente</option>
+                  <option value="cancelado">Cancelado</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <!-- TABELA -->
+
+          <div class="tabela-container">
+            <div class="tabela-cabecalho">
+              <div>
+                <span class="painel-etiqueta">REGISTROS FINANCEIROS</span>
+                <h3>Suas movimentações</h3>
+              </div>
+
+              <span class="painel-icone">⇄</span>
+            </div>
+
+            <div class="tabela-scroll">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Descrição</th>
+                    <th>Categoria / Fonte</th>
+                    <th>Conta</th>
+                    <th>Data</th>
+                    <th>Valor</th>
+                    <th>Situação</th>
+                    <th>Ações</th>
+                  </tr>
+                </thead>
+
+                <tbody id="tabelaMovimentacoes">
+                  <tr>
+                    <td colspan="7">Carregando movimentações...</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
         </section>
+
+        <footer class="rodape">
+          <span>Minha Gestão Financeira</span>
+          <span>Organização para suas decisões.</span>
+        </footer>
 
         <!-- MODAL DE CADASTRO E EDIÇÃO -->
 
         <div id="modalMovimentacao" class="modal-mov oculto">
-          <div class="modal-conteudo-mov">
+          <div
+            class="modal-conteudo-mov"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="tituloModal"
+          >
             <div class="modal-cabecalho">
-              <h2 id="tituloModal">Nova movimentação</h2>
+              <div>
+                <span class="sobretitulo">DADOS FINANCEIROS</span>
+                <h2 id="tituloModal">Nova movimentação</h2>
+              </div>
 
-              <button type="button" id="fecharModal">&times;</button>
+              <button type="button" id="fecharModal" aria-label="Fechar janela">
+                &times;
+              </button>
             </div>
 
             <form id="formMovimentacao">
               <label for="descricao">Descrição</label>
+
               <input
                 type="text"
                 id="descricao"
@@ -144,12 +301,14 @@
               />
 
               <label for="tipo">Tipo</label>
+
               <select id="tipo" required>
                 <option value="receita">Receita</option>
                 <option value="despesa">Despesa</option>
               </select>
 
               <label for="valor">Valor (R$)</label>
+
               <input
                 type="text"
                 id="valor"
@@ -160,29 +319,35 @@
               />
 
               <label for="conta">Conta utilizada</label>
+
               <select id="conta" required>
                 <option value="">Selecione uma conta</option>
               </select>
 
               <label for="categoria">Categoria</label>
+
               <select id="categoria">
                 <option value="">Sem categoria</option>
               </select>
 
               <div id="campoFonte">
                 <label for="fonteRenda">Fonte de renda</label>
+
                 <select id="fonteRenda">
                   <option value="">Não informada</option>
                 </select>
               </div>
 
               <label for="dataLancamento">Data do lançamento</label>
+
               <input type="date" id="dataLancamento" required />
 
               <label for="dataVencimento">Data de vencimento</label>
+
               <input type="date" id="dataVencimento" />
 
               <label for="status">Situação</label>
+
               <select id="status" required>
                 <option value="pago">Pago</option>
                 <option value="pendente">Pendente</option>
@@ -190,10 +355,12 @@
 
               <div id="campoPagamento">
                 <label for="dataPagamento">Data do pagamento</label>
+
                 <input type="date" id="dataPagamento" />
               </div>
 
               <label for="observacao">Observações</label>
+
               <textarea
                 id="observacao"
                 rows="3"
@@ -213,10 +380,15 @@
         <!-- MODAL DE CONFIRMAÇÃO DE SAÍDA -->
 
         <div id="modalSaida" class="modal-saida-fundo oculto">
-          <div class="modal-saida-caixa">
-            <div class="modal-saida-icone">🚪</div>
+          <div
+            class="modal-saida-caixa"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="tituloSaida"
+          >
+            <div class="modal-saida-icone">↗</div>
 
-            <h2>Sair da conta?</h2>
+            <h2 id="tituloSaida">Sair da conta?</h2>
 
             <p>
               Tem certeza de que deseja encerrar sua sessão? Você precisará
