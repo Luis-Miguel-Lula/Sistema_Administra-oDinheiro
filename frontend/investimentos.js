@@ -13,6 +13,26 @@ function formatarMoeda(valor) {
   });
 }
 
+/* =========================================
+   MÁSCARA MONETÁRIA
+========================================= */
+
+function formatarEntradaMoeda(valor) {
+  const digitos = String(valor).replace(/\D/g, "").slice(0, 14);
+
+  if (!digitos) return "";
+
+  return formatarMoeda(Number(digitos) / 100);
+}
+
+function converterMoedaParaNumero(valor) {
+  const digitos = String(valor).replace(/\D/g, "");
+
+  if (!digitos) return 0;
+
+  return Number(digitos) / 100;
+}
+
 function formatarData(data) {
   if (!data) return "-";
 
@@ -21,7 +41,10 @@ function formatarData(data) {
 
   if (partes.length !== 3) return dataFormatada;
 
-  return `${partes[2]}/${partes[1]}/${partes[0]}`;
+  return `
+$ { partes[2] }
+/${partes[1]}/$ { partes[0] }
+`;
 }
 
 function dataHoje() {
@@ -30,7 +53,9 @@ function dataHoje() {
   const mes = String(hoje.getMonth() + 1).padStart(2, "0");
   const dia = String(hoje.getDate()).padStart(2, "0");
 
-  return `${ano}-${mes}-${dia}`;
+  return `
+$ { ano } - $ { mes } - $ { dia }
+`;
 }
 
 function escaparHTML(valor) {
@@ -181,11 +206,12 @@ async function carregarInvestimentos() {
   } catch (erro) {
     console.error("Erro ao carregar investimentos:", erro);
 
-    elemento("listaInvestimentos").innerHTML = `
-      <tr>
-        <td colspan="7">Não foi possível carregar os investimentos.</td>
-      </tr>
-    `;
+    elemento("listaInvestimentos").innerHTML = ` <
+tr >
+    <
+    td colspan = "7" > Não foi possível carregar os investimentos. < /td> <
+    /tr>
+`;
 
     mostrarNotificacao(erro.message, "erro");
   }
@@ -225,11 +251,12 @@ function renderizarInvestimentos() {
   const lista = elemento("listaInvestimentos");
 
   if (!investimentos.length) {
-    lista.innerHTML = `
-      <tr>
-        <td colspan="7">Nenhum investimento cadastrado.</td>
-      </tr>
-    `;
+    lista.innerHTML = ` <
+tr >
+    <
+    td colspan = "7" > Nenhum investimento cadastrado. < /td> <
+    /tr>
+`;
     return;
   }
 
@@ -242,7 +269,7 @@ function renderizarInvestimentos() {
 
       const nome = escaparHTML(investimento.nome);
       const ticker = investimento.ticker
-        ? `<small>${escaparHTML(investimento.ticker)}</small>`
+        ? ` < small > $ { escaparHTML(investimento.ticker) } < /small>`
         : "";
 
       const instituicao = escaparHTML(investimento.instituicao || "-");
@@ -662,7 +689,7 @@ async function salvarMovimentacao(evento) {
 
   const dados = {
     tipo: elemento("tipoMovimentacao").value,
-    valor: Number(elemento("valorMovimentacao").value),
+    valor: converterMoedaParaNumero(elemento("valorMovimentacao").value),
     id_conta: conta ? Number(conta) : null,
     quantidade: quantidade === "" ? null : Number(quantidade),
     preco_unitario: precoUnitario === "" ? null : Number(precoUnitario),
@@ -808,6 +835,12 @@ elemento("modalidadeRendimento").addEventListener(
   "change",
   atualizarCamposRendaFixa,
 );
+
+/* MÁSCARA DO VALOR DA MOVIMENTAÇÃO */
+
+elemento("valorMovimentacao").addEventListener("input", function (evento) {
+  evento.target.value = formatarEntradaMoeda(evento.target.value);
+});
 
 elemento("listaInvestimentos").addEventListener("click", function (evento) {
   const botao = evento.target.closest("button[data-acao]");

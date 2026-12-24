@@ -2,6 +2,7 @@ const listaContas = document.getElementById("listaContas");
 const modalConta = document.getElementById("modalConta");
 const formConta = document.getElementById("formConta");
 const mensagemConta = document.getElementById("mensagemConta");
+const campoSaldoInicial = document.getElementById("saldoInicial");
 
 const modalSaida = document.getElementById("modalSaida");
 const btnCancelarSaida = document.getElementById("btnCancelarSaida");
@@ -16,6 +17,50 @@ const dinheiro = (valor) => {
     currency: "BRL",
   });
 };
+
+// MÁSCARA MONETÁRIA
+
+function formatarEntradaMoeda(valor) {
+  const digitos = String(valor).replace(/\D/g, "").slice(0, 14);
+
+  if (!digitos) {
+    return "";
+  }
+
+  return dinheiro(Number(digitos) / 100);
+}
+
+// CONVERTER VALOR FORMATADO PARA NÚMERO
+
+function converterMoedaParaNumero(valor) {
+  const digitos = String(valor).replace(/\D/g, "");
+
+  if (!digitos) {
+    return 0;
+  }
+
+  return Number(digitos) / 100;
+}
+
+// FORMATAR VALOR EXISTENTE
+
+function formatarValorExistente(valor) {
+  const numero = Number(valor);
+
+  if (!Number.isFinite(numero)) {
+    return "";
+  }
+
+  const centavos = Math.round(numero * 100);
+
+  return formatarEntradaMoeda(String(centavos));
+}
+
+// APLICAR MÁSCARA AO DIGITAR
+
+campoSaldoInicial.addEventListener("input", (event) => {
+  event.target.value = formatarEntradaMoeda(event.target.value);
+});
 
 const tipos = {
   corrente: "Conta corrente",
@@ -195,12 +240,13 @@ document.getElementById("btnNovaConta").addEventListener("click", () => {
 
   document.getElementById("tituloModal").textContent = "Cadastrar conta";
 
-  document.getElementById("saldoInicial").disabled = false;
+  campoSaldoInicial.disabled = false;
 
   document.getElementById("avisoModal").textContent =
     "Informe o saldo que você possui nessa conta.";
 
   mensagemConta.textContent = "";
+  mensagemConta.className = "";
 
   modalConta.classList.remove("oculto");
 });
@@ -222,17 +268,16 @@ function abrirEdicao(id) {
 
   document.getElementById("instituicao").value = conta.instituicao || "";
 
-  // O saldo inicial não deve ser alterado
-  // pela edição dos dados da conta.
+  // O saldo inicial não deve ser alterado pela edição.
+  campoSaldoInicial.value = formatarValorExistente(conta.saldo_inicial);
 
-  document.getElementById("saldoInicial").value = conta.saldo_inicial;
-
-  document.getElementById("saldoInicial").disabled = true;
+  campoSaldoInicial.disabled = true;
 
   document.getElementById("avisoModal").textContent =
     "O saldo inicial não pode ser alterado por esta tela.";
 
   mensagemConta.textContent = "";
+  mensagemConta.className = "";
 
   modalConta.classList.remove("oculto");
 }
@@ -242,6 +287,7 @@ function abrirEdicao(id) {
 function fecharModal() {
   modalConta.classList.add("oculto");
   formConta.reset();
+  campoSaldoInicial.disabled = false;
   contaEditando = null;
 }
 
@@ -260,6 +306,18 @@ formConta.addEventListener("submit", async (event) => {
     instituicao: document.getElementById("instituicao").value,
   };
 
+  if (!contaEditando) {
+    const saldoNumerico = converterMoedaParaNumero(campoSaldoInicial.value);
+
+    if (!Number.isFinite(saldoNumerico) || saldoNumerico < 0) {
+      mensagemConta.className = "erro";
+      mensagemConta.textContent = "Informe um saldo inicial válido.";
+      return;
+    }
+
+    dados.saldo_inicial = saldoNumerico;
+  }
+
   try {
     let resultado;
 
@@ -272,8 +330,6 @@ formConta.addEventListener("submit", async (event) => {
         body: JSON.stringify(dados),
       });
     } else {
-      dados.saldo_inicial = document.getElementById("saldoInicial").value;
-
       resultado = await requisicao("/api/contas", {
         method: "POST",
         headers: {
@@ -283,6 +339,7 @@ formConta.addEventListener("submit", async (event) => {
       });
     }
 
+    mensagemConta.className = "";
     mensagemConta.textContent = resultado.mensagem;
 
     await carregarContas();

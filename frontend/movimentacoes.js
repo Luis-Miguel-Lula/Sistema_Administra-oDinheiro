@@ -12,6 +12,40 @@ const dinheiro = (valor) =>
     currency: "BRL",
   });
 
+// MÁSCARA MONETÁRIA
+
+function formatarEntradaMoeda(valor) {
+  const digitos = String(valor).replace(/\D/g, "").slice(0, 14);
+
+  if (!digitos) return "";
+
+  return dinheiro(Number(digitos) / 100);
+}
+
+function converterMoedaParaNumero(valor) {
+  const digitos = String(valor).replace(/\D/g, "");
+
+  if (!digitos) return 0;
+
+  return Number(digitos) / 100;
+}
+
+function formatarValorExistente(valor) {
+  const numero = Number(valor);
+
+  if (!Number.isFinite(numero)) return "";
+
+  const centavos = Math.round(numero * 100);
+
+  return formatarEntradaMoeda(String(centavos));
+}
+
+$("valor").addEventListener("input", (event) => {
+  event.target.value = formatarEntradaMoeda(event.target.value);
+});
+
+// DATA
+
 function dataAtual() {
   const hoje = new Date();
   const ano = hoje.getFullYear();
@@ -33,6 +67,8 @@ function formatarData(data) {
 
   return `${dia}/${mes}/${ano}`;
 }
+
+// API
 
 async function api(url, opcoes = {}) {
   const resposta = await fetch(url, {
@@ -139,6 +175,8 @@ function atualizarFontes() {
   });
 }
 
+// PAGAMENTO
+
 function atualizarPagamento() {
   const pago = $("status").value === "pago";
 
@@ -168,7 +206,7 @@ async function carregarMovimentacoes() {
   atualizarResumo();
 }
 
-// ATUALIZAR RESUMO
+// RESUMO
 
 function atualizarResumo() {
   const pagas = movimentacoes.filter((item) => item.status === "pago");
@@ -313,7 +351,7 @@ function abrirEdicao(item) {
 
   $("descricao").value = item.descricao;
   $("tipo").value = item.tipo;
-  $("valor").value = item.valor;
+  $("valor").value = formatarValorExistente(item.valor);
   $("conta").value = item.id_conta;
 
   atualizarCategorias();
@@ -379,10 +417,18 @@ $("dataLancamento").addEventListener("change", () => {
 $("formMovimentacao").addEventListener("submit", async (event) => {
   event.preventDefault();
 
+  const valorNumerico = converterMoedaParaNumero($("valor").value);
+
+  if (!Number.isFinite(valorNumerico) || valorNumerico <= 0) {
+    $("mensagemMov").textContent = "Informe um valor válido.";
+    $("mensagemMov").className = "erro";
+    return;
+  }
+
   const dados = {
     descricao: $("descricao").value.trim(),
     tipo: $("tipo").value,
-    valor: $("valor").value,
+    valor: valorNumerico,
     id_conta: $("conta").value,
     id_categoria: $("categoria").value || null,
     id_fonte_renda:
@@ -453,21 +499,15 @@ $("filtroStatus").addEventListener("change", carregarMovimentacoes);
 $("btnReceita").addEventListener("click", () => abrirModal("receita"));
 $("btnDespesa").addEventListener("click", () => abrirModal("despesa"));
 
-// SAIR DA CONTA COM CONFIRMAÇÃO
-
-// Abrir confirmação
+// SAIR DA CONTA
 
 $("btnSair").addEventListener("click", () => {
   $("modalSaida").classList.remove("oculto");
 });
 
-// Cancelar saída
-
 $("btnCancelarSaida").addEventListener("click", () => {
   $("modalSaida").classList.add("oculto");
 });
-
-// Fechar clicando fora da caixa
 
 $("modalSaida").addEventListener("click", (event) => {
   if (event.target === $("modalSaida")) {
@@ -475,15 +515,13 @@ $("modalSaida").addEventListener("click", (event) => {
   }
 });
 
-// Fechar pressionando ESC
-
 document.addEventListener("keydown", (event) => {
   if (event.key === "Escape") {
     $("modalSaida").classList.add("oculto");
   }
 });
 
-// Confirmar saída
+// CONFIRMAR SAÍDA
 
 $("btnConfirmarSaida").addEventListener("click", async () => {
   const botao = $("btnConfirmarSaida");

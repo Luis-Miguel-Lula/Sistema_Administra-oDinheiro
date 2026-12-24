@@ -346,3 +346,65 @@
     width: 100%;
   }
 }
+
+/* CAMPO DE VALOR COM MÁSCARA MONETÁRIA */
+
+#valor {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 12px 14px;
+  border: 1px solid #dce5df;
+  border-radius: 10px;
+  background-color: #ffffff;
+  color: #183c2b;
+  font-size: 16px;
+  font-weight: 600;
+  font-family: inherit;
+  outline: none;
+  transition:
+    border-color 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+#valor:focus {
+  border-color: #26965b;
+  box-shadow: 0 0 0 3px rgba(38, 150, 91, 0.12);
+}
+
+#valor::placeholder {
+  color: #a0aaa4;
+  font-weight: 400;
+  opacity: 1;
+}
+
+/* =====================================
+   CAMPO DE VALOR COM MÁSCARA MONETÁRIA
+===================================== */
+
+#valor {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 12px 14px;
+  border: 1px solid #dce5df;
+  border-radius: 10px;
+  background-color: #ffffff;
+  color: #183c2b;
+  font-size: 16px;
+  font-weight: 600;
+  font-family: inherit;
+  outline: none;
+  transition:
+    border-color 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+#valor:focus {
+  border-color: #26965b;
+  box-shadow: 0 0 0 3px rgba(38, 150, 91, 0.12);
+}
+
+#valor::placeholder {
+  color: #a0aaa4;
+  font-weight: 400;
+  opacity: 1;
+}
