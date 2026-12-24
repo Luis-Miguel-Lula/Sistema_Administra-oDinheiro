@@ -13,10 +13,16 @@ const contasRoutes = require("./routes/contas");
 const lancamentosRoutes = require("./routes/lancamentos");
 const cartoesRoutes = require("./routes/cartoes");
 const comprasCartaoRoutes = require("./routes/compras-cartao");
+const assinaturasRoutes = require("./routes/assinaturas");
 const investimentosRoutes = require("./routes/investimentos");
 const noticiasRoutes = require("./routes/noticias");
 const relatoriosRoutes = require("./routes/relatorios");
 const metasRoutes = require("./routes/metas");
+
+const {
+  iniciarProcessadorAssinaturas,
+} = require("./services/processar-assinaturas");
+
 const app = express();
 
 app.use(
@@ -45,10 +51,10 @@ app.use("/api/contas", contasRoutes);
 app.use("/api/lancamentos", lancamentosRoutes);
 app.use("/api/cartoes", cartoesRoutes);
 app.use("/api/compras-cartao", comprasCartaoRoutes);
+app.use("/api/assinaturas", assinaturasRoutes);
 app.use("/api/investimentos", investimentosRoutes);
 app.use("/api/relatorios", relatoriosRoutes);
 app.use("/api/metas", metasRoutes);
-// Notícias do mercado financeiro
 app.use("/api/noticias", noticiasRoutes);
 
 // Teste da API
@@ -80,6 +86,8 @@ async function iniciarServidor() {
     console.log("Sistema financeiro iniciado!");
     console.log(`http://localhost:${PORT}`);
     console.log("--------------------------------");
+
+    iniciarProcessadorAssinaturas();
   });
 }
 
