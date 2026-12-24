@@ -101,6 +101,7 @@ router.get("/", async (req, res) => {
         "economia OR bolsa OR inflação OR Selic OR juros OR investimentos",
       sort: "relevancy",
       size: "10",
+      image: "1",
     });
 
     const url = "https://newsdata.io/api/2/market?" + parametros.toString();
@@ -122,6 +123,9 @@ router.get("/", async (req, res) => {
         return tituloFinanceiro(noticia.title);
       })
       .map(function (noticia) {
+        const media = noticia.media || {};
+        const fonte = noticia.source || {};
+
         return {
           titulo: noticia.title || "Sem título",
 
@@ -132,22 +136,16 @@ router.get("/", async (req, res) => {
 
           link: noticia.url || "",
 
-          imagem:
-            noticia.media && noticia.media.image_url
-              ? noticia.media.image_url
-              : null,
+          imagem: media.image_url || noticia.image_url || null,
 
-          fonte:
-            noticia.source && noticia.source.name
-              ? noticia.source.name
-              : "Fonte não identificada",
+          fonte: fonte.name || "Fonte não identificada",
 
           publicadoEm: noticia.published_at || null,
         };
       });
 
     return res.json({
-      versaoFiltro: "FINANCEIRO-V2",
+      versaoFiltro: "FINANCEIRO-V3-IMAGENS",
       total: noticiasFiltradas.length,
       noticias: noticiasFiltradas,
       aviso:

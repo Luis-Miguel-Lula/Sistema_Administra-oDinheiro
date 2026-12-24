@@ -31,6 +31,9 @@ app.use(
       directives: {
         scriptSrc: ["'self'", "https://cdn.jsdelivr.net"],
         scriptSrcElem: ["'self'", "https://cdn.jsdelivr.net"],
+
+        // Permite imagens do próprio sistema e de servidores externos HTTPS.
+        imgSrc: ["'self'", "data:", "https:"],
       },
     },
   }),
