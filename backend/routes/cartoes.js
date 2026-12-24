@@ -13,41 +13,42 @@ router.get("/", async (req, res) => {
 
     const [cartoes] = await pool.query(
       `SELECT
-                c.id_cartao,
-                c.nome,
-                c.bandeira,
-                c.ultimos_quatro_digitos,
-                c.limite,
-                c.dia_fechamento,
-                c.dia_vencimento,
-                c.status,
-                COALESCE((
-                    SELECT SUM(
-                        GREATEST(
-                            COALESCE((
-                                SELECT SUM(pc.valor)
-                                FROM parcelas_cartao pc
-                                WHERE pc.id_fatura = f.id_fatura
-                                  AND pc.id_usuario = c.id_usuario
-                                  AND pc.status = 'pendente'
-                            ), 0)
-                            -
-                            COALESCE((
-                                SELECT SUM(pf.valor_pago)
-                                FROM pagamentos_fatura pf
-                                WHERE pf.id_fatura = f.id_fatura
-                                  AND pf.id_usuario = c.id_usuario
-                            ), 0),
-                            0
-                        )
-                    )
-                    FROM faturas f
-                    WHERE f.id_cartao = c.id_cartao
-                      AND f.id_usuario = c.id_usuario
-                ), 0) AS limite_utilizado
-            FROM cartoes c
-            WHERE c.id_usuario = ?
-            ORDER BY c.data_cadastro DESC`,
+          c.id_cartao,
+          c.nome,
+          c.banco_emissor,
+          c.bandeira,
+          c.ultimos_quatro_digitos,
+          c.limite,
+          c.dia_fechamento,
+          c.dia_vencimento,
+          c.status,
+          COALESCE((
+              SELECT SUM(
+                  GREATEST(
+                      COALESCE((
+                          SELECT SUM(pc.valor)
+                          FROM parcelas_cartao pc
+                          WHERE pc.id_fatura = f.id_fatura
+                            AND pc.id_usuario = c.id_usuario
+                            AND pc.status = 'pendente'
+                      ), 0)
+                      -
+                      COALESCE((
+                          SELECT SUM(pf.valor_pago)
+                          FROM pagamentos_fatura pf
+                          WHERE pf.id_fatura = f.id_fatura
+                            AND pf.id_usuario = c.id_usuario
+                      ), 0),
+                      0
+                  )
+              )
+              FROM faturas f
+              WHERE f.id_cartao = c.id_cartao
+                AND f.id_usuario = c.id_usuario
+          ), 0) AS limite_utilizado
+      FROM cartoes c
+      WHERE c.id_usuario = ?
+      ORDER BY c.data_cadastro DESC`,
       [idUsuario],
     );
 
@@ -79,6 +80,7 @@ router.post("/", async (req, res) => {
 
     const {
       nome,
+      banco_emissor,
       bandeira,
       ultimos_quatro_digitos,
       limite,
@@ -122,17 +124,19 @@ router.post("/", async (req, res) => {
 
     const [resultado] = await pool.query(
       `INSERT INTO cartoes (
-                id_usuario,
-                nome,
-                bandeira,
-                ultimos_quatro_digitos,
-                limite,
-                dia_fechamento,
-                dia_vencimento
-            ) VALUES (?, ?, ?, ?, ?, ?, ?)`,
+          id_usuario,
+          nome,
+          banco_emissor,
+          bandeira,
+          ultimos_quatro_digitos,
+          limite,
+          dia_fechamento,
+          dia_vencimento
+      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
       [
         idUsuario,
         nome.trim(),
+        banco_emissor ? banco_emissor.trim() : null,
         bandeira || null,
         ultimos_quatro_digitos || null,
         valorLimite,
@@ -161,6 +165,7 @@ router.put("/:id", async (req, res) => {
 
     const {
       nome,
+      banco_emissor,
       bandeira,
       ultimos_quatro_digitos,
       limite,
@@ -199,16 +204,18 @@ router.put("/:id", async (req, res) => {
 
     const [resultado] = await pool.query(
       `UPDATE cartoes
-             SET nome = ?,
-                 bandeira = ?,
-                 ultimos_quatro_digitos = ?,
-                 limite = ?,
-                 dia_fechamento = ?,
-                 dia_vencimento = ?
-             WHERE id_cartao = ?
-               AND id_usuario = ?`,
+       SET nome = ?,
+           banco_emissor = ?,
+           bandeira = ?,
+           ultimos_quatro_digitos = ?,
+           limite = ?,
+           dia_fechamento = ?,
+           dia_vencimento = ?
+       WHERE id_cartao = ?
+         AND id_usuario = ?`,
       [
         nome.trim(),
+        banco_emissor ? banco_emissor.trim() : null,
         bandeira || null,
         ultimos_quatro_digitos || null,
         valorLimite,
@@ -250,9 +257,9 @@ router.patch("/:id/desativar", async (req, res) => {
 
     const [resultado] = await pool.query(
       `UPDATE cartoes
-             SET status = 'inativo'
-             WHERE id_cartao = ?
-               AND id_usuario = ?`,
+       SET status = 'inativo'
+       WHERE id_cartao = ?
+         AND id_usuario = ?`,
       [idCartao, idUsuario],
     );
 

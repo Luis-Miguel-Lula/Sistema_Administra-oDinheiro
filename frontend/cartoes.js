@@ -49,6 +49,38 @@ function formatarData(data) {
   return `${parte[2]}/${parte[1]}/${parte[0]}`;
 }
 
+// CALCULAR A PRÓXIMA DATA DE FECHAMENTO OU VENCIMENTO
+
+function calcularProximaData(diaInformado) {
+  const dia = Number(diaInformado);
+
+  if (!Number.isInteger(dia) || dia < 1 || dia > 31) {
+    return "-";
+  }
+
+  const hoje = new Date();
+  hoje.setHours(0, 0, 0, 0);
+
+  function criarData(ano, mes) {
+    const ultimoDia = new Date(ano, mes + 1, 0).getDate();
+    const diaValido = Math.min(dia, ultimoDia);
+
+    return new Date(ano, mes, diaValido);
+  }
+
+  let proximaData = criarData(hoje.getFullYear(), hoje.getMonth());
+
+  if (proximaData < hoje) {
+    proximaData = criarData(hoje.getFullYear(), hoje.getMonth() + 1);
+  }
+
+  const diaFormatado = String(proximaData.getDate()).padStart(2, "0");
+  const mesFormatado = String(proximaData.getMonth() + 1).padStart(2, "0");
+  const anoFormatado = proximaData.getFullYear();
+
+  return `${diaFormatado}/${mesFormatado}/${anoFormatado}`;
+}
+
 function dataLocalHoje() {
   const hoje = new Date();
 
@@ -78,6 +110,30 @@ async function requisicao(url, opcoes = {}) {
   }
 
   return dados;
+}
+
+// IDENTIDADE VISUAL DOS BANCOS
+
+function obterClasseBanco(banco) {
+  const classes = {
+    nubank: "banco-nubank",
+    itaú: "banco-itau",
+    itau: "banco-itau",
+    bradesco: "banco-bradesco",
+    "banco do brasil": "banco-bb",
+    santander: "banco-santander",
+    inter: "banco-inter",
+    "c6 bank": "banco-c6",
+    caixa: "banco-caixa",
+    picpay: "banco-picpay",
+    "mercado pago": "banco-mercado-pago",
+  };
+
+  const nome = String(banco || "")
+    .trim()
+    .toLowerCase();
+
+  return classes[nome] || "banco-outro";
 }
 
 // CARREGAR DADOS DA PÁGINA
@@ -158,10 +214,8 @@ async function carregarContasPagamento() {
   try {
     const resposta = await requisicao("/api/contas");
 
-    // A API retorna diretamente um array de contas.
     contasPagamento = Array.isArray(resposta) ? resposta : [];
 
-    // O status utilizado no banco é "ativa".
     const contasAtivas = contasPagamento.filter(
       (conta) => conta.status === "ativa",
     );
@@ -254,9 +308,17 @@ function renderizarCartoes() {
 
       const inativo = cartao.status === "inativo";
 
+      const banco = cartao.banco_emissor || "Outro";
+      const classeBanco = obterClasseBanco(banco);
+
       return `
         <article class="cartao-item ${inativo ? "inativo" : ""}">
-          <div class="cartao-visual">
+          <div class="cartao-visual ${classeBanco}">
+
+            <span class="cartao-banco">
+              ${escaparHTML(banco)}
+            </span>
+
             <span class="cartao-nome">
               ${escaparHTML(cartao.nome)}
             </span>
@@ -268,6 +330,7 @@ function renderizarCartoes() {
             <span class="bandeira">
               ${escaparHTML(cartao.bandeira || "Cartão")}
             </span>
+
           </div>
 
           <span class="status-cartao ${inativo ? "inativo" : ""}">
@@ -294,13 +357,13 @@ function renderizarCartoes() {
           </div>
 
           <div class="cartao-info">
-            <span>Fechamento</span>
-            <strong>Dia ${cartao.dia_fechamento}</strong>
+            <span>Próximo fechamento</span>
+            <strong>${calcularProximaData(cartao.dia_fechamento)}</strong>
           </div>
 
           <div class="cartao-info">
-            <span>Vencimento</span>
-            <strong>Dia ${cartao.dia_vencimento}</strong>
+            <span>Próximo vencimento</span>
+            <strong>${calcularProximaData(cartao.dia_vencimento)}</strong>
           </div>
 
           <div class="acoes-cartao">
@@ -341,7 +404,7 @@ function atualizarSelecaoCartoes() {
     const opcao = document.createElement("option");
 
     opcao.value = cartao.id_cartao;
-    opcao.textContent = `${cartao.nome} - ${cartao.bandeira || "Cartão"}`;
+    opcao.textContent = `${cartao.nome} - ${cartao.banco_emissor || "Banco não informado"} - ${cartao.bandeira || "Cartão"}`;
 
     seletor.appendChild(opcao);
   });
@@ -747,9 +810,14 @@ function abrirModalCartao(cartao = null) {
 
   if (cartao) {
     document.getElementById("nome").value = cartao.nome || "";
+
+    document.getElementById("bancoEmissor").value = cartao.banco_emissor || "";
+
     document.getElementById("bandeira").value = cartao.bandeira || "";
+
     document.getElementById("ultimosDigitos").value =
       cartao.ultimos_quatro_digitos || "";
+
     document.getElementById("limite").value = cartao.limite;
     document.getElementById("diaFechamento").value = cartao.dia_fechamento;
     document.getElementById("diaVencimento").value = cartao.dia_vencimento;
@@ -787,12 +855,19 @@ formularioCartao.addEventListener("submit", async (evento) => {
 
   const dados = {
     nome: document.getElementById("nome").value.trim(),
+
+    banco_emissor: document.getElementById("bancoEmissor").value,
+
     bandeira: document.getElementById("bandeira").value,
+
     ultimos_quatro_digitos: document
       .getElementById("ultimosDigitos")
       .value.trim(),
+
     limite: Number(document.getElementById("limite").value),
+
     dia_fechamento: Number(document.getElementById("diaFechamento").value),
+
     dia_vencimento: Number(document.getElementById("diaVencimento").value),
   };
 

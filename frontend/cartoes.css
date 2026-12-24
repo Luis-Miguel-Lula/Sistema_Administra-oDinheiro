@@ -1,3 +1,7 @@
+/* ========================================
+   RESUMO DOS CARTÕES
+======================================== */
+
 .resumo-cartoes {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
@@ -43,6 +47,10 @@
   font-size: 14px;
 }
 
+/* ========================================
+   LISTA DE CARTÕES
+======================================== */
+
 .lista-cartoes {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
@@ -53,40 +61,170 @@
   background: #fff;
   border: 1px solid #e8eee9;
   border-radius: 16px;
-  padding: 22px;
-  box-shadow: 0 3px 12px rgba(0, 0, 0, 0.03);
+  padding: 18px;
+  box-shadow: 0 4px 16px rgba(20, 45, 30, 0.04);
+  transition:
+    transform 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.cartao-item:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 9px 24px rgba(20, 45, 30, 0.09);
 }
 
 .cartao-item.inativo {
   opacity: 0.65;
 }
 
+/* ========================================
+   CARTÃO VISUAL
+======================================== */
+
 .cartao-visual {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
   background: linear-gradient(135deg, #145c3c, #269365);
   color: white;
   padding: 22px;
-  border-radius: 13px;
-  min-height: 145px;
+  border-radius: 15px;
+  min-height: 175px;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
   margin-bottom: 20px;
+  box-shadow: 0 8px 18px rgba(0, 0, 0, 0.13);
+}
+
+/* Elemento decorativo */
+
+.cartao-visual::before {
+  content: "";
+  position: absolute;
+  width: 190px;
+  height: 190px;
+  border: 1px solid rgba(255, 255, 255, 0.13);
+  border-radius: 50%;
+  right: -65px;
+  top: -90px;
+  z-index: -1;
+}
+
+.cartao-visual::after {
+  content: "";
+  position: absolute;
+  width: 150px;
+  height: 150px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 50%;
+  right: -35px;
+  bottom: -105px;
+  z-index: -1;
+}
+
+.cartao-visual .cartao-banco {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  opacity: 0.9;
 }
 
 .cartao-visual .cartao-nome {
-  font-size: 17px;
+  font-size: 18px;
   font-weight: 600;
+  margin-top: 13px;
 }
 
 .cartao-visual .digitos {
   letter-spacing: 3px;
   font-size: 15px;
+  font-weight: 500;
+  margin-top: 18px;
 }
 
 .cartao-visual .bandeira {
   text-align: right;
   font-size: 13px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 1px;
 }
+
+/* ========================================
+   CORES POR BANCO EMISSOR
+======================================== */
+
+/* Nubank */
+
+.cartao-visual.banco-nubank {
+  background: linear-gradient(135deg, #31005c, #820ad1);
+}
+
+/* Itaú */
+
+.cartao-visual.banco-itau {
+  background: linear-gradient(135deg, #003b70, #ed7000);
+}
+
+/* Bradesco */
+
+.cartao-visual.banco-bradesco {
+  background: linear-gradient(135deg, #8b001c, #d7193f);
+}
+
+/* Banco do Brasil */
+
+.cartao-visual.banco-bb {
+  background: linear-gradient(135deg, #003b73, #f5b700);
+}
+
+/* Santander */
+
+.cartao-visual.banco-santander {
+  background: linear-gradient(135deg, #8b0000, #ec1c24);
+}
+
+/* Inter */
+
+.cartao-visual.banco-inter {
+  background: linear-gradient(135deg, #a83200, #ff7a00);
+}
+
+/* C6 Bank */
+
+.cartao-visual.banco-c6 {
+  background: linear-gradient(135deg, #101010, #414141);
+}
+
+/* Caixa */
+
+.cartao-visual.banco-caixa {
+  background: linear-gradient(135deg, #004a80, #0079bd);
+}
+
+/* PicPay */
+
+.cartao-visual.banco-picpay {
+  background: linear-gradient(135deg, #075b35, #21a366);
+}
+
+/* Mercado Pago */
+
+.cartao-visual.banco-mercado-pago {
+  background: linear-gradient(135deg, #005da8, #00a3e0);
+}
+
+/* Outros */
+
+.cartao-visual.banco-outro {
+  background: linear-gradient(135deg, #374151, #64748b);
+}
+
+/* ========================================
+   INFORMAÇÕES DO CARTÃO
+======================================== */
 
 .cartao-info {
   display: flex;
@@ -102,6 +240,7 @@
 
 .cartao-info strong {
   color: #24372d;
+  text-align: right;
 }
 
 .progresso-container {
@@ -119,6 +258,10 @@
   transition: width 0.3s;
 }
 
+/* ========================================
+   BOTÕES DOS CARTÕES
+======================================== */
+
 .acoes-cartao {
   display: flex;
   gap: 10px;
@@ -132,6 +275,7 @@
   border: none;
   cursor: pointer;
   font-weight: 600;
+  transition: background 0.2s ease;
 }
 
 .btn-editar {
@@ -139,9 +283,17 @@
   color: #176b45;
 }
 
+.btn-editar:hover {
+  background: #d7eee0;
+}
+
 .btn-desativar {
   background: #fff0ed;
   color: #c34c3d;
+}
+
+.btn-desativar:hover {
+  background: #ffe0db;
 }
 
 .btn-principal {
@@ -152,6 +304,7 @@
   border-radius: 9px;
   cursor: pointer;
   font-weight: 600;
+  transition: background 0.2s ease;
 }
 
 .btn-principal:hover {
@@ -166,6 +319,10 @@
   border-radius: 9px;
   cursor: pointer;
 }
+
+/* ========================================
+   MODAIS
+======================================== */
 
 .modal {
   display: none;
@@ -240,6 +397,7 @@
 .campo input:focus,
 .campo select:focus {
   border-color: #21966a;
+  box-shadow: 0 0 0 3px rgba(33, 150, 106, 0.1);
 }
 
 .campos-duplos {
@@ -268,6 +426,10 @@
   color: #176b45;
 }
 
+/* ========================================
+   STATUS
+======================================== */
+
 .vazio,
 .carregando {
   color: #718078;
@@ -290,22 +452,9 @@
   color: #c34c3d;
 }
 
-@media (max-width: 850px) {
-  .resumo-cartoes {
-    grid-template-columns: 1fr;
-  }
-}
-
-@media (max-width: 600px) {
-  .campos-duplos {
-    grid-template-columns: 1fr;
-  }
-  .modal-conteudo {
-    padding: 20px;
-  }
-}
-
-/* SEÇÕES DE COMPRAS E FATURAS */
+/* ========================================
+   COMPRAS E FATURAS
+======================================== */
 
 .secao-financeira {
   margin-top: 38px;
@@ -428,18 +577,9 @@
   cursor: not-allowed;
 }
 
-@media (max-width: 700px) {
-  .secao-financeira .titulo-secao {
-    align-items: flex-start;
-    flex-direction: column;
-    gap: 15px;
-  }
-  .secao-financeira .titulo-secao .btn-principal {
-    width: 100%;
-  }
-}
-
-/* PAGAMENTO DE FATURA */
+/* ========================================
+   PAGAMENTO DE FATURA
+======================================== */
 
 #saldoContaPagamento {
   display: block;
@@ -482,7 +622,9 @@
   cursor: not-allowed;
 }
 
-/* MODAL DE CONFIRMAÇÃO DE SAÍDA */
+/* ========================================
+   MODAL DE SAÍDA
+======================================== */
 
 .modal-saida-fundo {
   position: fixed;
@@ -585,11 +727,47 @@
   }
 }
 
+/* ========================================
+   RESPONSIVIDADE
+======================================== */
+
+@media (max-width: 850px) {
+  .resumo-cartoes {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 700px) {
+  .secao-financeira .titulo-secao {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 15px;
+  }
+  .secao-financeira .titulo-secao .btn-principal {
+    width: 100%;
+  }
+}
+
+@media (max-width: 600px) {
+  .campos-duplos {
+    grid-template-columns: 1fr;
+  }
+  .modal-conteudo {
+    padding: 20px;
+  }
+  .cartao-visual {
+    min-height: 160px;
+  }
+}
+
 @media (max-width: 480px) {
   .modal-saida-caixa {
     padding: 24px 20px;
   }
   .modal-saida-botoes {
     flex-direction: column-reverse;
+  }
+  .cartao-item {
+    padding: 14px;
   }
 }
