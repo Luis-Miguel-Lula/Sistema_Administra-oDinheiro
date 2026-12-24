@@ -3,6 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#174b31" />
     <title>Dashboard | Gestão Financeira</title>
     <link rel="stylesheet" href="dashboard.css" />
   </head>
@@ -12,99 +13,251 @@
       <aside class="sidebar">
         <div class="marca">
           <div class="marca-icone">MF</div>
-          <h2>Minha Gestão</h2>
+
+          <div class="marca-texto">
+            <h2>Minha Gestão</h2>
+            <span>CONTROLE FINANCEIRO</span>
+          </div>
         </div>
 
-        <nav>
-          <a href="dashboard.html" class="ativo">Dashboard</a>
-          <a href="contas.html">Minhas contas</a>
-          <a href="movimentacoes.html">Movimentações</a>
-          <a href="cartoes.html">Cartões</a>
-          <a href="assinaturas.html">Assinaturas</a>
-          <a href="investimentos.html">Investimentos</a>
-          <a href="noticias.html">Notícias do Mercado</a>
-          <a href="relatorios.html">Relatórios</a>
-          <a href="metas.html">Metas financeiras</a>
+        <div class="navegacao-titulo">MENU PRINCIPAL</div>
+
+        <nav aria-label="Menu principal">
+          <a href="dashboard.html" class="ativo" aria-current="page">
+            <span class="nav-icone">⌂</span>
+            <span>Dashboard</span>
+          </a>
+
+          <a href="contas.html">
+            <span class="nav-icone">▤</span>
+            <span>Minhas contas</span>
+          </a>
+
+          <a href="movimentacoes.html">
+            <span class="nav-icone">⇄</span>
+            <span>Movimentações</span>
+          </a>
+
+          <a href="cartoes.html">
+            <span class="nav-icone">▣</span>
+            <span>Cartões</span>
+          </a>
+
+          <a href="assinaturas.html">
+            <span class="nav-icone">↻</span>
+            <span>Assinaturas</span>
+          </a>
+
+          <a href="investimentos.html">
+            <span class="nav-icone">↗</span>
+            <span>Investimentos</span>
+          </a>
+
+          <a href="noticias.html">
+            <span class="nav-icone">▧</span>
+            <span>Notícias do Mercado</span>
+          </a>
+
+          <div class="nav-divisor"></div>
+
+          <a href="relatorios.html">
+            <span class="nav-icone">▥</span>
+            <span>Relatórios</span>
+          </a>
+
+          <a href="metas.html">
+            <span class="nav-icone">◎</span>
+            <span>Metas financeiras</span>
+          </a>
         </nav>
 
-        <button id="btnSair" class="botao-sair">Sair da conta</button>
+        <div class="sidebar-rodape">
+          <div class="sidebar-status">
+            <span class="status-indicador"></span> Sistema financeiro
+          </div>
+
+          <button id="btnSair" class="botao-sair" type="button">
+            <span class="nav-icone">↪</span>
+            <span>Sair da conta</span>
+          </button>
+        </div>
       </aside>
 
       <main class="conteudo">
         <header class="topo">
-          <div>
+          <div class="topo-titulo">
+            <span class="sobretitulo">VISÃO GERAL</span>
             <h1>Dashboard</h1>
-            <p>Acompanhe sua vida financeira.</p>
+            <p>Acompanhe sua vida financeira em um só lugar.</p>
           </div>
 
           <div class="usuario">
+            <div class="usuario-informacao">
+              <strong id="nomeUsuario">Carregando...</strong>
+              <span>Minha conta</span>
+            </div>
+
             <div class="avatar" id="avatarUsuario">U</div>
-            <span id="nomeUsuario">Carregando...</span>
           </div>
         </header>
 
         <section class="boas-vindas">
-          <h2>Olá, <span id="primeiroNome">usuário</span>!</h2>
-          <p>Veja como estão suas finanças.</p>
+          <div class="boas-vindas-conteudo">
+            <span class="boas-vindas-etiqueta">SUA VIDA FINANCEIRA</span>
+
+            <h2>Olá, <span id="primeiroNome">usuário</span>!</h2>
+
+            <p>
+              Organize suas finanças, acompanhe seus resultados e mantenha seus
+              objetivos no caminho certo.
+            </p>
+          </div>
+
+          <div class="boas-vindas-decoracao" aria-hidden="true">
+            <div class="decoracao-circulo circulo-um"></div>
+            <div class="decoracao-circulo circulo-dois"></div>
+            <div class="decoracao-simbolo">R$</div>
+          </div>
         </section>
 
-        <section class="indicadores">
-          <article class="card saldo">
-            <p>Saldo total</p>
-            <h2 id="saldoTotal">R$ 0,00</h2>
-            <span>Nas suas contas ativas</span>
-          </article>
+        <section class="secao-indicadores">
+          <div class="secao-cabecalho">
+            <div>
+              <span class="sobretitulo">ACOMPANHAMENTO</span>
+              <h2>Visão financeira</h2>
+            </div>
 
-          <article class="card">
-            <p>Receitas do mês</p>
-            <h2 id="receitasMes">R$ 0,00</h2>
-            <span>Entradas registradas</span>
-          </article>
+            <span class="periodo-indicador">Resumo do mês</span>
+          </div>
 
-          <article class="card">
-            <p>Despesas do mês</p>
-            <h2 id="despesasMes">R$ 0,00</h2>
-            <span>Saídas registradas</span>
-          </article>
+          <div class="indicadores">
+            <article class="card saldo">
+              <div class="card-cabecalho">
+                <p>Saldo total</p>
+                <span class="card-icone">R$</span>
+              </div>
 
-          <article class="card">
-            <p>Resultado do mês</p>
-            <h2 id="resultadoMes">R$ 0,00</h2>
-            <span>Receitas menos despesas</span>
-          </article>
+              <h2 id="saldoTotal">R$ 0,00</h2>
+              <span class="card-descricao">Nas suas contas ativas</span>
+              <div class="card-detalhe">Patrimônio disponível</div>
+            </article>
+
+            <article class="card receitas">
+              <div class="card-cabecalho">
+                <p>Receitas do mês</p>
+                <span class="card-icone">↗</span>
+              </div>
+
+              <h2 id="receitasMes">R$ 0,00</h2>
+              <span class="card-descricao">Entradas registradas</span>
+              <div class="card-detalhe">Total recebido no mês</div>
+            </article>
+
+            <article class="card despesas">
+              <div class="card-cabecalho">
+                <p>Despesas do mês</p>
+                <span class="card-icone">↘</span>
+              </div>
+
+              <h2 id="despesasMes">R$ 0,00</h2>
+              <span class="card-descricao">Saídas registradas</span>
+              <div class="card-detalhe">Total gasto no mês</div>
+            </article>
+
+            <article class="card resultado">
+              <div class="card-cabecalho">
+                <p>Resultado do mês</p>
+                <span class="card-icone">＝</span>
+              </div>
+
+              <h2 id="resultadoMes">R$ 0,00</h2>
+              <span class="card-descricao">Receitas menos despesas</span>
+              <div class="card-detalhe">Seu resultado financeiro</div>
+            </article>
+          </div>
         </section>
 
-        <section class="resumo">
-          <div class="painel">
-            <h3>Resumo financeiro</h3>
-
-            <div class="linha-resumo">
-              <span>Receitas</span>
-              <strong id="resumoReceitas">R$ 0,00</strong>
-            </div>
-
-            <div class="linha-resumo">
-              <span>Despesas</span>
-              <strong id="resumoDespesas">R$ 0,00</strong>
-            </div>
-
-            <div class="linha-resumo">
-              <span>Contas ativas</span>
-              <strong id="totalContas">0</strong>
+        <section class="secao-resumo">
+          <div class="secao-cabecalho">
+            <div>
+              <span class="sobretitulo">SEU DINHEIRO</span>
+              <h2>Resumo e movimentações</h2>
             </div>
           </div>
 
-          <div class="painel">
-            <h3>Últimas movimentações</h3>
-            <div id="listaMovimentacoes">
-              <p>Carregando movimentações...</p>
-            </div>
+          <div class="resumo">
+            <article class="painel painel-resumo">
+              <div class="painel-cabecalho">
+                <div>
+                  <span class="painel-etiqueta">BALANÇO MENSAL</span>
+                  <h3>Resumo financeiro</h3>
+                </div>
+
+                <span class="painel-icone">▥</span>
+              </div>
+
+              <div class="resumo-lista">
+                <div class="linha-resumo">
+                  <div class="resumo-identificacao">
+                    <span class="resumo-ponto ponto-receita"></span>
+                    <span>Receitas</span>
+                  </div>
+
+                  <strong id="resumoReceitas">R$ 0,00</strong>
+                </div>
+
+                <div class="linha-resumo">
+                  <div class="resumo-identificacao">
+                    <span class="resumo-ponto ponto-despesa"></span>
+                    <span>Despesas</span>
+                  </div>
+
+                  <strong id="resumoDespesas">R$ 0,00</strong>
+                </div>
+
+                <div class="linha-resumo">
+                  <div class="resumo-identificacao">
+                    <span class="resumo-ponto ponto-contas"></span>
+                    <span>Contas ativas</span>
+                  </div>
+
+                  <strong id="totalContas">0</strong>
+                </div>
+              </div>
+
+              <div class="resumo-observacao">
+                <span>i</span>
+                <p>
+                  Os valores representam os registros financeiros do período.
+                </p>
+              </div>
+            </article>
+
+            <article class="painel painel-movimentacoes">
+              <div class="painel-cabecalho">
+                <div>
+                  <span class="painel-etiqueta">ATIVIDADE RECENTE</span>
+                  <h3>Últimas movimentações</h3>
+                </div>
+
+                <span class="painel-icone">⇄</span>
+              </div>
+
+              <div id="listaMovimentacoes">
+                <p>Carregando movimentações...</p>
+              </div>
+            </article>
           </div>
         </section>
+
+        <footer class="rodape">
+          <span>Minha Gestão Financeira</span>
+          <span>Organização para suas decisões.</span>
+        </footer>
       </main>
     </div>
 
-    <!-- Janela de confirmação de saída -->
+    <!-- Modal de confirmação de saída -->
     <div
       class="modal-fundo"
       id="modalSair"
