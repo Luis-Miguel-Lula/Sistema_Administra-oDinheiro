@@ -3,8 +3,9 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#174b31" />
 
-    <title>Assinaturas | Minha Gestão</title>
+    <title>Assinaturas | Gestão Financeira</title>
 
     <link rel="stylesheet" href="dashboard.css" />
     <link rel="stylesheet" href="assinaturas.css" />
@@ -15,61 +16,134 @@
       <aside class="sidebar">
         <div class="marca">
           <div class="marca-icone">MF</div>
-          <h2>Minha Gestão</h2>
+
+          <div class="marca-texto">
+            <h2>Minha Gestão</h2>
+            <span>CONTROLE FINANCEIRO</span>
+          </div>
         </div>
 
-        <nav>
-          <a href="dashboard.html">Dashboard</a>
-          <a href="contas.html">Minhas contas</a>
-          <a href="movimentacoes.html">Movimentações</a>
-          <a href="cartoes.html">Cartões</a>
-          <a href="assinaturas.html" class="ativo">Assinaturas</a>
-          <a href="investimentos.html">Investimentos</a>
-          <a href="noticias.html">Notícias do Mercado</a>
-          <a href="relatorios.html">Relatórios</a>
-          <a href="metas.html">Metas financeiras</a>
+        <div class="navegacao-titulo">MENU PRINCIPAL</div>
+
+        <nav aria-label="Menu principal">
+          <a href="dashboard.html">
+            <span class="nav-icone">⌂</span>
+            <span>Dashboard</span>
+          </a>
+
+          <a href="contas.html">
+            <span class="nav-icone">▤</span>
+            <span>Minhas contas</span>
+          </a>
+
+          <a href="movimentacoes.html">
+            <span class="nav-icone">⇄</span>
+            <span>Movimentações</span>
+          </a>
+
+          <a href="cartoes.html">
+            <span class="nav-icone">▣</span>
+            <span>Cartões</span>
+          </a>
+
+          <a href="assinaturas.html" class="ativo" aria-current="page">
+            <span class="nav-icone">↻</span>
+            <span>Assinaturas</span>
+          </a>
+
+          <a href="investimentos.html">
+            <span class="nav-icone">↗</span>
+            <span>Investimentos</span>
+          </a>
+
+          <a href="noticias.html">
+            <span class="nav-icone">▧</span>
+            <span>Notícias do Mercado</span>
+          </a>
+
+          <div class="nav-divisor"></div>
+
+          <a href="relatorios.html">
+            <span class="nav-icone">▥</span>
+            <span>Relatórios</span>
+          </a>
+
+          <a href="metas.html">
+            <span class="nav-icone">◎</span>
+            <span>Metas financeiras</span>
+          </a>
         </nav>
 
-        <button id="btnSair" class="botao-sair">Sair da conta</button>
+        <div class="sidebar-rodape">
+          <div class="sidebar-status">
+            <span class="status-indicador"></span> Sistema financeiro
+          </div>
+
+          <button id="btnSair" class="botao-sair" type="button">
+            <span class="nav-icone">↪</span>
+            <span>Sair da conta</span>
+          </button>
+        </div>
       </aside>
 
       <main class="conteudo">
         <header class="topo">
-          <div>
+          <div class="topo-titulo">
+            <span class="sobretitulo">ORGANIZAÇÃO FINANCEIRA</span>
             <h1>Assinaturas</h1>
             <p>Controle seus serviços e cobranças recorrentes.</p>
           </div>
 
-          <button id="btnNovaAssinatura" class="btn-principal">
+          <button id="btnNovaAssinatura" class="btn-principal" type="button">
             + Nova assinatura
           </button>
         </header>
 
-        <!-- RESUMO -->
-        <section class="resumo-assinaturas">
-          <article class="resumo-assinatura-card">
-            <span>Assinaturas ativas</span>
-            <h2 id="totalAtivas">0</h2>
-            <small>Serviços em funcionamento</small>
-          </article>
+        <section class="secao-resumo-assinaturas">
+          <div class="secao-cabecalho">
+            <div>
+              <span class="sobretitulo">ACOMPANHAMENTO</span>
+              <h2>Visão geral das assinaturas</h2>
+            </div>
+          </div>
 
-          <article class="resumo-assinatura-card">
-            <span>Assinaturas pausadas</span>
-            <h2 id="totalPausadas">0</h2>
-            <small>Temporariamente suspensas</small>
-          </article>
+          <div class="resumo-assinaturas">
+            <article class="resumo-assinatura-card">
+              <div class="resumo-card-topo">
+                <span>Assinaturas ativas</span>
+                <span class="resumo-card-icone">✓</span>
+              </div>
 
-          <article class="resumo-assinatura-card destaque">
-            <span>Compromisso mensal</span>
-            <h2 id="totalMensal">R$ 0,00</h2>
-            <small>Equivalente mensal das assinaturas ativas</small>
-          </article>
+              <h2 id="totalAtivas">0</h2>
+              <small>Serviços em funcionamento</small>
+            </article>
+
+            <article class="resumo-assinatura-card">
+              <div class="resumo-card-topo">
+                <span>Assinaturas pausadas</span>
+                <span class="resumo-card-icone">Ⅱ</span>
+              </div>
+
+              <h2 id="totalPausadas">0</h2>
+              <small>Temporariamente suspensas</small>
+            </article>
+
+            <article class="resumo-assinatura-card destaque">
+              <div class="resumo-card-topo">
+                <span>Compromisso mensal</span>
+                <span class="resumo-card-icone">R$</span>
+              </div>
+
+              <h2 id="totalMensal">R$ 0,00</h2>
+              <small>Equivalente mensal das assinaturas ativas</small>
+            </article>
+          </div>
         </section>
 
-        <!-- LISTA DE ASSINATURAS -->
         <section class="secao-assinaturas">
           <div class="titulo-secao">
             <div>
+              <span class="sobretitulo">SEUS SERVIÇOS</span>
               <h2>Minhas assinaturas</h2>
               <p>Consulte e gerencie seus serviços recorrentes.</p>
             </div>
@@ -81,6 +155,11 @@
             <p class="carregando">Carregando assinaturas...</p>
           </div>
         </section>
+
+        <footer class="rodape">
+          <span>Minha Gestão Financeira</span>
+          <span>Organização para suas decisões.</span>
+        </footer>
       </main>
     </div>
 
@@ -89,6 +168,7 @@
       <div class="modal-conteudo">
         <div class="modal-topo">
           <div>
+            <span class="sobretitulo">DADOS DO SERVIÇO</span>
             <h2 id="tituloModalAssinatura">Nova assinatura</h2>
             <p>Informe os dados do serviço recorrente.</p>
           </div>
@@ -199,6 +279,7 @@
       <div class="modal-conteudo modal-historico-conteudo">
         <div class="modal-topo">
           <div>
+            <span class="sobretitulo">REGISTROS</span>
             <h2 id="tituloHistorico">Histórico de cobranças</h2>
             <p>Confira as cobranças registradas para esta assinatura.</p>
           </div>
@@ -227,7 +308,7 @@
         aria-modal="true"
         aria-labelledby="tituloModalSaida"
       >
-        <div class="modal-saida-icone">🚪</div>
+        <div class="modal-saida-icone">↗</div>
 
         <h2 id="tituloModalSaida">Sair da conta?</h2>
 
