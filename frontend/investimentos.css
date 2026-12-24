@@ -1,17 +1,15 @@
-/* =========================================
-   CONFIGURAÇÕES GERAIS
-========================================= */
+/* ========================================
+   INVESTIMENTOS — FINANÇAS EDITORIAL
+======================================== */
 
 * {
-  margin: 0;
-  padding: 0;
   box-sizing: border-box;
 }
 
 body {
+  background: #f5f7f5;
+  color: #263b30;
   font-family: Arial, Helvetica, sans-serif;
-  background: #f4f7f4;
-  color: #26332b;
 }
 
 button,
@@ -25,364 +23,405 @@ button {
   cursor: pointer;
 }
 
-/* =========================================
-   LAYOUT
-========================================= */
-
-.layout {
-  display: flex;
-  min-height: 100vh;
-  width: 100%;
-}
-
-/* =========================================
-   BARRA LATERAL
-   PADRÃO DA PÁGINA CONTAS
-========================================= */
-
-.sidebar {
-  width: 245px;
-  background: #174b31;
-  color: white;
-  padding: 25px 18px;
-  display: flex;
-  flex-direction: column;
-  flex-shrink: 0;
-}
-
-.marca {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  margin-bottom: 45px;
-}
-
-.marca h2 {
-  font-size: 18px;
-  color: white;
-}
-
-.marca-icone {
-  background: white;
-  color: #174b31;
-  width: 42px;
-  height: 42px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  border-radius: 10px;
-  font-weight: bold;
-  flex-shrink: 0;
-}
-
-.sidebar nav {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-
-.sidebar nav a {
-  color: #d7e5dc;
-  text-decoration: none;
-  padding: 13px;
-  border-radius: 8px;
-  font-size: 14px;
-  transition: 0.2s;
-}
-
-.sidebar nav a:hover,
-.sidebar nav a.ativo {
-  background: #286342;
-  color: white;
-}
-
-.botao-sair {
-  margin-top: auto;
-  padding: 13px;
-  background: #286342;
-  color: white;
-  border: none;
-  border-radius: 8px;
-  cursor: pointer;
-  font-size: 14px;
-  transition: 0.2s;
-}
-
-.botao-sair:hover {
-  background: #347a52;
-}
-
-/* =========================================
-   CONTEÚDO
-========================================= */
-
-.conteudo {
-  flex: 1;
-  min-width: 0;
-  width: calc(100% - 245px);
-  padding: 0;
-}
+/* ========================================
+   CONTEÚDO PRINCIPAL
+======================================== */
 
 .pagina-investimentos {
+  width: 100%;
   max-width: 1600px;
-  margin: auto;
-  padding: 35px 40px;
+  margin: 0 auto;
+  padding: 38px 42px;
 }
-
-/* =========================================
-   CABEÇALHO
-========================================= */
 
 .cabecalho-pagina {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 20px;
+  gap: 24px;
   margin-bottom: 30px;
 }
 
+.cabecalho-texto {
+  min-width: 0;
+}
+
+.sobretitulo {
+  display: block;
+  margin-bottom: 9px;
+  color: #718477;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 1.3px;
+}
+
 .cabecalho-pagina h1 {
-  margin: 0 0 8px;
-  font-size: 28px;
-  color: #174b31;
+  margin: 0 0 9px;
+  color: #174b35;
+  font-size: 30px;
+  font-weight: 700;
+  letter-spacing: -0.8px;
 }
 
 .cabecalho-pagina p {
   margin: 0;
-  color: #78847b;
+  color: #78877d;
   font-size: 14px;
+  line-height: 1.6;
 }
 
-/* =========================================
+/* ========================================
    BOTÕES
-========================================= */
+======================================== */
 
 .btn-principal {
-  background: #21834c;
-  color: white;
-  border: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  min-height: 44px;
+  padding: 12px 19px;
+  border: 1px solid #176442;
   border-radius: 8px;
-  padding: 13px 20px;
-  font-size: 14px;
-  font-weight: bold;
-  transition: 0.2s;
+  background: #176442;
+  color: #fff;
+  font-size: 13px;
+  font-weight: 700;
+  transition:
+    background 0.2s,
+    border-color 0.2s,
+    transform 0.2s;
 }
 
 .btn-principal:hover {
-  background: #176b3c;
+  border-color: #104d32;
+  background: #104d32;
+  transform: translateY(-1px);
 }
 
-.btn-secundario {
-  background: #e9efeb;
-  color: #345541;
-  border: none;
-  border-radius: 8px;
-  padding: 12px 18px;
-  font-size: 14px;
-  font-weight: bold;
-}
-
-.btn-secundario:hover {
-  background: #dce7df;
-}
-
-.btn-fechar {
-  border: none;
-  background: transparent;
-  color: #718076;
-  font-size: 27px;
+.botao-mais {
+  font-size: 19px;
+  font-weight: 400;
   line-height: 1;
 }
 
-.btn-fechar:hover {
-  color: #174b31;
+.btn-secundario {
+  min-height: 42px;
+  padding: 11px 18px;
+  border: 1px solid #dce5de;
+  border-radius: 8px;
+  background: #f2f5f2;
+  color: #3d5848;
+  font-size: 13px;
+  font-weight: 700;
+  transition: background 0.2s;
 }
 
-/* =========================================
-   CARDS DE RESUMO
-========================================= */
+.btn-secundario:hover {
+  background: #e7eee8;
+}
+
+.btn-fechar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 35px;
+  height: 35px;
+  flex-shrink: 0;
+  border: 0;
+  border-radius: 8px;
+  background: #f1f4f1;
+  color: #66776b;
+  font-size: 25px;
+  line-height: 1;
+  transition:
+    background 0.2s,
+    color 0.2s;
+}
+
+.btn-fechar:hover {
+  background: #e5ede7;
+  color: #174b35;
+}
+
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible,
+summary:focus-visible {
+  outline: 3px solid #7dbb94;
+  outline-offset: 3px;
+}
+
+/* ========================================
+   RESUMO FINANCEIRO
+======================================== */
 
 .resumo-investimentos {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 18px;
-  margin-bottom: 35px;
+  gap: 17px;
+  margin-bottom: 30px;
 }
 
 .card-resumo {
-  background: white;
-  padding: 23px;
-  border-radius: 12px;
-  border: 1px solid #e8eee9;
-  box-shadow: 0 3px 12px #183c2410;
+  min-width: 0;
+  padding: 22px;
+  border: 1px solid #e5ebe6;
+  border-radius: 11px;
+  background: #fff;
+  box-shadow: 0 2px 8px rgba(29, 62, 42, 0.035);
 }
 
-.card-resumo span {
-  display: block;
-  color: #78847b;
-  font-size: 13px;
-  margin-bottom: 12px;
+.card-patrimonio {
+  border-top: 3px solid #176442;
 }
 
-.card-resumo h2 {
-  color: #174b31;
-  font-size: 23px;
-  margin: 0;
-  overflow-wrap: anywhere;
-}
-
-/* =========================================
-   SEÇÕES
-========================================= */
-
-.secao-conteudo {
-  background: white;
-  border: 1px solid #e8eee9;
-  border-radius: 12px;
-  padding: 25px;
-  margin-bottom: 28px;
-  box-shadow: 0 3px 12px #183c240a;
-}
-
-.titulo-secao {
+.resumo-card-topo {
   display: flex;
-  justify-content: space-between;
   align-items: center;
+  gap: 10px;
   margin-bottom: 20px;
 }
 
-.titulo-secao h2 {
-  margin: 0 0 7px;
-  color: #174b31;
+.resumo-icone {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  flex-shrink: 0;
+  border-radius: 9px;
+  background: #edf5ef;
+  color: #176442;
   font-size: 19px;
 }
 
-.titulo-secao p {
+.resumo-legenda {
+  color: #78877d;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.7px;
+  line-height: 1.4;
+}
+
+.card-resumo h2 {
+  margin: 0 0 8px;
+  color: #204b35;
+  font-size: 23px;
+  font-weight: 700;
+  letter-spacing: -0.5px;
+  overflow-wrap: anywhere;
+}
+
+.card-resumo p {
   margin: 0;
-  font-size: 13px;
-  color: #839087;
-}
-
-/* =========================================
-   TABELAS
-========================================= */
-
-.tabela-container {
-  width: 100%;
-  overflow-x: auto;
-}
-
-table {
-  width: 100%;
-  border-collapse: collapse;
-  min-width: 850px;
-}
-
-thead {
-  background: #f2f6f3;
-}
-
-th {
-  color: #557060;
-  font-size: 12px;
-  font-weight: bold;
-  text-align: left;
-  padding: 15px 13px;
-  white-space: nowrap;
-}
-
-td {
-  padding: 16px 13px;
-  border-bottom: 1px solid #edf1ee;
-  color: #435449;
-  font-size: 13px;
-  vertical-align: middle;
-}
-
-tbody tr:hover {
-  background: #f9fbf9;
-}
-
-td strong {
-  display: block;
-  color: #254c34;
-  margin-bottom: 4px;
-}
-
-td small {
-  display: block;
-  color: #8a968e;
-  font-size: 11px;
-  margin-top: 5px;
-}
-
-/* =========================================
-   PROJEÇÕES DOS INVESTIMENTOS
-========================================= */
-
-.informacao-projecao {
-  display: flex;
-  flex-direction: column;
-  gap: 3px;
-  margin-top: 9px;
-  padding: 9px;
-  background: #f1f7f2;
-  border-left: 3px solid #21834c;
-  border-radius: 5px;
-}
-
-.informacao-projecao small {
-  color: #52705b;
+  color: #89958d;
   font-size: 11px;
   line-height: 1.5;
 }
 
-/* =========================================
+/* ========================================
+   SEÇÕES E TÍTULOS
+======================================== */
+
+.secao-conteudo {
+  min-width: 0;
+  margin-bottom: 25px;
+  padding: 25px;
+  border: 1px solid #e5ebe6;
+  border-radius: 11px;
+  background: #fff;
+  box-shadow: 0 2px 8px rgba(29, 62, 42, 0.03);
+  scroll-margin-top: 25px;
+}
+
+.titulo-secao {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 15px;
+  margin-bottom: 22px;
+}
+
+.titulo-secao .sobretitulo {
+  margin-bottom: 7px;
+}
+
+.titulo-secao h2 {
+  margin: 0 0 7px;
+  color: #204b35;
+  font-size: 19px;
+  font-weight: 700;
+  letter-spacing: -0.3px;
+}
+
+.titulo-secao p {
+  margin: 0;
+  color: #829087;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+/* ========================================
+   TABELAS
+======================================== */
+
+.tabela-container {
+  width: 100%;
+  overflow-x: auto;
+  border: 1px solid #edf1ed;
+  border-radius: 8px;
+}
+
+.tabela-container table {
+  width: 100%;
+  min-width: 920px;
+  border-collapse: collapse;
+  text-align: left;
+}
+
+.tabela-container thead {
+  background: #f5f8f5;
+}
+
+.tabela-container th {
+  padding: 14px 13px;
+  border-bottom: 1px solid #e7ede8;
+  color: #63786a;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.45px;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.tabela-container td {
+  padding: 15px 13px;
+  border-bottom: 1px solid #edf1ed;
+  color: #506257;
+  font-size: 12px;
+  line-height: 1.5;
+  vertical-align: middle;
+}
+
+.tabela-container tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.tabela-container tbody tr {
+  transition: background 0.15s;
+}
+
+.tabela-container tbody tr:hover {
+  background: #f8faf8;
+}
+
+.tabela-container td strong {
+  display: block;
+  margin-bottom: 4px;
+  color: #294c37;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.tabela-container td small {
+  display: block;
+  margin-top: 5px;
+  color: #849188;
+  font-size: 10px;
+}
+
+.mensagem-tabela {
+  padding: 25px 15px !important;
+  color: #829087 !important;
+  text-align: center;
+}
+
+/* ========================================
+   PROJEÇÕES DE RENDA FIXA
+======================================== */
+
+.informacao-projecao {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-top: 10px;
+  padding: 10px 11px;
+  border-left: 3px solid #438365;
+  border-radius: 0 6px 6px 0;
+  background: #f1f7f2;
+}
+
+.informacao-projecao small {
+  margin: 0 !important;
+  color: #557360 !important;
+  font-size: 10px !important;
+  line-height: 1.5;
+}
+
+/* ========================================
    AÇÕES DA TABELA
-========================================= */
+======================================== */
 
 .acoes-investimento {
   display: flex;
   flex-wrap: wrap;
   gap: 6px;
-  min-width: 180px;
+  min-width: 190px;
 }
 
 .btn-acao {
-  background: #edf5ef;
-  color: #28613d;
-  border: none;
+  min-height: 29px;
+  padding: 6px 9px;
+  border: 1px solid #dce9df;
   border-radius: 5px;
-  padding: 7px 9px;
-  font-size: 11px;
+  background: #f0f6f1;
+  color: #28613f;
+  font-size: 10px;
+  font-weight: 700;
+  transition:
+    background 0.2s,
+    border-color 0.2s;
 }
 
 .btn-acao:hover {
-  background: #dcebe0;
+  border-color: #c5dccb;
+  background: #e3efe6;
 }
 
 .btn-acao.btn-perigo {
-  background: #fff0ef;
-  color: #bd443d;
+  border-color: #f2d9d6;
+  background: #fff4f2;
+  color: #b34d45;
 }
 
 .btn-acao.btn-perigo:hover {
-  background: #fbdedb;
+  border-color: #ecc3bf;
+  background: #fde9e6;
 }
 
-/* =========================================
+.acoes-investimento span {
+  align-self: center;
+  color: #829087;
+  font-size: 10px;
+}
+
+/* ========================================
    MODAIS
-========================================= */
+======================================== */
 
 .modal {
-  display: none;
   position: fixed;
   inset: 0;
-  background: #00000080;
   z-index: 1000;
+  display: none;
   align-items: center;
   justify-content: center;
   padding: 20px;
+  background: rgba(14, 31, 21, 0.58);
+  backdrop-filter: blur(3px);
 }
 
 .modal.ativo {
@@ -390,39 +429,58 @@ td small {
 }
 
 .modal-conteudo {
-  background: white;
   width: 100%;
-  max-width: 580px;
-  max-height: 90vh;
+  max-width: 590px;
+  max-height: 91vh;
   overflow-y: auto;
-  padding: 28px;
-  border-radius: 14px;
-  box-shadow: 0 15px 50px #00000025;
+  padding: 29px;
+  border: 1px solid #e6ece7;
+  border-radius: 13px;
+  background: #fff;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.2);
+  animation: aparecerModal 0.2s ease;
 }
 
 .modal-cabecalho {
   display: flex;
-  justify-content: space-between;
   align-items: flex-start;
+  justify-content: space-between;
   gap: 15px;
   margin-bottom: 25px;
 }
 
+.modal-cabecalho .sobretitulo {
+  margin-bottom: 7px;
+}
+
 .modal-cabecalho h2 {
-  color: #174b31;
+  margin: 0 0 6px;
+  color: #204b35;
   font-size: 21px;
-  margin: 0 0 5px;
+  letter-spacing: -0.3px;
 }
 
 .modal-cabecalho p {
   margin: 0;
-  color: #78847b;
-  font-size: 13px;
+  color: #7e8b82;
+  font-size: 12px;
+  line-height: 1.5;
 }
 
-/* =========================================
-   FORMULÁRIOS
-========================================= */
+@keyframes aparecerModal {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* ========================================
+   CAMPOS DOS FORMULÁRIOS
+======================================== */
 
 .campo {
   display: flex;
@@ -432,40 +490,49 @@ td small {
 }
 
 .campo label {
-  color: #345541;
-  font-size: 13px;
-  font-weight: bold;
+  color: #3d5948;
+  font-size: 12px;
+  font-weight: 700;
 }
 
 .campo input,
 .campo select,
 .campo textarea {
   width: 100%;
-  padding: 12px 13px;
+  min-height: 43px;
+  padding: 11px 13px;
   border: 1px solid #dce5de;
   border-radius: 7px;
-  background: #ffffff;
-  color: #33463a;
-  font-size: 13px;
   outline: none;
-  transition: 0.2s;
+  background: #fff;
+  color: #344a3c;
+  font-size: 13px;
+  transition:
+    border-color 0.2s,
+    box-shadow 0.2s;
+}
+
+.campo input::placeholder,
+.campo textarea::placeholder {
+  color: #a0aaa3;
 }
 
 .campo input:focus,
 .campo select:focus,
 .campo textarea:focus {
-  border-color: #21834c;
-  box-shadow: 0 0 0 3px #21834c18;
+  border-color: #438365;
+  box-shadow: 0 0 0 3px rgba(67, 131, 101, 0.12);
 }
 
 .campo textarea {
+  min-height: 85px;
   resize: vertical;
-  min-height: 80px;
+  line-height: 1.5;
 }
 
 .campo small {
-  color: #829087;
-  font-size: 11px;
+  color: #849188;
+  font-size: 10px;
   line-height: 1.5;
 }
 
@@ -474,18 +541,20 @@ td small {
   justify-content: flex-end;
   gap: 10px;
   margin-top: 25px;
+  padding-top: 18px;
+  border-top: 1px solid #edf1ed;
 }
 
-/* =========================================
+/* ========================================
    SEÇÃO DE RENDA FIXA
-========================================= */
+======================================== */
 
 .secao-renda-fixa {
+  margin: 24px 0;
+  padding: 21px;
+  border: 1px solid #dfe9e1;
+  border-radius: 9px;
   background: #f7faf7;
-  border: 1px solid #dfeae1;
-  border-radius: 10px;
-  padding: 20px;
-  margin: 22px 0;
 }
 
 .secao-renda-fixa[hidden],
@@ -497,79 +566,92 @@ td small {
   margin-bottom: 20px;
 }
 
+.titulo-secao-formulario .sobretitulo {
+  margin-bottom: 7px;
+}
+
 .titulo-secao-formulario h3 {
-  color: #174b31;
-  font-size: 17px;
   margin: 0 0 7px;
+  color: #24543a;
+  font-size: 16px;
 }
 
 .titulo-secao-formulario p {
-  color: #78847b;
-  font-size: 12px;
-  line-height: 1.5;
   margin: 0;
-}
-
-.aviso-projecao {
-  background: #fff8e9;
-  border: 1px solid #f1dfb8;
-  border-radius: 8px;
-  padding: 13px 15px;
-  margin-top: 10px;
-  color: #795c26;
-  font-size: 12px;
+  color: #7d8b81;
+  font-size: 11px;
   line-height: 1.6;
 }
 
-.aviso-projecao strong {
-  color: #684a17;
+.aviso-projecao {
+  margin-top: 12px;
+  padding: 14px 15px;
+  border: 1px solid #eddfbd;
+  border-radius: 7px;
+  background: #fff9ec;
+  color: #80632d;
+  font-size: 11px;
+  line-height: 1.7;
 }
 
-/* =========================================
+.aviso-projecao strong {
+  color: #684b1d;
+}
+
+/* ========================================
    INFORMAÇÕES ADICIONAIS
-========================================= */
+======================================== */
 
 .informacoes-adicionais {
-  background: #f7faf7;
-  border: 1px solid #e1eae3;
-  border-radius: 8px;
-  padding: 15px;
   margin-bottom: 20px;
+  padding: 15px;
+  border: 1px solid #e0e9e2;
+  border-radius: 8px;
+  background: #f7faf7;
 }
 
 .informacoes-adicionais summary {
-  color: #28613d;
-  font-size: 13px;
-  font-weight: bold;
+  color: #28613f;
+  font-size: 12px;
+  font-weight: 700;
   cursor: pointer;
 }
 
 .informacoes-adicionais p {
-  color: #718076;
-  font-size: 12px;
+  margin: 13px 0 17px;
+  color: #78877d;
+  font-size: 11px;
   line-height: 1.6;
-  margin: 13px 0;
 }
 
-/* =========================================
+.informacoes-adicionais .campo:last-child {
+  margin-bottom: 3px;
+}
+
+/* ========================================
    NOTIFICAÇÕES
-========================================= */
+======================================== */
 
 .notificacao {
   position: fixed;
   right: 25px;
   bottom: 25px;
-  max-width: 380px;
-  padding: 15px 20px;
-  background: #21834c;
-  color: white;
+  z-index: 3000;
+  max-width: min(380px, calc(100% - 30px));
+  padding: 14px 19px;
+  border: 1px solid #26734e;
   border-radius: 8px;
-  font-size: 13px;
+  background: #176442;
+  color: #fff;
+  font-size: 12px;
+  line-height: 1.5;
   opacity: 0;
   visibility: hidden;
-  transform: translateY(15px);
-  transition: 0.25s;
-  z-index: 2000;
+  transform: translateY(12px);
+  transition:
+    opacity 0.2s,
+    visibility 0.2s,
+    transform 0.2s;
 }
 
 .notificacao.mostrar {
@@ -579,89 +661,31 @@ td small {
 }
 
 .notificacao.erro {
-  background: #bd443d;
+  border-color: #a83f38;
+  background: #b94b43;
 }
 
-/* =========================================
-   RESPONSIVIDADE
-========================================= */
+/* ========================================
+   RODAPÉ
+======================================== */
 
-@media (max-width: 1100px) {
-  .pagina-investimentos {
-    padding: 30px 25px;
-  }
-  .resumo-investimentos {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
+.rodape-pagina {
+  display: flex;
+  justify-content: space-between;
+  gap: 15px;
+  padding: 8px 2px 2px;
+  color: #929d95;
+  font-size: 10px;
 }
 
-@media (max-width: 750px) {
-  .layout {
-    flex-direction: column;
-  }
-  .sidebar {
-    width: 100%;
-  }
-  .marca {
-    margin-bottom: 25px;
-  }
-  .sidebar nav {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-  .botao-sair {
-    margin-top: 20px;
-  }
-  .conteudo {
-    width: 100%;
-  }
-  .pagina-investimentos {
-    padding: 22px 15px;
-  }
-  .cabecalho-pagina {
-    align-items: flex-start;
-    flex-direction: column;
-  }
-  .cabecalho-pagina h1 {
-    font-size: 24px;
-  }
-  .resumo-investimentos {
-    grid-template-columns: 1fr 1fr;
-    gap: 10px;
-  }
-  .card-resumo {
-    padding: 16px;
-  }
-  .card-resumo h2 {
-    font-size: 18px;
-  }
-  .secao-conteudo {
-    padding: 16px;
-  }
-  .modal {
-    padding: 10px;
-  }
-  .modal-conteudo {
-    padding: 20px;
-    max-height: 95vh;
-  }
+.rodape-pagina span:first-child {
+  color: #607668;
+  font-weight: 700;
 }
 
-@media (max-width: 400px) {
-  .resumo-investimentos {
-    grid-template-columns: 1fr;
-  }
-  .botoes-formulario {
-    flex-direction: column-reverse;
-  }
-  .botoes-formulario button {
-    width: 100%;
-  }
-}
-
-/* =========================================
-   MODAL DE CONFIRMAÇÃO DE SAÍDA
-========================================= */
+/* ========================================
+   MODAL DE SAÍDA
+======================================== */
 
 .modal-saida-fundo {
   position: fixed;
@@ -671,7 +695,8 @@ td small {
   align-items: center;
   justify-content: center;
   padding: 20px;
-  background: rgba(0, 0, 0, 0.55);
+  background: rgba(14, 31, 21, 0.58);
+  backdrop-filter: blur(3px);
 }
 
 .modal-saida-fundo.oculto {
@@ -682,93 +707,200 @@ td small {
   width: 100%;
   max-width: 420px;
   padding: 30px;
-  border-radius: 16px;
+  border: 1px solid #e6ece7;
+  border-radius: 13px;
   background: #fff;
   text-align: center;
-  box-shadow: 0 15px 45px rgba(0, 0, 0, 0.18);
-  animation: aparecerModalSaida 0.2s ease;
+  box-shadow: 0 18px 50px rgba(0, 0, 0, 0.18);
+  animation: aparecerModal 0.2s ease;
 }
 
 .modal-saida-icone {
-  width: 58px;
-  height: 58px;
   display: flex;
   align-items: center;
   justify-content: center;
+  width: 55px;
+  height: 55px;
   margin: 0 auto 18px;
   border-radius: 50%;
-  background: #e9f5ee;
-  font-size: 27px;
+  background: #edf5ef;
+  color: #176442;
+  font-size: 25px;
 }
 
 .modal-saida-caixa h2 {
   margin-bottom: 10px;
-  color: #24372d;
-  font-size: 22px;
+  color: #244333;
+  font-size: 21px;
 }
 
 .modal-saida-caixa p {
-  color: #718078;
-  font-size: 14px;
-  line-height: 1.6;
+  color: #78877d;
+  font-size: 12px;
+  line-height: 1.7;
 }
 
 .modal-saida-botoes {
   display: flex;
   justify-content: center;
-  gap: 12px;
-  margin-top: 25px;
+  gap: 11px;
+  margin-top: 24px;
 }
 
 .botao-cancelar-saida,
 .botao-confirmar-saida {
   flex: 1;
-  padding: 12px 16px;
-  border: none;
-  border-radius: 9px;
-  cursor: pointer;
-  font-weight: 600;
+  min-height: 42px;
+  padding: 11px 15px;
+  border: 1px solid transparent;
+  border-radius: 7px;
+  font-size: 12px;
+  font-weight: 700;
+  transition: background 0.2s;
 }
 
 .botao-cancelar-saida {
-  background: #edf1ee;
-  color: #34483c;
+  border-color: #dce5de;
+  background: #f2f5f2;
+  color: #3d5848;
+}
+
+.botao-cancelar-saida:hover {
+  background: #e7eee8;
 }
 
 .botao-confirmar-saida {
-  background: #176b45;
+  background: #176442;
   color: #fff;
 }
 
 .botao-confirmar-saida:hover {
-  background: #105638;
-}
-
-.botao-cancelar-saida:hover {
-  background: #e1e8e3;
+  background: #104d32;
 }
 
 .botao-confirmar-saida:disabled {
-  opacity: 0.6;
   cursor: not-allowed;
+  opacity: 0.6;
 }
 
-@keyframes aparecerModalSaida {
-  from {
-    opacity: 0;
-    transform: translateY(8px) scale(0.98);
+/* ========================================
+   TABLETS
+======================================== */
+
+@media (max-width: 1150px) {
+  .pagina-investimentos {
+    padding: 30px 25px;
   }
-  to {
-    opacity: 1;
-    transform: translateY(0) scale(1);
+  .resumo-investimentos {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .card-resumo h2 {
+    font-size: 21px;
   }
 }
 
-@media (max-width: 480px) {
+/* ========================================
+   TELAS MENORES
+======================================== */
+
+@media (max-width: 750px) {
+  .pagina-investimentos {
+    padding: 25px 17px;
+  }
+  .cabecalho-pagina {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 18px;
+  }
+  .cabecalho-pagina h1 {
+    font-size: 25px;
+  }
+  .cabecalho-pagina .btn-principal {
+    width: 100%;
+  }
+  .resumo-investimentos {
+    gap: 11px;
+  }
+  .card-resumo {
+    padding: 17px;
+  }
+  .resumo-card-topo {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 9px;
+    margin-bottom: 14px;
+  }
+  .card-resumo h2 {
+    font-size: 18px;
+  }
+  .secao-conteudo {
+    padding: 17px;
+  }
+  .titulo-secao h2 {
+    font-size: 17px;
+  }
+  .modal {
+    padding: 10px;
+  }
+  .modal-conteudo {
+    max-height: 95vh;
+    padding: 21px;
+  }
+  .secao-renda-fixa {
+    padding: 15px;
+  }
+  .rodape-pagina {
+    flex-direction: column;
+    gap: 6px;
+  }
+}
+
+/* ========================================
+   CELULARES PEQUENOS
+======================================== */
+
+@media (max-width: 430px) {
+  .pagina-investimentos {
+    padding: 21px 12px;
+  }
+  .resumo-investimentos {
+    grid-template-columns: 1fr;
+  }
+  .card-resumo {
+    padding: 18px;
+  }
+  .resumo-card-topo {
+    align-items: center;
+    flex-direction: row;
+  }
+  .card-resumo h2 {
+    font-size: 21px;
+  }
+  .botoes-formulario {
+    flex-direction: column-reverse;
+  }
+  .botoes-formulario button {
+    width: 100%;
+  }
   .modal-saida-caixa {
     padding: 24px 20px;
   }
   .modal-saida-botoes {
     flex-direction: column-reverse;
+  }
+}
+
+/* ========================================
+   ACESSIBILIDADE
+======================================== */
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
   }
 }
