@@ -25,6 +25,58 @@ function formatarMoeda(valor) {
   });
 }
 
+// MÁSCARA E CONVERSÃO DE VALORES MONETÁRIOS
+
+function formatarEntradaMoeda(valor) {
+  const digitos = String(valor).replace(/\D/g, "").slice(0, 14);
+
+  if (!digitos) {
+    return "";
+  }
+
+  return formatarMoeda(Number(digitos) / 100);
+}
+
+function converterMoedaParaNumero(valor) {
+  const digitos = String(valor).replace(/\D/g, "");
+
+  if (!digitos) {
+    return 0;
+  }
+
+  return Number(digitos) / 100;
+}
+
+function formatarValorExistente(valor) {
+  if (valor === null || valor === undefined || valor === "") {
+    return "";
+  }
+
+  const numero = Number(valor);
+
+  if (!Number.isFinite(numero)) {
+    return "";
+  }
+
+  return formatarMoeda(numero);
+}
+
+// APLICAR MÁSCARA AOS CAMPOS MONETÁRIOS
+
+const camposMonetarios = ["limite", "compraValor", "valorPagamento"];
+
+camposMonetarios.forEach((id) => {
+  const campo = document.getElementById(id);
+
+  campo.addEventListener("input", () => {
+    campo.value = formatarEntradaMoeda(campo.value);
+
+    if (id === "compraValor") {
+      atualizarPreviaParcela();
+    }
+  });
+});
+
 function escaparHTML(valor) {
   return String(valor || "").replace(
     /[&<>"']/g,
@@ -464,7 +516,10 @@ function fecharModalCompra() {
 }
 
 function atualizarPreviaParcela() {
-  const valor = Number(document.getElementById("compraValor").value);
+  const valor = converterMoedaParaNumero(
+    document.getElementById("compraValor").value,
+  );
+
   const parcelas = Number(document.getElementById("compraParcelas").value);
   const previa = document.getElementById("previaParcela");
 
@@ -501,10 +556,6 @@ modalCompra.addEventListener("click", (evento) => {
 });
 
 document
-  .getElementById("compraValor")
-  .addEventListener("input", atualizarPreviaParcela);
-
-document
   .getElementById("compraParcelas")
   .addEventListener("change", atualizarPreviaParcela);
 
@@ -514,11 +565,21 @@ formularioCompra.addEventListener("submit", async (evento) => {
   const botao = document.getElementById("btnSalvarCompra");
   const mensagem = document.getElementById("mensagemCompra");
 
+  const valorTotal = converterMoedaParaNumero(
+    document.getElementById("compraValor").value,
+  );
+
+  if (!Number.isFinite(valorTotal) || valorTotal <= 0) {
+    mensagem.textContent = "Informe um valor de compra válido.";
+    mensagem.className = "mensagem erro";
+    return;
+  }
+
   const dados = {
     id_cartao: Number(document.getElementById("compraCartao").value),
     id_categoria: document.getElementById("compraCategoria").value || null,
     descricao: document.getElementById("compraDescricao").value.trim(),
-    valor_total: Number(document.getElementById("compraValor").value),
+    valor_total: valorTotal,
     quantidade_parcelas: Number(
       document.getElementById("compraParcelas").value,
     ),
@@ -570,9 +631,6 @@ function atualizarSaldoContaPagamento() {
   }
 
   texto.textContent = `Saldo disponível: ${formatarMoeda(conta.saldo_atual)}`;
-
-  const campoValor = document.getElementById("valorPagamento");
-  campoValor.max = Number(conta.saldo_atual || 0).toFixed(2);
 }
 
 function abrirModalPagamento(fatura) {
@@ -595,9 +653,6 @@ function abrirModalPagamento(fatura) {
   document.getElementById("dataPagamento").value = dataLocalHoje();
 
   document.getElementById("valorPagamento").value = "";
-  document.getElementById("valorPagamento").max = Number(
-    fatura.valor_pendente || 0,
-  ).toFixed(2);
 
   document.getElementById("mensagemPagamento").textContent = "";
   document.getElementById("mensagemPagamento").className = "mensagem";
@@ -640,7 +695,9 @@ formularioPagamento.addEventListener("submit", async (evento) => {
 
   const idConta = Number(document.getElementById("contaPagamento").value);
 
-  const valorPago = Number(document.getElementById("valorPagamento").value);
+  const valorPago = converterMoedaParaNumero(
+    document.getElementById("valorPagamento").value,
+  );
 
   const conta = contasPagamento.find(
     (item) => Number(item.id_conta) === idConta,
@@ -818,7 +875,10 @@ function abrirModalCartao(cartao = null) {
     document.getElementById("ultimosDigitos").value =
       cartao.ultimos_quatro_digitos || "";
 
-    document.getElementById("limite").value = cartao.limite;
+    document.getElementById("limite").value = formatarValorExistente(
+      cartao.limite,
+    );
+
     document.getElementById("diaFechamento").value = cartao.dia_fechamento;
     document.getElementById("diaVencimento").value = cartao.dia_vencimento;
   }
@@ -853,6 +913,16 @@ formularioCartao.addEventListener("submit", async (evento) => {
   const mensagem = document.getElementById("mensagemFormulario");
   const botao = document.getElementById("btnSalvar");
 
+  const limite = converterMoedaParaNumero(
+    document.getElementById("limite").value,
+  );
+
+  if (!Number.isFinite(limite) || limite <= 0) {
+    mensagem.textContent = "Informe um limite de cartão válido.";
+    mensagem.className = "mensagem erro";
+    return;
+  }
+
   const dados = {
     nome: document.getElementById("nome").value.trim(),
 
@@ -864,7 +934,7 @@ formularioCartao.addEventListener("submit", async (evento) => {
       .getElementById("ultimosDigitos")
       .value.trim(),
 
-    limite: Number(document.getElementById("limite").value),
+    limite: limite,
 
     dia_fechamento: Number(document.getElementById("diaFechamento").value),
 
