@@ -1,0 +1,261 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <title>Assinaturas | Minha Gestão</title>
+
+    <link rel="stylesheet" href="dashboard.css" />
+    <link rel="stylesheet" href="assinaturas.css" />
+  </head>
+
+  <body>
+    <div class="layout">
+      <aside class="sidebar">
+        <div class="marca">
+          <div class="marca-icone">MF</div>
+          <h2>Minha Gestão</h2>
+        </div>
+
+        <nav>
+          <a href="dashboard.html">Dashboard</a>
+          <a href="contas.html">Minhas contas</a>
+          <a href="movimentacoes.html">Movimentações</a>
+          <a href="cartoes.html">Cartões</a>
+          <a href="assinaturas.html" class="ativo">Assinaturas</a>
+          <a href="investimentos.html">Investimentos</a>
+          <a href="noticias.html">Notícias do Mercado</a>
+          <a href="relatorios.html">Relatórios</a>
+          <a href="metas.html">Metas financeiras</a>
+        </nav>
+
+        <button id="btnSair" class="botao-sair">Sair da conta</button>
+      </aside>
+
+      <main class="conteudo">
+        <header class="topo">
+          <div>
+            <h1>Assinaturas</h1>
+            <p>Controle seus serviços e cobranças recorrentes.</p>
+          </div>
+
+          <button id="btnNovaAssinatura" class="btn-principal">
+            + Nova assinatura
+          </button>
+        </header>
+
+        <!-- RESUMO -->
+        <section class="resumo-assinaturas">
+          <article class="resumo-assinatura-card">
+            <span>Assinaturas ativas</span>
+            <h2 id="totalAtivas">0</h2>
+            <small>Serviços em funcionamento</small>
+          </article>
+
+          <article class="resumo-assinatura-card">
+            <span>Assinaturas pausadas</span>
+            <h2 id="totalPausadas">0</h2>
+            <small>Temporariamente suspensas</small>
+          </article>
+
+          <article class="resumo-assinatura-card destaque">
+            <span>Compromisso mensal</span>
+            <h2 id="totalMensal">R$ 0,00</h2>
+            <small>Equivalente mensal das assinaturas ativas</small>
+          </article>
+        </section>
+
+        <!-- LISTA DE ASSINATURAS -->
+        <section class="secao-assinaturas">
+          <div class="titulo-secao">
+            <div>
+              <h2>Minhas assinaturas</h2>
+              <p>Consulte e gerencie seus serviços recorrentes.</p>
+            </div>
+
+            <span id="quantidadeAssinaturas">0 assinaturas</span>
+          </div>
+
+          <div id="listaAssinaturas" class="lista-assinaturas">
+            <p class="carregando">Carregando assinaturas...</p>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <!-- MODAL DE CADASTRO E EDIÇÃO -->
+    <div id="modalAssinatura" class="modal">
+      <div class="modal-conteudo">
+        <div class="modal-topo">
+          <div>
+            <h2 id="tituloModalAssinatura">Nova assinatura</h2>
+            <p>Informe os dados do serviço recorrente.</p>
+          </div>
+
+          <button
+            type="button"
+            id="btnFecharModal"
+            class="btn-fechar"
+            aria-label="Fechar"
+          >
+            ×
+          </button>
+        </div>
+
+        <form id="formAssinatura">
+          <input type="hidden" id="idAssinatura" />
+
+          <div class="campo">
+            <label for="nomeAssinatura">Nome do serviço</label>
+            <input
+              type="text"
+              id="nomeAssinatura"
+              maxlength="150"
+              placeholder="Ex: Netflix, Spotify..."
+              required
+            />
+          </div>
+
+          <div class="campo">
+            <label for="descricaoAssinatura">Descrição (opcional)</label>
+            <input
+              type="text"
+              id="descricaoAssinatura"
+              maxlength="255"
+              placeholder="Ex: Plano individual"
+            />
+          </div>
+
+          <div class="campo">
+            <label for="cartaoAssinatura">Cartão de crédito</label>
+            <select id="cartaoAssinatura" required>
+              <option value="">Selecione um cartão</option>
+            </select>
+          </div>
+
+          <div class="campo">
+            <label for="categoriaAssinatura">Categoria</label>
+            <select id="categoriaAssinatura">
+              <option value="">Sem categoria</option>
+            </select>
+          </div>
+
+          <div class="campo">
+            <label for="valorAssinatura">Valor da assinatura</label>
+            <input
+              type="text"
+              id="valorAssinatura"
+              inputmode="numeric"
+              autocomplete="off"
+              placeholder="R$ 0,00"
+              required
+            />
+          </div>
+
+          <div class="campo">
+            <label for="periodicidadeAssinatura">Periodicidade</label>
+            <select id="periodicidadeAssinatura" required>
+              <option value="mensal">Mensal</option>
+              <option value="anual">Anual</option>
+            </select>
+          </div>
+
+          <div class="campo">
+            <label for="dataPrimeiraCobranca">Data da primeira cobrança</label>
+            <input type="date" id="dataPrimeiraCobranca" required />
+          </div>
+
+          <div class="aviso-assinatura">
+            As cobranças serão registradas automaticamente no sistema. Nenhum
+            débito real será realizado no cartão.
+          </div>
+
+          <div id="mensagemAssinatura" class="mensagem"></div>
+
+          <div class="modal-acoes">
+            <button
+              type="button"
+              id="btnCancelarAssinatura"
+              class="btn-secundario"
+            >
+              Cancelar
+            </button>
+
+            <button
+              type="submit"
+              id="btnSalvarAssinatura"
+              class="btn-principal"
+            >
+              Salvar assinatura
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- MODAL DE HISTÓRICO -->
+    <div id="modalHistorico" class="modal">
+      <div class="modal-conteudo modal-historico-conteudo">
+        <div class="modal-topo">
+          <div>
+            <h2 id="tituloHistorico">Histórico de cobranças</h2>
+            <p>Confira as cobranças registradas para esta assinatura.</p>
+          </div>
+
+          <button
+            type="button"
+            id="btnFecharHistorico"
+            class="btn-fechar"
+            aria-label="Fechar"
+          >
+            ×
+          </button>
+        </div>
+
+        <div id="listaHistorico" class="lista-historico">
+          <p class="carregando">Carregando histórico...</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- MODAL DE SAÍDA -->
+    <div id="modalSaida" class="modal-saida-fundo oculto">
+      <div
+        class="modal-saida-caixa"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="tituloModalSaida"
+      >
+        <div class="modal-saida-icone">🚪</div>
+
+        <h2 id="tituloModalSaida">Sair da conta?</h2>
+
+        <p>
+          Tem certeza de que deseja encerrar sua sessão? Você precisará entrar
+          novamente para acessar seus dados.
+        </p>
+
+        <div class="modal-saida-botoes">
+          <button
+            type="button"
+            id="btnCancelarSaida"
+            class="botao-cancelar-saida"
+          >
+            Cancelar
+          </button>
+
+          <button
+            type="button"
+            id="btnConfirmarSaida"
+            class="botao-confirmar-saida"
+          >
+            Sim, sair
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <script src="assinaturas.js"></script>
+  </body>
+</html>
