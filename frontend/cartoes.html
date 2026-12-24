@@ -3,8 +3,9 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#174b31" />
 
-    <title>Cartões | Minha Gestão</title>
+    <title>Cartões | Gestão Financeira</title>
 
     <link rel="stylesheet" href="dashboard.css" />
     <link rel="stylesheet" href="cartoes.css" />
@@ -12,64 +13,146 @@
 
   <body>
     <div class="layout">
-      <!-- MENU LATERAL -->
       <aside class="sidebar">
         <div class="marca">
           <div class="marca-icone">MF</div>
-          <h2>Minha Gestão</h2>
+
+          <div class="marca-texto">
+            <h2>Minha Gestão</h2>
+            <span>CONTROLE FINANCEIRO</span>
+          </div>
         </div>
 
-        <nav>
-          <a href="dashboard.html">Dashboard</a>
-          <a href="contas.html">Minhas contas</a>
-          <a href="movimentacoes.html">Movimentações</a>
-          <a href="cartoes.html" class="ativo">Cartões</a>
-          <a href="assinaturas.html">Assinaturas</a>
-          <a href="investimentos.html">Investimentos</a>
-          <a href="noticias.html">Notícias do Mercado</a>
-          <a href="relatorios.html">Relatórios</a>
-          <a href="metas.html">Metas financeiras</a>
+        <div class="navegacao-titulo">MENU PRINCIPAL</div>
+
+        <nav aria-label="Menu principal">
+          <a href="dashboard.html">
+            <span class="nav-icone">⌂</span>
+            <span>Dashboard</span>
+          </a>
+
+          <a href="contas.html">
+            <span class="nav-icone">▤</span>
+            <span>Minhas contas</span>
+          </a>
+
+          <a href="movimentacoes.html">
+            <span class="nav-icone">⇄</span>
+            <span>Movimentações</span>
+          </a>
+
+          <a href="cartoes.html" class="ativo" aria-current="page">
+            <span class="nav-icone">▣</span>
+            <span>Cartões</span>
+          </a>
+
+          <a href="assinaturas.html">
+            <span class="nav-icone">↻</span>
+            <span>Assinaturas</span>
+          </a>
+
+          <a href="investimentos.html">
+            <span class="nav-icone">↗</span>
+            <span>Investimentos</span>
+          </a>
+
+          <a href="noticias.html">
+            <span class="nav-icone">▧</span>
+            <span>Notícias do Mercado</span>
+          </a>
+
+          <div class="nav-divisor"></div>
+
+          <a href="relatorios.html">
+            <span class="nav-icone">▥</span>
+            <span>Relatórios</span>
+          </a>
+
+          <a href="metas.html">
+            <span class="nav-icone">◎</span>
+            <span>Metas financeiras</span>
+          </a>
         </nav>
 
-        <button id="btnSair" class="botao-sair">Sair da conta</button>
+        <div class="sidebar-rodape">
+          <div class="sidebar-status">
+            <span class="status-indicador"></span> Sistema financeiro
+          </div>
+
+          <button id="btnSair" class="botao-sair" type="button">
+            <span class="nav-icone">↪</span>
+            <span>Sair da conta</span>
+          </button>
+        </div>
       </aside>
 
-      <!-- CONTEÚDO PRINCIPAL -->
       <main class="conteudo">
         <header class="topo">
-          <div>
+          <div class="topo-texto">
+            <span class="sobretitulo">ORGANIZAÇÃO FINANCEIRA</span>
             <h1>Cartões de crédito</h1>
             <p>Gerencie seus cartões, compras e faturas.</p>
           </div>
 
           <button id="btnNovoCartao" class="btn-principal">
-            + Novo cartão
+            <span>＋</span>
+            Novo cartão
           </button>
         </header>
 
-        <!-- RESUMO -->
+        <section class="introducao-cartoes">
+          <div>
+            <span class="introducao-etiqueta">CONTROLE DE CRÉDITO</span>
+            <h2>Seus cartões em um só lugar</h2>
+            <p>
+              Acompanhe limites, compras e vencimentos para manter sua vida
+              financeira organizada.
+            </p>
+          </div>
+
+          <div class="introducao-icone">▣</div>
+        </section>
+
         <section class="resumo-cartoes">
           <article class="resumo-card">
-            <span>Limite total</span>
+            <div class="resumo-card-topo">
+              <span>Limite total</span>
+              <span class="resumo-icone">▤</span>
+            </div>
             <h2 id="limiteTotal">R$ 0,00</h2>
+            <p>Limite dos cartões ativos</p>
           </article>
 
-          <article class="resumo-card">
-            <span>Limite utilizado</span>
+          <article class="resumo-card resumo-utilizado">
+            <div class="resumo-card-topo">
+              <span>Limite utilizado</span>
+              <span class="resumo-icone">↗</span>
+            </div>
             <h2 id="limiteUtilizado">R$ 0,00</h2>
+            <p>Crédito já comprometido</p>
           </article>
 
-          <article class="resumo-card">
-            <span>Limite disponível</span>
+          <article class="resumo-card resumo-disponivel">
+            <div class="resumo-card-topo">
+              <span>Limite disponível</span>
+              <span class="resumo-icone">✓</span>
+            </div>
             <h2 id="limiteDisponivel">R$ 0,00</h2>
+            <p>Crédito ainda disponível</p>
           </article>
         </section>
 
-        <!-- MEUS CARTÕES -->
         <section class="secao-cartoes">
           <div class="titulo-secao">
-            <h2>Meus cartões</h2>
-            <span id="quantidadeCartoes">0 cartões</span>
+            <div>
+              <span class="secao-etiqueta">SEUS MEIOS DE PAGAMENTO</span>
+              <h2>Meus cartões</h2>
+              <p>Visualize os limites e as informações de cada cartão.</p>
+            </div>
+
+            <span id="quantidadeCartoes" class="contador-cartoes">
+              0 cartões
+            </span>
           </div>
 
           <div id="listaCartoes" class="lista-cartoes">
@@ -77,16 +160,17 @@
           </div>
         </section>
 
-        <!-- COMPRAS -->
         <section class="secao-financeira">
           <div class="titulo-secao">
             <div>
+              <span class="secao-etiqueta">HISTÓRICO DE UTILIZAÇÃO</span>
               <h2>Compras no cartão</h2>
-              <p>Consulte e registre suas compras.</p>
+              <p>Consulte as compras registradas nos seus cartões.</p>
             </div>
 
             <button id="btnNovaCompra" class="btn-principal">
-              + Nova compra
+              <span>＋</span>
+              Nova compra
             </button>
           </div>
 
@@ -112,12 +196,15 @@
           </div>
         </section>
 
-        <!-- FATURAS -->
-        <section class="secao-financeira">
+        <section class="secao-financeira secao-faturas">
           <div class="titulo-secao">
             <div>
+              <span class="secao-etiqueta">ACOMPANHAMENTO DE PAGAMENTOS</span>
               <h2>Faturas</h2>
-              <p>Acompanhe os valores e vencimentos dos seus cartões.</p>
+              <p>
+                Acompanhe os valores, fechamentos e vencimentos dos seus
+                cartões.
+              </p>
             </div>
           </div>
 
@@ -125,6 +212,11 @@
             <p class="carregando">Carregando faturas...</p>
           </div>
         </section>
+
+        <footer class="rodape-pagina">
+          <span>Minha Gestão</span>
+          <span>Organização e controle financeiro.</span>
+        </footer>
       </main>
     </div>
 
@@ -133,6 +225,7 @@
       <div class="modal-conteudo">
         <div class="modal-topo">
           <div>
+            <span class="modal-etiqueta">GERENCIAMENTO</span>
             <h2 id="tituloModal">Novo cartão</h2>
             <p>Preencha as informações do seu cartão.</p>
           </div>
@@ -147,7 +240,12 @@
 
           <div class="campo">
             <label for="nome">Nome do cartão</label>
-            <input type="text" id="nome" required />
+            <input
+              type="text"
+              id="nome"
+              required
+              placeholder="Ex: Cartão principal"
+            />
           </div>
 
           <div class="campo">
@@ -189,6 +287,7 @@
               maxlength="4"
               inputmode="numeric"
               pattern="[0-9]{4}"
+              placeholder="0000"
             />
           </div>
 
@@ -248,6 +347,7 @@
       <div class="modal-conteudo">
         <div class="modal-topo">
           <div>
+            <span class="modal-etiqueta">LANÇAMENTO</span>
             <h2>Nova compra</h2>
             <p>Registre uma compra realizada no cartão.</p>
           </div>
@@ -345,6 +445,7 @@
       <div class="modal-conteudo">
         <div class="modal-topo">
           <div>
+            <span class="modal-etiqueta">PAGAMENTO</span>
             <h2>Pagar fatura</h2>
             <p>Escolha a conta e informe o valor que deseja pagar.</p>
           </div>
@@ -424,7 +525,7 @@
         aria-modal="true"
         aria-labelledby="tituloModalSaida"
       >
-        <div class="modal-saida-icone">🚪</div>
+        <div class="modal-saida-icone">↪</div>
 
         <h2 id="tituloModalSaida">Sair da conta?</h2>
 
