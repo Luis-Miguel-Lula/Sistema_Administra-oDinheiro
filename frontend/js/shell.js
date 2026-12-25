@@ -339,7 +339,9 @@
   }
 
   if (typeof document !== "undefined" && raiz.document === document) {
-    if (document.readyState === "loading") {
+    if (document.getElementById("shell")) {
+      iniciarShell();
+    } else if (document.readyState === "loading") {
       document.addEventListener("DOMContentLoaded", iniciarShell, {
         once: true,
       });

@@ -8,163 +8,149 @@
     <link rel="icon" type="image/svg+xml" href="assets/logo/leon-favicon.svg" />
     <link rel="stylesheet" href="css/tokens.css" />
     <link rel="stylesheet" href="css/base.css" />
+    <link rel="stylesheet" href="css/components.css" />
     <link rel="stylesheet" href="dashboard.css" />
     <link rel="stylesheet" href="css/layout.css" />
   </head>
 
-  <body>
+  <body class="pagina-dashboard">
     <a class="pular-link" href="#conteudo">Pular para o conteúdo</a>
+
     <div class="layout">
-      <div id="shell" data-pagina="dashboard" data-sobretitulo="Visão geral" data-titulo="Dashboard" data-subtitulo="Acompanhe sua vida financeira em um só lugar." data-usuario="1"></div>
-<main class="conteudo" id="conteudo">
-<section class="boas-vindas">
-          <div class="boas-vindas-conteudo">
-            <span class="boas-vindas-etiqueta">SUA VIDA FINANCEIRA</span>
+      <div
+        id="shell"
+        data-pagina="dashboard"
+        data-sobretitulo="Visão geral"
+        data-titulo="Dashboard"
+        data-subtitulo="Acompanhe sua vida financeira em um só lugar."
+        data-usuario="1"
+      ></div>
 
-            <h2>Olá, <span id="primeiroNome">usuário</span>!</h2>
-
+      <main class="conteudo" id="conteudo">
+        <section class="dash-saudacao" aria-labelledby="tituloSaudacao">
+          <div class="dash-saudacao-texto">
+            <h2 id="tituloSaudacao">
+              Olá, <span id="primeiroNome">você</span>!
+            </h2>
             <p>
               Organize suas finanças, acompanhe seus resultados e mantenha seus
               objetivos no caminho certo.
             </p>
           </div>
 
-          <div class="boas-vindas-decoracao" aria-hidden="true">
-            <div class="decoracao-circulo circulo-um"></div>
-            <div class="decoracao-circulo circulo-dois"></div>
-            <div class="decoracao-simbolo">R$</div>
-          </div>
+          <img
+            class="dash-saudacao-mascote"
+            src="assets/mascote/leon-boas-vindas.svg"
+            alt=""
+            aria-hidden="true"
+            width="150"
+            height="211"
+          />
         </section>
 
-        <section class="secao-indicadores">
-          <div class="secao-cabecalho">
-            <div>
-              <span class="sobretitulo">ACOMPANHAMENTO</span>
-              <h2>Visão financeira</h2>
+        <div id="estadoDashboard" class="dash-estado" hidden></div>
+
+        <div id="dadosDashboard" class="dash-dados">
+          <section class="dash-visao" aria-labelledby="tituloVisao">
+            <div class="dash-visao-cabecalho">
+              <h2 id="tituloVisao">Seu dinheiro em resumo</h2>
+              <span class="dash-periodo">Resumo do mês</span>
             </div>
 
-            <span class="periodo-indicador">Resumo do mês</span>
-          </div>
+            <div class="dash-painel-saldo">
+              <span class="dash-saldo-rotulo">Saldo total</span>
 
-          <div class="indicadores">
-            <article class="card saldo">
-              <div class="card-cabecalho">
-                <p>Saldo total</p>
-                <span class="card-icone">R$</span>
+              <div
+                class="dash-saldo-valor"
+                id="saldoTotal"
+                role="status"
+                aria-live="polite"
+                aria-busy="true"
+              >
+                <span class="skeleton skeleton-linha" aria-hidden="true"></span>
               </div>
 
-              <h2 id="saldoTotal">R$ 0,00</h2>
-              <span class="card-descricao">Nas suas contas ativas</span>
-              <div class="card-detalhe">Patrimônio disponível</div>
-            </article>
+              <p class="dash-saldo-descricao">
+                Somando todas as suas contas ativas
+              </p>
 
-            <article class="card receitas">
-              <div class="card-cabecalho">
-                <p>Receitas do mês</p>
-                <span class="card-icone">↗</span>
+              <div class="dash-saldo-meta">
+                <span class="dash-saldo-ponto" aria-hidden="true"></span>
+                <span>
+                  Contas ativas: <strong id="totalContas">—</strong>
+                </span>
               </div>
-
-              <h2 id="receitasMes">R$ 0,00</h2>
-              <span class="card-descricao">Entradas registradas</span>
-              <div class="card-detalhe">Total recebido no mês</div>
-            </article>
-
-            <article class="card despesas">
-              <div class="card-cabecalho">
-                <p>Despesas do mês</p>
-                <span class="card-icone">↘</span>
-              </div>
-
-              <h2 id="despesasMes">R$ 0,00</h2>
-              <span class="card-descricao">Saídas registradas</span>
-              <div class="card-detalhe">Total gasto no mês</div>
-            </article>
-
-            <article class="card resultado">
-              <div class="card-cabecalho">
-                <p>Resultado do mês</p>
-                <span class="card-icone">＝</span>
-              </div>
-
-              <h2 id="resultadoMes">R$ 0,00</h2>
-              <span class="card-descricao">Receitas menos despesas</span>
-              <div class="card-detalhe">Seu resultado financeiro</div>
-            </article>
-          </div>
-        </section>
-
-        <section class="secao-resumo">
-          <div class="secao-cabecalho">
-            <div>
-              <span class="sobretitulo">SEU DINHEIRO</span>
-              <h2>Resumo e movimentações</h2>
             </div>
-          </div>
 
-          <div class="resumo">
-            <article class="painel painel-resumo">
-              <div class="painel-cabecalho">
-                <div>
-                  <span class="painel-etiqueta">BALANÇO MENSAL</span>
-                  <h3>Resumo financeiro</h3>
-                </div>
+            <div class="dash-indicadores">
+              <article class="dash-indicador dash-indicador-receita">
+                <span class="dash-indicador-rotulo">
+                  <span class="dash-indicador-ponto" aria-hidden="true"></span>
+                  Receitas do mês
+                </span>
+                <strong
+                  class="dash-indicador-valor"
+                  id="receitasMes"
+                  aria-busy="true"
+                >
+                  <span class="skeleton skeleton-linha" aria-hidden="true"></span>
+                </strong>
+                <small>Entradas registradas</small>
+              </article>
 
-                <span class="painel-icone">▥</span>
+              <article class="dash-indicador dash-indicador-despesa">
+                <span class="dash-indicador-rotulo">
+                  <span class="dash-indicador-ponto" aria-hidden="true"></span>
+                  Despesas do mês
+                </span>
+                <strong
+                  class="dash-indicador-valor"
+                  id="despesasMes"
+                  aria-busy="true"
+                >
+                  <span class="skeleton skeleton-linha" aria-hidden="true"></span>
+                </strong>
+                <small>Saídas registradas</small>
+              </article>
+
+              <article class="dash-indicador dash-indicador-resultado">
+                <span class="dash-indicador-rotulo">
+                  <span class="dash-indicador-ponto" aria-hidden="true"></span>
+                  Resultado do mês
+                </span>
+                <strong
+                  class="dash-indicador-valor"
+                  id="resultadoMes"
+                  aria-busy="true"
+                >
+                  <span class="skeleton skeleton-linha" aria-hidden="true"></span>
+                </strong>
+                <small>Receitas menos despesas</small>
+              </article>
+            </div>
+          </section>
+
+          <section class="dash-caderno" aria-labelledby="tituloMovimentacoes">
+            <div class="dash-caderno-cabecalho">
+              <h2 id="tituloMovimentacoes">Últimas movimentações</h2>
+              <a class="dash-link" href="movimentacoes.html">Ver todas</a>
+            </div>
+
+            <div
+              id="listaMovimentacoes"
+              class="dash-lista"
+              aria-live="polite"
+              aria-busy="true"
+            >
+              <div class="skeleton-grupo" role="status" aria-live="polite">
+                <span class="sr-only">Carregando movimentações</span>
+                <span class="skeleton skeleton-linha" aria-hidden="true"></span>
+                <span class="skeleton skeleton-linha" aria-hidden="true"></span>
+                <span class="skeleton skeleton-linha" aria-hidden="true"></span>
               </div>
-
-              <div class="resumo-lista">
-                <div class="linha-resumo">
-                  <div class="resumo-identificacao">
-                    <span class="resumo-ponto ponto-receita"></span>
-                    <span>Receitas</span>
-                  </div>
-
-                  <strong id="resumoReceitas">R$ 0,00</strong>
-                </div>
-
-                <div class="linha-resumo">
-                  <div class="resumo-identificacao">
-                    <span class="resumo-ponto ponto-despesa"></span>
-                    <span>Despesas</span>
-                  </div>
-
-                  <strong id="resumoDespesas">R$ 0,00</strong>
-                </div>
-
-                <div class="linha-resumo">
-                  <div class="resumo-identificacao">
-                    <span class="resumo-ponto ponto-contas"></span>
-                    <span>Contas ativas</span>
-                  </div>
-
-                  <strong id="totalContas">0</strong>
-                </div>
-              </div>
-
-              <div class="resumo-observacao">
-                <span>i</span>
-                <p>
-                  Os valores representam os registros financeiros do período.
-                </p>
-              </div>
-            </article>
-
-            <article class="painel painel-movimentacoes">
-              <div class="painel-cabecalho">
-                <div>
-                  <span class="painel-etiqueta">ATIVIDADE RECENTE</span>
-                  <h3>Últimas movimentações</h3>
-                </div>
-
-                <span class="painel-icone">⇄</span>
-              </div>
-
-              <div id="listaMovimentacoes">
-                <p>Carregando movimentações...</p>
-              </div>
-            </article>
-          </div>
-        </section>
+            </div>
+          </section>
+        </div>
 
         <footer class="rodape">
           <span>Leon · Finanças pessoais</span>
@@ -183,7 +169,14 @@
       aria-labelledby="tituloModalSair"
     >
       <div class="modal">
-        <div class="modal-icone">↗</div>
+        <img
+          class="modal-icone"
+          src="assets/mascote/leon-logo.svg"
+          alt=""
+          aria-hidden="true"
+          width="52"
+          height="52"
+        />
 
         <h2 id="tituloModalSair">Sair da sua conta?</h2>
 
@@ -191,6 +184,8 @@
           Tem certeza de que deseja encerrar sua sessão? Você precisará entrar
           novamente para acessar suas informações.
         </p>
+
+        <p id="erroSair" class="modal-erro" role="alert" hidden></p>
 
         <div class="modal-botoes">
           <button type="button" id="btnCancelarSair" class="botao-cancelar">
@@ -206,6 +201,7 @@
 
     <script src="js/formatacao.js"></script>
     <script src="js/api.js"></script>
+    <script src="js/estados.js"></script>
     <script src="js/shell.js"></script>
     <script src="dashboard.js"></script>
   </body>

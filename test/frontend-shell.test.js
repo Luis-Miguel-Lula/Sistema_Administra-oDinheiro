@@ -146,7 +146,7 @@ test("as 9 páginas internas usam o shell único, tokens e assets da marca Leon"
     );
     assert.match(html, /<title>[^<]*\|\s*Leon<\/title>/, `${arquivo}: título sem a marca Leon`);
 
-    for (const css of ["css/tokens.css", "css/base.css", "css/layout.css"]) {
+    for (const css of ["css/tokens.css", "css/base.css", "css/components.css", "css/layout.css"]) {
       assert.ok(html.includes(css), `${arquivo}: falta ${css}`);
     }
 
