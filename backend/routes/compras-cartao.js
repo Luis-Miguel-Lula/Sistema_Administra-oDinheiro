@@ -214,14 +214,17 @@ router.post("/compras", async (req, res) => {
     const idCartao = Number(id_cartao);
     const valor = Number(valor_total);
     const quantidade = Number(quantidade_parcelas);
+    const descricaoLimpa = typeof descricao === "string" ? descricao.trim() : "";
 
     if (
       !Number.isInteger(idCartao) ||
       idCartao <= 0 ||
-      !descricao ||
-      !descricao.trim() ||
+      !descricaoLimpa ||
+      descricaoLimpa.length > 255 ||
+      !/^\d+(\.\d{1,2})?$/.test(String(valor_total)) ||
       !Number.isFinite(valor) ||
       valor <= 0 ||
+      valor > 999999999999.99 ||
       !Number.isInteger(quantidade) ||
       quantidade < 1 ||
       quantidade > 48 ||
@@ -248,18 +251,26 @@ router.post("/compras", async (req, res) => {
       });
     }
 
-    if (
-      id_categoria !== null &&
-      id_categoria !== undefined &&
-      id_categoria !== ""
-    ) {
+    const idCategoria =
+      id_categoria !== null && id_categoria !== undefined && id_categoria !== ""
+        ? Number(id_categoria)
+        : null;
+
+    if (idCategoria !== null) {
+      if (!Number.isInteger(idCategoria) || idCategoria <= 0) {
+        await conexao.release();
+        return res.status(400).json({
+          mensagem: "A categoria selecionada não é válida.",
+        });
+      }
+
       const [categorias] = await conexao.query(
         `SELECT id_categoria
                  FROM categorias
                  WHERE id_categoria = ?
                    AND id_usuario = ?
                    AND status = TRUE`,
-        [Number(id_categoria), idUsuario],
+        [idCategoria, idUsuario],
       );
 
       if (categorias.length === 0) {
@@ -356,8 +367,8 @@ router.post("/compras", async (req, res) => {
       [
         idUsuario,
         idCartao,
-        id_categoria ? Number(id_categoria) : null,
-        descricao.trim(),
+        idCategoria,
+        descricaoLimpa,
         valorTotalCompra,
         quantidade,
         data_compra,
@@ -417,8 +428,6 @@ router.post("/compras", async (req, res) => {
     conexao.release();
   }
 });
-
-module.exports = router;
 
 // =====================================================
 // PAGAR FATURA (PARCIAL OU INTEGRAL)
@@ -704,3 +713,5 @@ router.post("/faturas/:id/pagamentos", async (req, res) => {
     conexao.release();
   }
 });
+
+module.exports = router;

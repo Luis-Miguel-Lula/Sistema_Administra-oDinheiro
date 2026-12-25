@@ -6,6 +6,8 @@ const cookieParser = require("cookie-parser");
 const helmet = require("helmet");
 
 const { testarConexao } = require("./database");
+const { validarJwtSecret } = require("./config/seguranca");
+const { tratarErros } = require("./middleware/tratamento-erros");
 
 const authRoutes = require("./routes/auth");
 const dashboardRoutes = require("./routes/dashboard");
@@ -75,11 +77,16 @@ app.use("/api", (req, res) => {
   });
 });
 
+// Tratamento global de erros (inclui JSON inválido e exceções assíncronas)
+app.use(tratarErros);
+
 const PORT = process.env.PORT || 3000;
 
 async function iniciarServidor() {
-  if (!process.env.JWT_SECRET || process.env.JWT_SECRET.length < 32) {
-    throw new Error("Configure uma JWT_SECRET segura no .env");
+  if (!validarJwtSecret(process.env.JWT_SECRET)) {
+    throw new Error(
+      "Configure uma JWT_SECRET aleatória e secreta (mínimo de 32 caracteres) no .env",
+    );
   }
 
   await testarConexao();

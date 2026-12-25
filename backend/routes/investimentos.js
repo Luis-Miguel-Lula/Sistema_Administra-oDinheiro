@@ -669,6 +669,15 @@ router.post("/:id/movimentacoes", async (req, res) => {
     });
   }
 
+  if (
+    (dados.quantidade !== null && Number(dados.quantidade) > 9999999999.99999999) ||
+    (dados.preco_unitario !== null && Number(dados.preco_unitario) > 99999.99999999)
+  ) {
+    return res.status(400).json({
+      erro: "Quantidade ou preço unitário fora do limite permitido.",
+    });
+  }
+
   let conexao;
 
   try {

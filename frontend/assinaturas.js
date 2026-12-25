@@ -429,6 +429,12 @@ function renderizarAssinaturas() {
             </span>
           </div>
 
+          ${
+            assinatura.ultimo_erro
+              ? `<p class="assinatura-erro">Última cobrança falhou: ${escaparHTML(assinatura.ultimo_erro)}</p>`
+              : ""
+          }
+
           <div class="assinatura-valor">
             <span>Valor da cobrança</span>
 

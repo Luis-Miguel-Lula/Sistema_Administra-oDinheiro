@@ -53,7 +53,7 @@ async function requisicao(url, metodo, dados) {
   const resposta = await fetch(url, configuracao);
 
   if (resposta.status === 401) {
-    window.location.href = "login.html";
+    window.location.replace("/");
     throw new Error("Sua sessão expirou.");
   }
 

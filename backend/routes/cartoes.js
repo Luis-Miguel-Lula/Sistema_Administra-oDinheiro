@@ -45,6 +45,7 @@ router.get("/", async (req, res) => {
               FROM faturas f
               WHERE f.id_cartao = c.id_cartao
                 AND f.id_usuario = c.id_usuario
+                AND f.status <> 'cancelada'
           ), 0) AS limite_utilizado
       FROM cartoes c
       WHERE c.id_usuario = ?
@@ -73,54 +74,70 @@ router.get("/", async (req, res) => {
   }
 });
 
+function validarDadosCartao(body) {
+  const nome = typeof body.nome === "string" ? body.nome.trim() : "";
+  const bancoEmissor =
+    typeof body.banco_emissor === "string" ? body.banco_emissor.trim() : "";
+  const bandeira =
+    typeof body.bandeira === "string" ? body.bandeira.trim() : "";
+  const ultimosQuatroDigitos =
+    body.ultimos_quatro_digitos === undefined ||
+    body.ultimos_quatro_digitos === null
+      ? ""
+      : String(body.ultimos_quatro_digitos).trim();
+  const limite = String(body.limite ?? "");
+  const fechamento = Number(body.dia_fechamento);
+  const vencimento = Number(body.dia_vencimento);
+
+  if (
+    !nome ||
+    nome.length > 100 ||
+    bancoEmissor.length > 100 ||
+    bandeira.length > 30
+  ) {
+    return { erro: "Confira os dados informados." };
+  }
+
+  if (!/^\d+(\.\d{1,2})?$/.test(limite) || Number(limite) > 999999999999.99) {
+    return { erro: "Informe um limite válido." };
+  }
+
+  if (!Number.isInteger(fechamento) || fechamento < 1 || fechamento > 31) {
+    return { erro: "O dia de fechamento deve estar entre 1 e 31." };
+  }
+
+  if (!Number.isInteger(vencimento) || vencimento < 1 || vencimento > 31) {
+    return { erro: "O dia de vencimento deve estar entre 1 e 31." };
+  }
+
+  if (ultimosQuatroDigitos && !/^\d{4}$/.test(ultimosQuatroDigitos)) {
+    return { erro: "Informe exatamente os quatro últimos dígitos." };
+  }
+
+  return {
+    dados: {
+      nome,
+      banco_emissor: bancoEmissor || null,
+      bandeira: bandeira || null,
+      ultimos_quatro_digitos: ultimosQuatroDigitos || null,
+      limite: Number(limite),
+      dia_fechamento: fechamento,
+      dia_vencimento: vencimento,
+    },
+  };
+}
+
 // CADASTRAR CARTÃO
 router.post("/", async (req, res) => {
   try {
     const idUsuario = req.usuario.id_usuario;
+    const validacao = validarDadosCartao(req.body);
 
-    const {
-      nome,
-      banco_emissor,
-      bandeira,
-      ultimos_quatro_digitos,
-      limite,
-      dia_fechamento,
-      dia_vencimento,
-    } = req.body;
-
-    if (!nome || !nome.trim()) {
-      return res.status(400).json({
-        mensagem: "Informe o nome do cartão.",
-      });
+    if (validacao.erro) {
+      return res.status(400).json({ mensagem: validacao.erro });
     }
 
-    const valorLimite = Number(limite);
-    const fechamento = Number(dia_fechamento);
-    const vencimento = Number(dia_vencimento);
-
-    if (!Number.isFinite(valorLimite) || valorLimite < 0) {
-      return res.status(400).json({
-        mensagem: "Informe um limite válido.",
-      });
-    }
-
-    if (!Number.isInteger(fechamento) || fechamento < 1 || fechamento > 31) {
-      return res.status(400).json({
-        mensagem: "O dia de fechamento deve estar entre 1 e 31.",
-      });
-    }
-
-    if (!Number.isInteger(vencimento) || vencimento < 1 || vencimento > 31) {
-      return res.status(400).json({
-        mensagem: "O dia de vencimento deve estar entre 1 e 31.",
-      });
-    }
-
-    if (ultimos_quatro_digitos && !/^\d{4}$/.test(ultimos_quatro_digitos)) {
-      return res.status(400).json({
-        mensagem: "Informe exatamente os quatro últimos dígitos.",
-      });
-    }
+    const dados = validacao.dados;
 
     const [resultado] = await pool.query(
       `INSERT INTO cartoes (
@@ -135,13 +152,13 @@ router.post("/", async (req, res) => {
       ) VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
       [
         idUsuario,
-        nome.trim(),
-        banco_emissor ? banco_emissor.trim() : null,
-        bandeira || null,
-        ultimos_quatro_digitos || null,
-        valorLimite,
-        fechamento,
-        vencimento,
+        dados.nome,
+        dados.banco_emissor,
+        dados.bandeira,
+        dados.ultimos_quatro_digitos,
+        dados.limite,
+        dados.dia_fechamento,
+        dados.dia_vencimento,
       ],
     );
 
@@ -162,45 +179,19 @@ router.put("/:id", async (req, res) => {
   try {
     const idUsuario = req.usuario.id_usuario;
     const idCartao = Number(req.params.id);
-
-    const {
-      nome,
-      banco_emissor,
-      bandeira,
-      ultimos_quatro_digitos,
-      limite,
-      dia_fechamento,
-      dia_vencimento,
-    } = req.body;
-
-    const valorLimite = Number(limite);
-    const fechamento = Number(dia_fechamento);
-    const vencimento = Number(dia_vencimento);
+    const validacao = validarDadosCartao(req.body);
 
     if (
       !Number.isInteger(idCartao) ||
       idCartao <= 0 ||
-      !nome ||
-      !nome.trim() ||
-      !Number.isFinite(valorLimite) ||
-      valorLimite < 0 ||
-      !Number.isInteger(fechamento) ||
-      fechamento < 1 ||
-      fechamento > 31 ||
-      !Number.isInteger(vencimento) ||
-      vencimento < 1 ||
-      vencimento > 31
+      validacao.erro
     ) {
       return res.status(400).json({
-        mensagem: "Confira os dados informados.",
+        mensagem: validacao.erro || "Identificador de cartão inválido.",
       });
     }
 
-    if (ultimos_quatro_digitos && !/^\d{4}$/.test(ultimos_quatro_digitos)) {
-      return res.status(400).json({
-        mensagem: "Informe exatamente os quatro últimos dígitos.",
-      });
-    }
+    const dados = validacao.dados;
 
     const [resultado] = await pool.query(
       `UPDATE cartoes
@@ -214,13 +205,13 @@ router.put("/:id", async (req, res) => {
        WHERE id_cartao = ?
          AND id_usuario = ?`,
       [
-        nome.trim(),
-        banco_emissor ? banco_emissor.trim() : null,
-        bandeira || null,
-        ultimos_quatro_digitos || null,
-        valorLimite,
-        fechamento,
-        vencimento,
+        dados.nome,
+        dados.banco_emissor,
+        dados.bandeira,
+        dados.ultimos_quatro_digitos,
+        dados.limite,
+        dados.dia_fechamento,
+        dados.dia_vencimento,
         idCartao,
         idUsuario,
       ],

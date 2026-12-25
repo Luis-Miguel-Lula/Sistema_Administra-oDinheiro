@@ -247,6 +247,7 @@ async function obterLimiteUtilizado(conexao, assinatura) {
 
 async function processarUmaAssinatura(idAssinatura) {
   const conexao = await pool.getConnection();
+  let idUsuarioAssinatura = null;
 
   try {
     await conexao.beginTransaction();
@@ -278,6 +279,8 @@ async function processarUmaAssinatura(idAssinatura) {
     }
 
     const assinatura = assinaturas[0];
+
+    idUsuarioAssinatura = assinatura.id_usuario;
 
     assinatura.proxima_cobranca = normalizarData(assinatura.proxima_cobranca);
 
@@ -340,7 +343,9 @@ async function processarUmaAssinatura(idAssinatura) {
 
       await conexao.query(
         `UPDATE assinaturas
-         SET proxima_cobranca = ?
+         SET proxima_cobranca = ?,
+             tentativas_falha = 0,
+             ultimo_erro = NULL
          WHERE id_assinatura = ?
            AND id_usuario = ?`,
         [proximaData, assinatura.id_assinatura, assinatura.id_usuario],
@@ -425,7 +430,9 @@ async function processarUmaAssinatura(idAssinatura) {
 
     await conexao.query(
       `UPDATE assinaturas
-       SET proxima_cobranca = ?
+       SET proxima_cobranca = ?,
+           tentativas_falha = 0,
+           ultimo_erro = NULL
        WHERE id_assinatura = ?
          AND id_usuario = ?`,
       [proximaData, assinatura.id_assinatura, assinatura.id_usuario],
@@ -441,6 +448,35 @@ async function processarUmaAssinatura(idAssinatura) {
       `Erro ao processar assinatura ${idAssinatura}:`,
       erro.message,
     );
+
+    // Evita retry infinito a cada 5 minutos: registra a falha e pausa
+    // a assinatura após 3 tentativas consecutivas.
+    if (idUsuarioAssinatura !== null) {
+      try {
+        await conexao.query(
+          `UPDATE assinaturas
+           SET tentativas_falha = tentativas_falha + 1,
+               ultimo_erro = ?,
+               status = CASE
+                 WHEN tentativas_falha >= 3 THEN 'pausada'
+                 ELSE status
+               END
+           WHERE id_assinatura = ?
+             AND id_usuario = ?
+             AND status = 'ativa'`,
+          [
+            String(erro.message || "Erro desconhecido").slice(0, 255),
+            idAssinatura,
+            idUsuarioAssinatura,
+          ],
+        );
+      } catch (erroRegistro) {
+        console.error(
+          `Não foi possível registrar a falha da assinatura ${idAssinatura}:`,
+          erroRegistro.message,
+        );
+      }
+    }
   } finally {
     conexao.release();
   }

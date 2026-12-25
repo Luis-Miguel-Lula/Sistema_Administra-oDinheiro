@@ -8,30 +8,48 @@ router.get("/", verificarSessao, async (req, res) => {
   const idUsuario = req.usuario.id_usuario;
 
   try {
-    // Saldo total das contas
+    // Saldo total das contas ativas (mesma regra de /api/contas)
     const [saldo] = await pool.execute(
       `
             SELECT
-                COALESCE(SUM(c.saldo_inicial), 0)
-                +
-                COALESCE((
-                    SELECT SUM(
-                        CASE
-                            WHEN l.tipo = 'receita' THEN l.valor
-                            WHEN l.tipo = 'despesa' THEN -l.valor
-                            ELSE 0
-                        END
-                    )
-                    FROM lancamentos l
-                    WHERE l.id_usuario = ?
-                    AND l.status = 'pago'
+                COALESCE(SUM(
+                    c.saldo_inicial
+                    + COALESCE((
+                        SELECT SUM(
+                            CASE
+                                WHEN l.tipo = 'receita' THEN l.valor
+                                WHEN l.tipo = 'despesa' THEN -l.valor
+                                ELSE 0
+                            END
+                        )
+                        FROM lancamentos l
+                        WHERE l.id_conta = c.id_conta
+                        AND l.id_usuario = c.id_usuario
+                        AND l.status = 'pago'
+                    ), 0)
+                    + COALESCE((
+                        SELECT SUM(
+                            CASE
+                                WHEN t.id_conta_destino = c.id_conta THEN t.valor
+                                WHEN t.id_conta_origem = c.id_conta THEN -t.valor
+                                ELSE 0
+                            END
+                        )
+                        FROM transferencias t
+                        WHERE t.id_usuario = c.id_usuario
+                        AND (
+                            t.id_conta_destino = c.id_conta
+                            OR t.id_conta_origem = c.id_conta
+                        )
+                        AND t.status = 'realizada'
+                    ), 0)
                 ), 0) AS saldo_total
 
             FROM contas c
             WHERE c.id_usuario = ?
             AND c.status = 'ativa'
         `,
-      [idUsuario, idUsuario],
+      [idUsuario],
     );
 
     // Receitas e despesas do mês

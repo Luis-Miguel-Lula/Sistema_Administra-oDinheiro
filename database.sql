@@ -209,6 +209,8 @@ CREATE TABLE cartoes (
 
     nome VARCHAR(100) NOT NULL,
 
+    banco_emissor VARCHAR(100),
+
     bandeira VARCHAR(30),
 
     ultimos_quatro_digitos CHAR(4),
@@ -381,6 +383,25 @@ CREATE TABLE investimentos (
 
     descricao TEXT,
 
+    modalidade_rendimento ENUM(
+        'prefixado',
+        'cdi',
+        'selic',
+        'ipca_mais',
+        'poupanca',
+        'outro'
+    ) NULL,
+
+    taxa_juros DECIMAL(12,6) NULL,
+
+    periodicidade_taxa ENUM('mensal', 'anual') NULL,
+
+    percentual_indice DECIMAL(12,6) NULL,
+
+    taxa_referencia_anual DECIMAL(12,6) NULL,
+
+    data_vencimento DATE NULL,
+
     status ENUM('ativo', 'encerrado')
         DEFAULT 'ativo',
 
@@ -389,7 +410,16 @@ CREATE TABLE investimentos (
     UNIQUE (id_investimento, id_usuario),
 
     FOREIGN KEY (id_usuario)
-        REFERENCES usuarios(id_usuario)
+        REFERENCES usuarios(id_usuario),
+
+    CHECK (taxa_juros IS NULL OR taxa_juros >= 0),
+    CHECK (percentual_indice IS NULL OR percentual_indice >= 0),
+    CHECK (taxa_referencia_anual IS NULL OR taxa_referencia_anual >= 0),
+    CHECK (
+        data_vencimento IS NULL
+        OR data_aplicacao IS NULL
+        OR data_vencimento >= data_aplicacao
+    )
 );
 
 -- =====================================================
@@ -429,6 +459,179 @@ CREATE TABLE movimentacoes_investimento (
         REFERENCES contas(id_conta, id_usuario),
 
     CHECK (valor > 0)
+);
+
+-- =====================================================
+-- 14. TOKENS DE RECUPERACAO DE SENHA
+-- =====================================================
+
+CREATE TABLE tokens_recuperacao_senha (
+    id_token INT AUTO_INCREMENT PRIMARY KEY,
+
+    id_usuario INT NOT NULL,
+
+    token_hash CHAR(64) NOT NULL UNIQUE,
+
+    data_expiracao DATETIME NOT NULL,
+
+    data_utilizacao DATETIME NULL,
+
+    data_solicitacao DATETIME DEFAULT CURRENT_TIMESTAMP,
+
+    FOREIGN KEY (id_usuario)
+        REFERENCES usuarios(id_usuario),
+
+    INDEX idx_tokens_usuario (id_usuario, data_utilizacao)
+);
+
+-- =====================================================
+-- 15. ASSINATURAS RECORRENTES
+-- =====================================================
+
+CREATE TABLE assinaturas (
+    id_assinatura INT AUTO_INCREMENT PRIMARY KEY,
+
+    id_usuario INT NOT NULL,
+
+    id_cartao INT NOT NULL,
+
+    id_categoria INT NULL,
+
+    nome VARCHAR(150) NOT NULL,
+
+    descricao VARCHAR(255),
+
+    valor DECIMAL(14,2) NOT NULL,
+
+    periodicidade ENUM('mensal', 'anual') NOT NULL,
+
+    data_primeira_cobranca DATE NOT NULL,
+
+    proxima_cobranca DATE NOT NULL,
+
+    dia_cobranca INT NOT NULL,
+
+    status ENUM('ativa', 'pausada', 'cancelada') DEFAULT 'ativa',
+
+    tentativas_falha INT NOT NULL DEFAULT 0,
+
+    ultimo_erro VARCHAR(255) NULL,
+
+    data_cadastro DATETIME DEFAULT CURRENT_TIMESTAMP,
+
+    UNIQUE (id_assinatura, id_usuario),
+
+    FOREIGN KEY (id_usuario)
+        REFERENCES usuarios(id_usuario),
+
+    FOREIGN KEY (id_cartao, id_usuario)
+        REFERENCES cartoes(id_cartao, id_usuario),
+
+    FOREIGN KEY (id_categoria, id_usuario)
+        REFERENCES categorias(id_categoria, id_usuario),
+
+    CHECK (valor > 0),
+    CHECK (dia_cobranca BETWEEN 1 AND 31),
+    CHECK (tentativas_falha >= 0),
+
+    INDEX idx_assinaturas_cobranca (id_usuario, status, proxima_cobranca)
+);
+
+-- =====================================================
+-- 16. COBRANCAS DAS ASSINATURAS
+-- =====================================================
+
+CREATE TABLE cobrancas_assinaturas (
+    id_cobranca INT AUTO_INCREMENT PRIMARY KEY,
+
+    id_usuario INT NOT NULL,
+
+    id_assinatura INT NOT NULL,
+
+    id_compra INT NOT NULL,
+
+    data_cobranca DATE NOT NULL,
+
+    valor DECIMAL(14,2) NOT NULL,
+
+    data_registro DATETIME DEFAULT CURRENT_TIMESTAMP,
+
+    UNIQUE (id_assinatura, id_usuario, data_cobranca),
+
+    FOREIGN KEY (id_assinatura, id_usuario)
+        REFERENCES assinaturas(id_assinatura, id_usuario),
+
+    FOREIGN KEY (id_compra, id_usuario)
+        REFERENCES compras_cartao(id_compra, id_usuario),
+
+    CHECK (valor > 0),
+
+    INDEX idx_cobrancas_assinatura (id_assinatura, id_usuario)
+);
+
+-- =====================================================
+-- 17. METAS FINANCEIRAS
+-- =====================================================
+
+CREATE TABLE metas_financeiras (
+    id_meta INT AUTO_INCREMENT PRIMARY KEY,
+
+    id_usuario INT NOT NULL,
+
+    nome VARCHAR(100) NOT NULL,
+
+    descricao TEXT,
+
+    valor_objetivo DECIMAL(14,2) NOT NULL,
+
+    valor_atual DECIMAL(14,2) NOT NULL DEFAULT 0,
+
+    data_inicio DATE NOT NULL,
+
+    data_limite DATE NULL,
+
+    status ENUM('em_andamento', 'concluida', 'cancelada')
+        DEFAULT 'em_andamento',
+
+    data_cadastro DATETIME DEFAULT CURRENT_TIMESTAMP,
+
+    data_atualizacao DATETIME
+        DEFAULT CURRENT_TIMESTAMP
+        ON UPDATE CURRENT_TIMESTAMP,
+
+    FOREIGN KEY (id_usuario)
+        REFERENCES usuarios(id_usuario),
+
+    CHECK (valor_objetivo > 0),
+    CHECK (valor_atual >= 0),
+    CHECK (
+        data_limite IS NULL
+        OR data_limite >= data_inicio
+    ),
+
+    INDEX idx_metas_usuario (id_usuario, status)
+);
+
+-- =====================================================
+-- 18. HISTORICO DE CONTRIBUICOES DAS METAS
+-- =====================================================
+
+CREATE TABLE historico_metas (
+    id_historico INT AUTO_INCREMENT PRIMARY KEY,
+
+    id_meta INT NOT NULL,
+
+    valor_adicionado DECIMAL(14,2) NOT NULL,
+
+    data_contribuicao DATETIME DEFAULT CURRENT_TIMESTAMP,
+
+    FOREIGN KEY (id_meta)
+        REFERENCES metas_financeiras(id_meta)
+        ON DELETE CASCADE,
+
+    CHECK (valor_adicionado > 0),
+
+    INDEX idx_historico_meta (id_meta, data_contribuicao)
 );
 
 -- =====================================================

@@ -46,7 +46,7 @@ async function carregarContas() {
     });
 
     if (resposta.status === 401) {
-      window.location.href = "login.html";
+      window.location.replace("/");
       return;
     }
 
@@ -113,7 +113,7 @@ async function carregarRelatorios() {
     });
 
     if (resposta.status === 401) {
-      window.location.href = "login.html";
+      window.location.replace("/");
       return;
     }
 

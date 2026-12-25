@@ -28,6 +28,18 @@ function idValido(id) {
   return Number.isInteger(Number(id)) && Number(id) > 0;
 }
 
+// Validar valores monetários (DECIMAL(14,2))
+function valorMonetarioValido(valor, permitirZero = false) {
+  const numero = Number(valor);
+
+  return (
+    /^\d+(\.\d{1,2})?$/.test(String(valor)) &&
+    Number.isFinite(numero) &&
+    (permitirZero ? numero >= 0 : numero > 0) &&
+    numero <= 999999999999.99
+  );
+}
+
 // LISTAR METAS DO USUÁRIO
 router.get("/", async (req, res) => {
   const idUsuario = req.usuario.id_usuario;
@@ -113,13 +125,13 @@ router.post("/", async (req, res) => {
   const objetivo = Number(valor_objetivo);
   const atual = valor_atual === undefined ? 0 : Number(valor_atual);
 
-  if (!Number.isFinite(objetivo) || objetivo <= 0) {
+  if (!valorMonetarioValido(valor_objetivo)) {
     return res.status(400).json({
       erro: "O valor objetivo deve ser maior que zero.",
     });
   }
 
-  if (!Number.isFinite(atual) || atual < 0) {
+  if (!valorMonetarioValido(valor_atual === undefined ? 0 : valor_atual, true)) {
     return res.status(400).json({
       erro: "O valor atual não pode ser negativo.",
     });
@@ -222,7 +234,7 @@ router.put("/:id", async (req, res) => {
 
   const objetivo = Number(valor_objetivo);
 
-  if (!Number.isFinite(objetivo) || objetivo <= 0) {
+  if (!valorMonetarioValido(valor_objetivo)) {
     return res.status(400).json({
       erro: "O valor objetivo deve ser maior que zero.",
     });
@@ -326,7 +338,7 @@ router.patch("/:id/adicionar", async (req, res) => {
     });
   }
 
-  if (!Number.isFinite(valor) || valor <= 0) {
+  if (!valorMonetarioValido(req.body.valor)) {
     return res.status(400).json({
       erro: "Informe um valor maior que zero.",
     });
@@ -342,7 +354,7 @@ router.patch("/:id/adicionar", async (req, res) => {
     // Verificar se a meta pertence ao usuário
     const [metas] = await conexao.execute(
       `
-        SELECT id_meta, status
+        SELECT id_meta, status, valor_objetivo, valor_atual
         FROM metas_financeiras
         WHERE id_meta = ?
           AND id_usuario = ?
@@ -364,6 +376,19 @@ router.patch("/:id/adicionar", async (req, res) => {
 
       return res.status(400).json({
         erro: "Esta meta não está disponível para receber novos valores.",
+      });
+    }
+
+    const restante = Math.max(
+      0,
+      Number(metas[0].valor_objetivo) - Number(metas[0].valor_atual),
+    );
+
+    if (valor > restante) {
+      await conexao.rollback();
+
+      return res.status(400).json({
+        erro: "O valor informado excede o saldo restante da meta.",
       });
     }
 

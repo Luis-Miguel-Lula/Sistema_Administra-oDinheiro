@@ -72,7 +72,10 @@ function calcularProximaData(dataAtual, periodicidade, diaCobranca) {
 
 function ajustarProximaCobranca(dataPrevista, periodicidade, diaCobranca) {
   const hoje = obterDataAtual();
-  let proxima = dataPrevista;
+  const partes = dataPrevista.split("-").map(Number);
+
+  // Ajusta o dia de cobrança já na primeira ocorrência avaliada.
+  let proxima = montarData(partes[0], partes[1], diaCobranca);
 
   while (proxima <= hoje) {
     proxima = calcularProximaData(proxima, periodicidade, diaCobranca);
@@ -99,6 +102,7 @@ function validarDados(dados) {
     descricao.length > 255 ||
     !Number.isInteger(idCartao) ||
     idCartao <= 0 ||
+    !/^\d+(\.\d{1,2})?$/.test(String(dados.valor)) ||
     !Number.isFinite(valor) ||
     valor <= 0 ||
     valor > 999999999999.99 ||
@@ -194,6 +198,8 @@ router.get("/", async (req, res) => {
           a.proxima_cobranca,
           a.dia_cobranca,
           a.status,
+          a.tentativas_falha,
+          a.ultimo_erro,
           a.data_cadastro,
           c.nome AS nome_cartao,
           c.bandeira,
@@ -359,12 +365,13 @@ router.put("/:id", async (req, res) => {
     let proximaCobranca = assinaturaAtual.proxima_cobranca;
 
     // Se a periodicidade ou o dia mudar, recalcula a próxima data
+    // preservando a referência da cobrança atual (sem pular ocorrências).
     if (
       assinaturaAtual.periodicidade !== dados.periodicidade ||
       Number(assinaturaAtual.dia_cobranca) !== dados.diaCobranca
     ) {
       proximaCobranca = ajustarProximaCobranca(
-        dados.dataPrimeira,
+        assinaturaAtual.proxima_cobranca,
         dados.periodicidade,
         dados.diaCobranca,
       );
@@ -381,7 +388,9 @@ router.put("/:id", async (req, res) => {
           periodicidade = ?,
           data_primeira_cobranca = ?,
           proxima_cobranca = ?,
-          dia_cobranca = ?
+          dia_cobranca = ?,
+          tentativas_falha = 0,
+          ultimo_erro = NULL
        WHERE id_assinatura = ?
          AND id_usuario = ?`,
       [
@@ -483,7 +492,9 @@ router.patch("/:id/status", async (req, res) => {
       await conexao.query(
         `UPDATE assinaturas
          SET status = 'ativa',
-             proxima_cobranca = ?
+             proxima_cobranca = ?,
+             tentativas_falha = 0,
+             ultimo_erro = NULL
          WHERE id_assinatura = ?
            AND id_usuario = ?`,
         [novaData, idAssinatura, idUsuario],

@@ -1,6 +1,14 @@
 const express = require("express");
+const { verificarSessao } = require("./auth");
+const { criarLimitador } = require("../middleware/rate-limit");
 
 const router = express.Router();
+
+const limiteNoticias = criarLimitador({
+  max: 20,
+  janelaMs: 5 * 60 * 1000,
+  mensagem: "Muitas consultas de notícias. Aguarde alguns minutos.",
+});
 
 // Palavras e expressões que identificam notícias financeiras
 const termosFinanceiros = [
@@ -83,7 +91,7 @@ function tituloFinanceiro(titulo) {
   });
 }
 
-router.get("/", async (req, res) => {
+router.get("/", verificarSessao, limiteNoticias, async (req, res) => {
   try {
     const apiKey = process.env.NEWSDATA_API_KEY;
 

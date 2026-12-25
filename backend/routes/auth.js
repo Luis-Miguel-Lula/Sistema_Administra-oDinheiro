@@ -4,8 +4,33 @@ const jwt = require("jsonwebtoken");
 const crypto = require("crypto");
 const { Resend } = require("resend");
 const { pool } = require("../database");
+const { criarLimitador } = require("../middleware/rate-limit");
 
 const router = express.Router();
+
+const limiteLogin = criarLimitador({
+  max: 10,
+  janelaMs: 15 * 60 * 1000,
+  mensagem: "Muitas tentativas de login. Aguarde alguns minutos.",
+});
+
+const limiteCadastro = criarLimitador({
+  max: 5,
+  janelaMs: 60 * 60 * 1000,
+  mensagem: "Muitas tentativas de cadastro. Tente novamente mais tarde.",
+});
+
+const limiteRecuperacao = criarLimitador({
+  max: 5,
+  janelaMs: 60 * 60 * 1000,
+  mensagem: "Muitas solicitações de recuperação. Tente novamente mais tarde.",
+});
+
+const limiteRedefinicao = criarLimitador({
+  max: 10,
+  janelaMs: 15 * 60 * 1000,
+  mensagem: "Muitas tentativas de redefinição. Aguarde alguns minutos.",
+});
 
 const categoriasPadrao = [
   ["Salário", "receita"],
@@ -48,7 +73,7 @@ function validarEmail(email) {
 }
 
 // CADASTRO
-router.post("/cadastro", async (req, res) => {
+router.post("/cadastro", limiteCadastro, async (req, res) => {
   const { nome, email, senha } = req.body;
 
   if (!nome || !email || !senha) {
@@ -141,7 +166,7 @@ router.post("/cadastro", async (req, res) => {
 });
 
 // LOGIN
-router.post("/login", async (req, res) => {
+router.post("/login", limiteLogin, async (req, res) => {
   const { email, senha } = req.body;
 
   if (!email || !senha) {
@@ -194,7 +219,7 @@ router.post("/login", async (req, res) => {
 });
 
 // ESQUECI MINHA SENHA
-router.post("/esqueci-senha", async (req, res) => {
+router.post("/esqueci-senha", limiteRecuperacao, async (req, res) => {
   const { email } = req.body;
 
   if (!email || !validarEmail(email.trim())) {
@@ -322,7 +347,7 @@ router.post("/esqueci-senha", async (req, res) => {
 });
 
 // REDEFINIR SENHA
-router.post("/redefinir-senha", async (req, res) => {
+router.post("/redefinir-senha", limiteRedefinicao, async (req, res) => {
   const { token, senha } = req.body;
 
   if (!token || !senha) {
