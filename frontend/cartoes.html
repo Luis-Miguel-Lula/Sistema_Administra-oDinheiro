@@ -14,118 +14,176 @@
     <link rel="stylesheet" href="css/layout.css" />
   </head>
 
-  <body>
+  <body class="pagina-cartoes">
     <a class="pular-link" href="#conteudo">Pular para o conteúdo</a>
+
     <div class="layout">
-      <div id="shell" data-pagina="cartoes" data-sobretitulo="Organização financeira" data-titulo="Cartões de crédito" data-subtitulo="Gerencie seus cartões, compras e faturas." data-usuario="1"></div>
-<main class="conteudo" id="conteudo">
-      <div class="acoes-pagina">
-        <button id="btnNovoCartao" class="btn-principal" type="button">
-          Novo cartão
-        </button>
-      </div>
+      <div
+        id="shell"
+        data-pagina="cartoes"
+        data-sobretitulo="Organização financeira"
+        data-titulo="Cartões de crédito"
+        data-subtitulo="Gerencie seus cartões, compras e faturas."
+        data-usuario="1"
+      ></div>
 
-<section class="introducao-cartoes">
-          <div>
-            <span class="introducao-etiqueta">CONTROLE DE CRÉDITO</span>
-            <h2>Seus cartões em um só lugar</h2>
-            <p>
-              Acompanhe limites, compras e vencimentos para manter sua vida
-              financeira organizada.
-            </p>
-          </div>
+      <main class="conteudo" id="conteudo">
+        <div id="alertaPagina" class="alerta alerta-erro" role="alert" hidden></div>
+        <div
+          id="statusPagina"
+          class="status-pagina"
+          role="status"
+          aria-live="polite"
+          hidden
+        ></div>
 
-          <div class="introducao-icone">▣</div>
-        </section>
-
-        <section class="resumo-cartoes">
-          <article class="resumo-card">
-            <div class="resumo-card-topo">
+        <!-- RESUMO DOS CARTÕES -->
+        <section class="cartoes-resumo" aria-label="Resumo dos cartões">
+          <article class="cartoes-resumo-card cartoes-resumo-total">
+            <div class="cartoes-resumo-topo">
               <span>Limite total</span>
-              <span class="resumo-icone">▤</span>
+              <span class="cartoes-resumo-selo cartoes-selo-cartao" aria-hidden="true"></span>
             </div>
-            <h2 id="limiteTotal">R$ 0,00</h2>
+
+            <div
+              class="cartoes-resumo-valor"
+              id="limiteTotal"
+              role="status"
+              aria-live="polite"
+              aria-busy="true"
+            >
+              <span class="skeleton skeleton-linha" aria-hidden="true"></span>
+            </div>
+
             <p>Limite dos cartões ativos</p>
           </article>
 
-          <article class="resumo-card resumo-utilizado">
-            <div class="resumo-card-topo">
+          <article class="cartoes-resumo-card cartoes-resumo-utilizado">
+            <div class="cartoes-resumo-topo">
               <span>Limite utilizado</span>
-              <span class="resumo-icone">↗</span>
+              <span class="cartoes-resumo-selo cartoes-selo-subir" aria-hidden="true"></span>
             </div>
-            <h2 id="limiteUtilizado">R$ 0,00</h2>
+
+            <div
+              class="cartoes-resumo-valor"
+              id="limiteUtilizado"
+              role="status"
+              aria-live="polite"
+              aria-busy="true"
+            >
+              <span class="skeleton skeleton-linha" aria-hidden="true"></span>
+            </div>
+
             <p>Crédito já comprometido</p>
           </article>
 
-          <article class="resumo-card resumo-disponivel">
-            <div class="resumo-card-topo">
+          <article class="cartoes-resumo-card cartoes-resumo-disponivel">
+            <div class="cartoes-resumo-topo">
               <span>Limite disponível</span>
-              <span class="resumo-icone">✓</span>
+              <span class="cartoes-resumo-selo cartoes-selo-check" aria-hidden="true"></span>
             </div>
-            <h2 id="limiteDisponivel">R$ 0,00</h2>
+
+            <div
+              class="cartoes-resumo-valor"
+              id="limiteDisponivel"
+              role="status"
+              aria-live="polite"
+              aria-busy="true"
+            >
+              <span class="skeleton skeleton-linha" aria-hidden="true"></span>
+            </div>
+
             <p>Crédito ainda disponível</p>
           </article>
         </section>
 
-        <section class="secao-cartoes">
-          <div class="titulo-secao">
+        <!-- MEUS CARTÕES -->
+        <section class="cartoes-secao" aria-labelledby="tituloCartoes">
+          <div class="cartoes-cabecalho">
             <div>
-              <span class="secao-etiqueta">SEUS MEIOS DE PAGAMENTO</span>
-              <h2>Meus cartões</h2>
+              <span class="sobretitulo">Seus meios de pagamento</span>
+              <h2 id="tituloCartoes">Meus cartões</h2>
               <p>Visualize os limites e as informações de cada cartão.</p>
             </div>
 
-            <span id="quantidadeCartoes" class="contador-cartoes">
-              0 cartões
-            </span>
+            <div class="cartoes-cabecalho-acoes">
+              <span id="quantidadeCartoes" class="cartoes-contador">
+                0 cartões ativos
+              </span>
+
+              <button id="btnNovoCartao" class="btn btn-primario" type="button">
+                <span class="icone-adicionar" aria-hidden="true"></span>
+                Novo cartão
+              </button>
+            </div>
           </div>
 
-          <div id="listaCartoes" class="lista-cartoes">
-            <p class="carregando">Carregando cartões...</p>
+          <div id="estadoCartoes" class="cartoes-estado" hidden></div>
+
+          <div
+            id="listaCartoes"
+            class="lista-cartoes"
+            aria-live="polite"
+            aria-busy="true"
+          >
+            <div class="skeleton-grupo" role="status" aria-live="polite">
+              <span class="sr-only">Carregando cartões</span>
+              <span class="skeleton skeleton-linha" aria-hidden="true"></span>
+              <span class="skeleton skeleton-linha" aria-hidden="true"></span>
+              <span class="skeleton skeleton-linha" aria-hidden="true"></span>
+            </div>
           </div>
         </section>
 
-        <section class="secao-financeira">
-          <div class="titulo-secao">
+        <!-- COMPRAS -->
+        <section class="cartoes-secao" aria-labelledby="tituloCompras">
+          <div class="cartoes-cabecalho">
             <div>
-              <span class="secao-etiqueta">HISTÓRICO DE UTILIZAÇÃO</span>
-              <h2>Compras no cartão</h2>
+              <span class="sobretitulo">Histórico de utilização</span>
+              <h2 id="tituloCompras">Compras no cartão</h2>
               <p>Consulte as compras registradas nos seus cartões.</p>
             </div>
 
-            <button id="btnNovaCompra" class="btn-principal">
-              <span>＋</span>
+            <button id="btnNovaCompra" class="btn btn-primario" type="button">
+              <span class="icone-adicionar" aria-hidden="true"></span>
               Nova compra
             </button>
           </div>
 
-          <div class="tabela-container">
-            <table>
-              <thead>
-                <tr>
-                  <th>Descrição</th>
-                  <th>Cartão</th>
-                  <th>Categoria</th>
-                  <th>Data</th>
-                  <th>Parcelas</th>
-                  <th>Valor total</th>
-                </tr>
-              </thead>
+          <div id="estadoCompras" class="cartoes-estado" hidden></div>
 
-              <tbody id="listaCompras">
-                <tr>
-                  <td colspan="6">Carregando compras...</td>
-                </tr>
-              </tbody>
-            </table>
+          <div id="tabelaComprasWrap" class="cartoes-tabela-container">
+            <div class="cartoes-tabela-scroll">
+              <table class="tabela cartoes-tabela">
+                <thead>
+                  <tr>
+                    <th>Descrição</th>
+                    <th>Cartão</th>
+                    <th>Categoria</th>
+                    <th>Data</th>
+                    <th>Parcelas</th>
+                    <th class="coluna-valor">Valor total</th>
+                  </tr>
+                </thead>
+
+                <tbody id="listaCompras" aria-busy="true">
+                  <tr class="cartoes-linha-carregando">
+                    <td colspan="6">
+                      <span class="skeleton skeleton-linha" aria-hidden="true"></span>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
           </div>
         </section>
 
-        <section class="secao-financeira secao-faturas">
-          <div class="titulo-secao">
+        <!-- FATURAS -->
+        <section class="cartoes-secao" aria-labelledby="tituloFaturas">
+          <div class="cartoes-cabecalho">
             <div>
-              <span class="secao-etiqueta">ACOMPANHAMENTO DE PAGAMENTOS</span>
-              <h2>Faturas</h2>
+              <span class="sobretitulo">Acompanhamento de pagamentos</span>
+              <h2 id="tituloFaturas">Faturas</h2>
               <p>
                 Acompanhe os valores, fechamentos e vencimentos dos seus
                 cartões.
@@ -133,46 +191,69 @@
             </div>
           </div>
 
-          <div id="listaFaturas" class="lista-faturas">
-            <p class="carregando">Carregando faturas...</p>
+          <div id="estadoFaturas" class="cartoes-estado" hidden></div>
+
+          <div
+            id="listaFaturas"
+            class="lista-faturas"
+            aria-live="polite"
+            aria-busy="true"
+          >
+            <div class="skeleton-grupo" role="status" aria-live="polite">
+              <span class="sr-only">Carregando faturas</span>
+              <span class="skeleton skeleton-linha" aria-hidden="true"></span>
+              <span class="skeleton skeleton-linha" aria-hidden="true"></span>
+              <span class="skeleton skeleton-linha" aria-hidden="true"></span>
+            </div>
           </div>
         </section>
 
-        <footer class="rodape-pagina">
+        <footer class="rodape">
           <span>Leon · Finanças pessoais</span>
           <span>Instinto e método para o seu dinheiro.</span>
         </footer>
       </main>
     </div>
 
-    <!-- MODAL DE CARTÃO -->
-    <div id="modalCartao" class="modal">
-      <div class="modal-conteudo">
-        <div class="modal-topo">
+    <!-- DIÁLOGO DE CARTÃO -->
+    <dialog
+      id="modalCartao"
+      class="dialogo dialogo-cartao"
+      aria-labelledby="tituloModal"
+    >
+      <form id="formCartao" class="dialogo-conteudo" novalidate>
+        <div class="dialogo-cabecalho">
           <div>
-            <span class="modal-etiqueta">GERENCIAMENTO</span>
-            <h2 id="tituloModal">Novo cartão</h2>
-            <p>Preencha as informações do seu cartão.</p>
+            <span class="sobretitulo">Gerenciamento</span>
+            <h2 id="tituloModal" class="dialogo-titulo">Novo cartão</h2>
           </div>
 
-          <button type="button" id="btnFecharModal" class="btn-fechar">
-            ×
+          <button
+            type="button"
+            id="btnFecharModal"
+            class="dialogo-fechar"
+            aria-label="Fechar janela"
+          >
+            &times;
           </button>
         </div>
 
-        <form id="formCartao">
-          <input type="hidden" id="idCartao" />
+        <input type="hidden" id="idCartao" />
 
-          <div class="campo">
-            <label for="nome">Nome do cartão</label>
-            <input
-              type="text"
-              id="nome"
-              required
-              placeholder="Ex: Cartão principal"
-            />
-          </div>
+        <div class="campo">
+          <label for="nome">Nome do cartão</label>
+          <input
+            type="text"
+            id="nome"
+            maxlength="100"
+            placeholder="Ex: Cartão principal"
+            autocomplete="off"
+            aria-describedby="erroNomeCartao"
+          />
+          <p class="campo-erro" id="erroNomeCartao" hidden></p>
+        </div>
 
+        <div class="campos-duplos">
           <div class="campo">
             <label for="bancoEmissor">Banco emissor</label>
             <select id="bancoEmissor">
@@ -203,7 +284,9 @@
               <option value="Outra">Outra</option>
             </select>
           </div>
+        </div>
 
+        <div class="campos-duplos">
           <div class="campo">
             <label for="ultimosDigitos">Últimos quatro dígitos</label>
             <input
@@ -211,9 +294,11 @@
               id="ultimosDigitos"
               maxlength="4"
               inputmode="numeric"
-              pattern="[0-9]{4}"
               placeholder="0000"
+              autocomplete="off"
+              aria-describedby="erroUltimosDigitos"
             />
+            <p class="campo-erro" id="erroUltimosDigitos" hidden></p>
           </div>
 
           <div class="campo">
@@ -224,80 +309,97 @@
               inputmode="numeric"
               autocomplete="off"
               placeholder="R$ 0,00"
-              required
+              aria-describedby="erroLimite"
             />
+            <p class="campo-erro" id="erroLimite" hidden></p>
+          </div>
+        </div>
+
+        <div class="campos-duplos">
+          <div class="campo">
+            <label for="diaFechamento">Dia de fechamento</label>
+            <input
+              type="number"
+              id="diaFechamento"
+              min="1"
+              max="31"
+              inputmode="numeric"
+              aria-describedby="erroDiaFechamento"
+            />
+            <p class="campo-erro" id="erroDiaFechamento" hidden></p>
           </div>
 
-          <div class="campos-duplos">
-            <div class="campo">
-              <label for="diaFechamento">Dia de fechamento</label>
-              <input
-                type="number"
-                id="diaFechamento"
-                min="1"
-                max="31"
-                required
-              />
-            </div>
-
-            <div class="campo">
-              <label for="diaVencimento">Dia de vencimento</label>
-              <input
-                type="number"
-                id="diaVencimento"
-                min="1"
-                max="31"
-                required
-              />
-            </div>
+          <div class="campo">
+            <label for="diaVencimento">Dia de vencimento</label>
+            <input
+              type="number"
+              id="diaVencimento"
+              min="1"
+              max="31"
+              inputmode="numeric"
+              aria-describedby="erroDiaVencimento"
+            />
+            <p class="campo-erro" id="erroDiaVencimento" hidden></p>
           </div>
+        </div>
 
-          <div id="mensagemFormulario" class="mensagem"></div>
+        <p id="mensagemFormulario" class="alerta alerta-erro" role="alert" hidden></p>
 
-          <div class="modal-acoes">
-            <button type="button" id="btnCancelar" class="btn-secundario">
-              Cancelar
-            </button>
+        <div class="dialogo-acoes">
+          <button type="button" id="btnCancelar" class="btn btn-secundario">
+            Cancelar
+          </button>
 
-            <button type="submit" class="btn-principal" id="btnSalvar">
-              Salvar cartão
-            </button>
-          </div>
-        </form>
-      </div>
-    </div>
+          <button type="submit" class="btn btn-primario" id="btnSalvar">
+            Salvar cartão
+          </button>
+        </div>
+      </form>
+    </dialog>
 
-    <!-- MODAL DE COMPRA -->
-    <div id="modalCompra" class="modal">
-      <div class="modal-conteudo">
-        <div class="modal-topo">
+    <!-- DIÁLOGO DE COMPRA -->
+    <dialog
+      id="modalCompra"
+      class="dialogo dialogo-compra"
+      aria-labelledby="tituloCompra"
+    >
+      <form id="formCompra" class="dialogo-conteudo" novalidate>
+        <div class="dialogo-cabecalho">
           <div>
-            <span class="modal-etiqueta">LANÇAMENTO</span>
-            <h2>Nova compra</h2>
-            <p>Registre uma compra realizada no cartão.</p>
+            <span class="sobretitulo">Lançamento</span>
+            <h2 id="tituloCompra" class="dialogo-titulo">Nova compra</h2>
           </div>
 
-          <button type="button" id="btnFecharCompra" class="btn-fechar">
-            ×
+          <button
+            type="button"
+            id="btnFecharCompra"
+            class="dialogo-fechar"
+            aria-label="Fechar janela"
+          >
+            &times;
           </button>
         </div>
 
-        <form id="formCompra">
-          <div class="campo">
-            <label for="compraDescricao">Descrição da compra</label>
-            <input
-              type="text"
-              id="compraDescricao"
-              placeholder="Ex: Compra no supermercado"
-              required
-            />
-          </div>
+        <div class="campo">
+          <label for="compraDescricao">Descrição da compra</label>
+          <input
+            type="text"
+            id="compraDescricao"
+            maxlength="255"
+            placeholder="Ex: Compra no supermercado"
+            autocomplete="off"
+            aria-describedby="erroDescricaoCompra"
+          />
+          <p class="campo-erro" id="erroDescricaoCompra" hidden></p>
+        </div>
 
+        <div class="campos-duplos">
           <div class="campo">
             <label for="compraCartao">Cartão utilizado</label>
-            <select id="compraCartao" required>
+            <select id="compraCartao" aria-describedby="erroCartaoCompra">
               <option value="">Selecione um cartão</option>
             </select>
+            <p class="campo-erro" id="erroCartaoCompra" hidden></p>
           </div>
 
           <div class="campo">
@@ -306,7 +408,9 @@
               <option value="">Sem categoria</option>
             </select>
           </div>
+        </div>
 
+        <div class="campos-duplos">
           <div class="campo">
             <label for="compraValor">Valor total (R$)</label>
             <input
@@ -315,13 +419,14 @@
               inputmode="numeric"
               autocomplete="off"
               placeholder="R$ 0,00"
-              required
+              aria-describedby="erroValorCompra"
             />
+            <p class="campo-erro" id="erroValorCompra" hidden></p>
           </div>
 
           <div class="campo">
             <label for="compraParcelas">Quantidade de parcelas</label>
-            <select id="compraParcelas" required>
+            <select id="compraParcelas" aria-describedby="erroParcelasCompra">
               <option value="1">À vista (1x)</option>
               <option value="2">2 vezes</option>
               <option value="3">3 vezes</option>
@@ -339,63 +444,80 @@
               <option value="36">36 vezes</option>
               <option value="48">48 vezes</option>
             </select>
+            <p class="campo-erro" id="erroParcelasCompra" hidden></p>
           </div>
+        </div>
 
-          <div class="campo">
-            <label for="compraData">Data da compra</label>
-            <input type="date" id="compraData" required />
-          </div>
+        <div class="campo">
+          <label for="compraData">Data da compra</label>
+          <input
+            type="date"
+            id="compraData"
+            aria-describedby="erroDataCompra"
+          />
+          <p class="campo-erro" id="erroDataCompra" hidden></p>
+        </div>
 
-          <div id="previaParcela" class="previa-parcela">
-            Preencha o valor para visualizar as parcelas.
-          </div>
+        <div id="previaParcela" class="previa-parcela" aria-live="polite">
+          Preencha o valor para visualizar as parcelas.
+        </div>
 
-          <div id="mensagemCompra" class="mensagem"></div>
+        <p id="mensagemCompra" class="alerta alerta-erro" role="alert" hidden></p>
 
-          <div class="modal-acoes">
-            <button type="button" id="btnCancelarCompra" class="btn-secundario">
-              Cancelar
-            </button>
+        <div class="dialogo-acoes">
+          <button type="button" id="btnCancelarCompra" class="btn btn-secundario">
+            Cancelar
+          </button>
 
-            <button type="submit" id="btnSalvarCompra" class="btn-principal">
-              Registrar compra
-            </button>
-          </div>
-        </form>
-      </div>
-    </div>
+          <button type="submit" id="btnSalvarCompra" class="btn btn-primario">
+            Registrar compra
+          </button>
+        </div>
+      </form>
+    </dialog>
 
-    <!-- MODAL DE PAGAMENTO DE FATURA -->
-    <div id="modalPagamento" class="modal">
-      <div class="modal-conteudo">
-        <div class="modal-topo">
+    <!-- DIÁLOGO DE PAGAMENTO DE FATURA -->
+    <dialog
+      id="modalPagamento"
+      class="dialogo dialogo-pagamento"
+      aria-labelledby="tituloPagamento"
+    >
+      <form id="formPagamento" class="dialogo-conteudo" novalidate>
+        <div class="dialogo-cabecalho">
           <div>
-            <span class="modal-etiqueta">PAGAMENTO</span>
-            <h2>Pagar fatura</h2>
-            <p>Escolha a conta e informe o valor que deseja pagar.</p>
+            <span class="sobretitulo">Pagamento</span>
+            <h2 id="tituloPagamento" class="dialogo-titulo">Pagar fatura</h2>
           </div>
 
-          <button type="button" id="btnFecharPagamento" class="btn-fechar">
-            ×
+          <button
+            type="button"
+            id="btnFecharPagamento"
+            class="dialogo-fechar"
+            aria-label="Fechar janela"
+          >
+            &times;
           </button>
         </div>
 
-        <form id="formPagamento">
-          <input type="hidden" id="idFaturaPagamento" />
+        <input type="hidden" id="idFaturaPagamento" />
 
-          <div class="campo">
-            <label>Fatura selecionada</label>
-            <input type="text" id="nomeFaturaPagamento" readonly />
-          </div>
+        <div class="campo">
+          <label for="nomeFaturaPagamento">Fatura selecionada</label>
+          <input type="text" id="nomeFaturaPagamento" readonly />
+        </div>
 
-          <div class="campo">
-            <label for="contaPagamento">Conta bancária</label>
-            <select id="contaPagamento" required>
-              <option value="">Selecione uma conta</option>
-            </select>
-            <small id="saldoContaPagamento"></small>
-          </div>
+        <div class="campo">
+          <label for="contaPagamento">Conta bancária</label>
+          <select id="contaPagamento" aria-describedby="saldoContaPagamento erroContaPagamento">
+            <option value="">Selecione uma conta</option>
+          </select>
+          <p class="campo-dica" id="saldoContaPagamento">
+            Selecione uma conta para visualizar o saldo.
+          </p>
+          <p class="campo-erro" id="erroContaPagamento" hidden></p>
+        </div>
 
+        <div class="campos-duplos">
           <div class="campo">
             <label for="valorPagamento">Valor do pagamento (R$)</label>
             <input
@@ -404,83 +526,92 @@
               inputmode="numeric"
               autocomplete="off"
               placeholder="R$ 0,00"
-              required
+              aria-describedby="erroValorPagamento"
             />
+            <p class="campo-erro" id="erroValorPagamento" hidden></p>
           </div>
 
           <div class="campo">
             <label for="dataPagamento">Data do pagamento</label>
-            <input type="date" id="dataPagamento" required />
-          </div>
-
-          <div class="campo">
-            <label for="descricaoPagamento">Descrição</label>
             <input
-              type="text"
-              id="descricaoPagamento"
-              value="Pagamento de fatura do cartão"
-              required
+              type="date"
+              id="dataPagamento"
+              aria-describedby="erroDataPagamento"
             />
+            <p class="campo-erro" id="erroDataPagamento" hidden></p>
           </div>
+        </div>
 
-          <div id="mensagemPagamento" class="mensagem"></div>
+        <div class="campo">
+          <label for="descricaoPagamento">Descrição</label>
+          <input
+            type="text"
+            id="descricaoPagamento"
+            value="Pagamento de fatura do cartão"
+            maxlength="255"
+            aria-describedby="erroDescricaoPagamento"
+          />
+          <p class="campo-erro" id="erroDescricaoPagamento" hidden></p>
+        </div>
 
-          <div class="modal-acoes">
-            <button
-              type="button"
-              id="btnCancelarPagamento"
-              class="btn-secundario"
-            >
-              Cancelar
-            </button>
+        <p id="mensagemPagamento" class="alerta alerta-erro" role="alert" hidden></p>
 
-            <button type="submit" id="btnSalvarPagamento" class="btn-principal">
-              Confirmar pagamento
-            </button>
-          </div>
-        </form>
-      </div>
-    </div>
-
-    <!-- MODAL DE CONFIRMAÇÃO DE SAÍDA -->
-    <div id="modalSaida" class="modal-saida-fundo oculto">
-      <div
-        class="modal-saida-caixa"
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="tituloModalSaida"
-      >
-        <div class="modal-saida-icone">↪</div>
-
-        <h2 id="tituloModalSaida">Sair da conta?</h2>
-
-        <p>
-          Tem certeza de que deseja encerrar sua sessão? Você precisará entrar
-          novamente para acessar seus dados.
-        </p>
-
-        <div class="modal-saida-botoes">
+        <div class="dialogo-acoes">
           <button
             type="button"
-            id="btnCancelarSaida"
-            class="botao-cancelar-saida"
+            id="btnCancelarPagamento"
+            class="btn btn-secundario"
           >
             Cancelar
           </button>
 
-          <button
-            type="button"
-            id="btnConfirmarSaida"
-            class="botao-confirmar-saida"
-          >
+          <button type="submit" id="btnSalvarPagamento" class="btn btn-primario">
+            Confirmar pagamento
+          </button>
+        </div>
+      </form>
+    </dialog>
+
+    <!-- DIÁLOGO DE CONFIRMAÇÃO DE SAÍDA -->
+    <dialog
+      id="modalSair"
+      class="dialogo dialogo-confirmacao"
+      aria-labelledby="tituloSaida"
+    >
+      <div class="dialogo-conteudo">
+        <img
+          class="dialogo-ilustracao"
+          src="assets/mascote/leon-logo.svg"
+          alt=""
+          aria-hidden="true"
+          width="52"
+          height="52"
+        />
+
+        <h2 id="tituloSaida" class="dialogo-titulo">Sair da sua conta?</h2>
+
+        <p class="dialogo-descricao">
+          Tem certeza de que deseja encerrar sua sessão? Você precisará entrar
+          novamente para acessar suas informações.
+        </p>
+
+        <p id="erroSair" class="alerta alerta-erro" role="alert" hidden></p>
+
+        <div class="dialogo-acoes">
+          <button type="button" id="btnCancelarSaida" class="btn btn-secundario">
+            Cancelar
+          </button>
+          <button type="button" id="btnConfirmarSaida" class="btn btn-perigo">
             Sim, sair
           </button>
         </div>
       </div>
-    </div>
+    </dialog>
 
     <script src="js/formatacao.js"></script>
     <script src="js/api.js"></script>
+    <script src="js/estados.js"></script>
+    <script src="js/dialogos.js"></script>
     <script src="js/shell.js"></script>
     <script src="cartoes.js"></script>
   </body>
