@@ -1,0 +1,256 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Leon · Folha de assets</title>
+  <style>
+    :root {
+      --papel: #F4EEE7;
+      --superficie: #FFFDFA;
+      --carvao: #2F2524;
+      --carvao-suave: #3C302E;
+      --tigre: #E58133;
+      --madeira: #5F3624;
+      --pessego: #EDC9A9;
+      --borda: #E4D8CC;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 32px clamp(16px, 4vw, 56px) 64px;
+      background: var(--papel);
+      color: var(--carvao);
+      font-family: "Instrument Sans", "Segoe UI", system-ui, sans-serif;
+      line-height: 1.45;
+    }
+    h1 {
+      margin: 0 0 4px;
+      font-size: clamp(1.75rem, 4vw, 2.5rem);
+      letter-spacing: -0.02em;
+    }
+    h2 {
+      margin: 48px 0 14px;
+      padding-bottom: 8px;
+      border-bottom: 2px solid var(--borda);
+      font-size: 1.1rem;
+      letter-spacing: 0.02em;
+      text-transform: uppercase;
+      color: var(--madeira);
+    }
+    p.lead { margin: 0; color: var(--madeira); max-width: 68ch; }
+    .faixa {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 18px;
+      align-items: flex-end;
+      padding: 20px;
+      border-radius: 18px;
+      background: var(--superficie);
+      border: 1px solid var(--borda);
+    }
+    .faixa.escura {
+      background: var(--carvao);
+      border-color: var(--carvao);
+      color: var(--papel);
+    }
+    .item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.75rem;
+      color: var(--madeira);
+    }
+    .escura .item { color: var(--pessego); }
+    .item img { display: block; }
+    .tamanhos {
+      display: flex;
+      align-items: flex-end;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .icones {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      padding: 18px;
+      border-radius: 18px;
+      background: var(--superficie);
+      border: 1px solid var(--borda);
+      color: var(--madeira);
+    }
+    .icones.escura {
+      background: var(--carvao);
+      border-color: var(--carvao);
+      color: var(--tigre);
+    }
+    .icone {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      width: 62px;
+      font-size: 0.68rem;
+      text-align: center;
+    }
+    .icone img { width: 28px; height: 28px; }
+    .paleta {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+      gap: 12px;
+    }
+    .cor {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px;
+      border-radius: 12px;
+      background: var(--superficie);
+      border: 1px solid var(--borda);
+      font-size: 0.8rem;
+    }
+    .amostra {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      border: 1px solid rgba(47, 37, 36, 0.15);
+      flex: none;
+    }
+    .cor strong { display: block; }
+    .cor code { color: var(--madeira); font-size: 0.75rem; }
+    .poses {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+      gap: 16px;
+    }
+    .pose {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      padding: 14px;
+      border-radius: 18px;
+      background: var(--superficie);
+      border: 1px solid var(--borda);
+      font-size: 0.8rem;
+      color: var(--madeira);
+    }
+    .pose img { width: 100%; max-width: 190px; height: auto; }
+    .pose.escura { background: var(--carvao); color: var(--pessego); border-color: var(--carvao); }
+  </style>
+</head>
+<body>
+  <h1>Leon · folha de assets</h1>
+  <p class="lead">Galeria de inspeção visual dos SVGs da marca. Conferir em fundo papel e fundo carvão, nos tamanhos 16, 32, 48, 180 e 280 px.</p>
+
+  <h2>Símbolo e favicon</h2>
+  <div class="faixa">
+    <div class="item">
+      <img src="../../frontend/assets/mascote/leon-logo.svg" alt="Símbolo do Leon" width="280" height="280">
+      <span>leon-logo.svg · 280 px</span>
+    </div>
+    <div class="item">
+      <img src="../../frontend/assets/logo/leon-favicon.svg" alt="Favicon do Leon" width="180" height="180">
+      <span>leon-favicon.svg · 180 px</span>
+    </div>
+    <div class="tamanhos">
+      <div class="item"><img src="../../frontend/assets/logo/leon-favicon.svg" alt="" width="48" height="48"><span>48</span></div>
+      <div class="item"><img src="../../frontend/assets/logo/leon-favicon.svg" alt="" width="32" height="32"><span>32</span></div>
+      <div class="item"><img src="../../frontend/assets/logo/leon-favicon.svg" alt="" width="16" height="16"><span>16</span></div>
+    </div>
+  </div>
+
+  <h2>Avatar e wordmark</h2>
+  <div class="faixa escura">
+    <div class="item">
+      <img src="../../frontend/assets/mascote/leon-avatar.svg" alt="Avatar do Leon" width="64" height="64">
+      <span>leon-avatar.svg · 64 px</span>
+    </div>
+    <div class="item">
+      <img src="../../frontend/assets/mascote/leon-avatar.svg" alt="" width="40" height="40">
+      <span>40 px</span>
+    </div>
+    <div class="item">
+      <img src="../../frontend/assets/logo/leon-wordmark-claro.svg" alt="Leon" width="240" height="87">
+      <span>leon-wordmark-claro.svg</span>
+    </div>
+  </div>
+  <div class="faixa" style="margin-top: 16px;">
+    <div class="item">
+      <img src="../../frontend/assets/logo/leon-wordmark.svg" alt="Leon" width="280" height="102">
+      <span>leon-wordmark.svg</span>
+    </div>
+    <div class="item">
+      <img src="../../frontend/assets/logo/leon-wordmark.svg" alt="" width="160" height="58">
+      <span>160 px</span>
+    </div>
+    <div class="item">
+      <img src="../../frontend/assets/logo/leon-wordmark.svg" alt="" width="96" height="35">
+      <span>96 px</span>
+    </div>
+  </div>
+
+  <h2>Poses do mascote</h2>
+  <div class="poses">
+    <div class="pose"><img src="../../frontend/assets/mascote/leon-hero.svg" alt="Leon confiante, mãos nos bolsos"><span>leon-hero.svg</span></div>
+    <div class="pose"><img src="../../frontend/assets/mascote/leon-boas-vindas.svg" alt="Leon acenando com um caderno"><span>leon-boas-vindas.svg</span></div>
+    <div class="pose"><img src="../../frontend/assets/mascote/leon-vazio.svg" alt="Leon pensativo com uma lupa"><span>leon-vazio.svg</span></div>
+    <div class="pose"><img src="../../frontend/assets/mascote/leon-erro.svg" alt="Leon ajustando a gravata"><span>leon-erro.svg</span></div>
+    <div class="pose"><img src="../../frontend/assets/mascote/leon-sucesso.svg" alt="Leon com polegar para cima"><span>leon-sucesso.svg</span></div>
+    <div class="pose"><img src="../../frontend/assets/mascote/leon-carregando.svg" alt="Leon caminhando"><span>leon-carregando.svg</span></div>
+    <div class="pose"><img src="../../frontend/assets/mascote/leon-dica.svg" alt="Leon segurando uma lâmpada"><span>leon-dica.svg</span></div>
+  </div>
+  <div class="poses" style="margin-top: 16px;">
+    <div class="pose escura"><img src="../../frontend/assets/mascote/leon-hero.svg" alt=""><span>fundo carvão · 180 px</span></div>
+    <div class="pose escura"><img src="../../frontend/assets/mascote/leon-dica.svg" alt=""><span>fundo carvão · 180 px</span></div>
+    <div class="pose escura"><img src="../../frontend/assets/mascote/leon-sucesso.svg" alt=""><span>fundo carvão · 180 px</span></div>
+  </div>
+
+  <h2>Ícones de navegação e ação</h2>
+  <div class="icones" id="icones">
+    <div class="icone"><img src="../../frontend/assets/icones/inicio.svg" alt=""><span>início</span></div>
+    <div class="icone"><img src="../../frontend/assets/icones/contas.svg" alt=""><span>contas</span></div>
+    <div class="icone"><img src="../../frontend/assets/icones/movimentacoes.svg" alt=""><span>movimentações</span></div>
+    <div class="icone"><img src="../../frontend/assets/icones/cartoes.svg" alt=""><span>cartões</span></div>
+    <div class="icone"><img src="../../frontend/assets/icones/assinaturas.svg" alt=""><span>assinaturas</span></div>
+    <div class="icone"><img src="../../frontend/assets/icones/investimentos.svg" alt=""><span>investimentos</span></div>
+    <div class="icone"><img src="../../frontend/assets/icones/noticias.svg" alt=""><span>notícias</span></div>
+    <div class="icone"><img src="../../frontend/assets/icones/relatorios.svg" alt=""><span>relatórios</span></div>
+    <div class="icone"><img src="../../frontend/assets/icones/metas.svg" alt=""><span>metas</span></div>
+    <div class="icone"><img src="../../frontend/assets/icones/adicionar.svg" alt=""><span>adicionar</span></div>
+    <div class="icone"><img src="../../frontend/assets/icones/editar.svg" alt=""><span>editar</span></div>
+    <div class="icone"><img src="../../frontend/assets/icones/excluir.svg" alt=""><span>excluir</span></div>
+    <div class="icone"><img src="../../frontend/assets/icones/fechar.svg" alt=""><span>fechar</span></div>
+    <div class="icone"><img src="../../frontend/assets/icones/check.svg" alt=""><span>check</span></div>
+    <div class="icone"><img src="../../frontend/assets/icones/alerta.svg" alt=""><span>alerta</span></div>
+    <div class="icone"><img src="../../frontend/assets/icones/seta.svg" alt=""><span>seta</span></div>
+  </div>
+  <div class="icones escura" style="margin-top: 16px;">
+    <div class="icone"><img src="../../frontend/assets/icones/inicio.svg" alt=""><span>início</span></div>
+    <div class="icone"><img src="../../frontend/assets/icones/contas.svg" alt=""><span>contas</span></div>
+    <div class="icone"><img src="../../frontend/assets/icones/movimentacoes.svg" alt=""><span>movimentações</span></div>
+    <div class="icone"><img src="../../frontend/assets/icones/cartoes.svg" alt=""><span>cartões</span></div>
+    <div class="icone"><img src="../../frontend/assets/icones/assinaturas.svg" alt=""><span>assinaturas</span></div>
+    <div class="icone"><img src="../../frontend/assets/icones/investimentos.svg" alt=""><span>investimentos</span></div>
+    <div class="icone"><img src="../../frontend/assets/icones/noticias.svg" alt=""><span>notícias</span></div>
+    <div class="icone"><img src="../../frontend/assets/icones/relatorios.svg" alt=""><span>relatórios</span></div>
+    <div class="icone"><img src="../../frontend/assets/icones/metas.svg" alt=""><span>metas</span></div>
+  </div>
+
+  <h2>Paleta aprovada</h2>
+  <div class="paleta">
+    <div class="cor"><span class="amostra" style="background:#F4EEE7"></span><div><strong>Papel</strong><code>#F4EEE7</code></div></div>
+    <div class="cor"><span class="amostra" style="background:#FFFDFA"></span><div><strong>Superfície</strong><code>#FFFDFA</code></div></div>
+    <div class="cor"><span class="amostra" style="background:#2F2524"></span><div><strong>Carvão</strong><code>#2F2524</code></div></div>
+    <div class="cor"><span class="amostra" style="background:#E58133"></span><div><strong>Tigre</strong><code>#E58133</code></div></div>
+    <div class="cor"><span class="amostra" style="background:#9A4A12"></span><div><strong>Tigre escuro</strong><code>#9A4A12</code></div></div>
+    <div class="cor"><span class="amostra" style="background:#EDC9A9"></span><div><strong>Pêssego</strong><code>#EDC9A9</code></div></div>
+    <div class="cor"><span class="amostra" style="background:#5F3624"></span><div><strong>Madeira</strong><code>#5F3624</code></div></div>
+    <div class="cor"><span class="amostra" style="background:#657431"></span><div><strong>Oliva</strong><code>#657431</code></div></div>
+    <div class="cor"><span class="amostra" style="background:#4A5623"></span><div><strong>Erva</strong><code>#4A5623</code></div></div>
+    <div class="cor"><span class="amostra" style="background:#B3402F"></span><div><strong>Despesa</strong><code>#B3402F</code></div></div>
+    <div class="cor"><span class="amostra" style="background:#8A5A10"></span><div><strong>Aviso</strong><code>#8A5A10</code></div></div>
+  </div>
+</body>
+</html>
