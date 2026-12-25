@@ -3,108 +3,29 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#174b31" />
-    <title>Investimentos | Minha Gestão</title>
-
+    <meta name="theme-color" content="#2F2524" />
+    <title>Investimentos | Leon</title>
+    <link rel="icon" type="image/svg+xml" href="assets/logo/leon-favicon.svg" />
+    <link rel="stylesheet" href="css/tokens.css" />
+    <link rel="stylesheet" href="css/base.css" />
     <link rel="stylesheet" href="dashboard.css" />
     <link rel="stylesheet" href="investimentos.css" />
-
-    <script src="investimentos.js" defer></script>
+    <link rel="stylesheet" href="css/layout.css" />
   </head>
 
   <body>
+    <a class="pular-link" href="#conteudo">Pular para o conteúdo</a>
     <div class="layout">
-      <aside class="sidebar">
-        <div class="marca">
-          <div class="marca-icone">MF</div>
-
-          <div class="marca-texto">
-            <h2>Minha Gestão</h2>
-            <span>CONTROLE FINANCEIRO</span>
-          </div>
-        </div>
-
-        <div class="navegacao-titulo">MENU PRINCIPAL</div>
-
-        <nav aria-label="Menu principal">
-          <a href="dashboard.html">
-            <span class="nav-icone">⌂</span>
-            <span>Dashboard</span>
-          </a>
-
-          <a href="contas.html">
-            <span class="nav-icone">▤</span>
-            <span>Minhas contas</span>
-          </a>
-
-          <a href="movimentacoes.html">
-            <span class="nav-icone">⇄</span>
-            <span>Movimentações</span>
-          </a>
-
-          <a href="cartoes.html">
-            <span class="nav-icone">▣</span>
-            <span>Cartões</span>
-          </a>
-
-          <a href="assinaturas.html">
-            <span class="nav-icone">↻</span>
-            <span>Assinaturas</span>
-          </a>
-
-          <a href="investimentos.html" class="ativo" aria-current="page">
-            <span class="nav-icone">↗</span>
-            <span>Investimentos</span>
-          </a>
-
-          <a href="noticias.html">
-            <span class="nav-icone">▧</span>
-            <span>Notícias do Mercado</span>
-          </a>
-
-          <div class="nav-divisor"></div>
-
-          <a href="relatorios.html">
-            <span class="nav-icone">▥</span>
-            <span>Relatórios</span>
-          </a>
-
-          <a href="metas.html">
-            <span class="nav-icone">◎</span>
-            <span>Metas financeiras</span>
-          </a>
-        </nav>
-
-        <div class="sidebar-rodape">
-          <div class="sidebar-status">
-            <span class="status-indicador"></span> Sistema financeiro
-          </div>
-
-          <button id="btnSair" class="botao-sair" type="button">
-            <span class="nav-icone">↪</span>
-            <span>Sair da conta</span>
-          </button>
-        </div>
-      </aside>
-
-      <main class="conteudo">
+      <div id="shell" data-pagina="investimentos" data-sobretitulo="Patrimônio e aplicações" data-titulo="Investimentos" data-subtitulo="Acompanhe sua carteira, seus aportes e a evolução do patrimônio." data-usuario="1"></div>
+<main class="conteudo" id="conteudo">
         <div class="pagina-investimentos">
-          <header class="cabecalho-pagina">
-            <div class="cabecalho-texto">
-              <span class="sobretitulo">PATRIMÔNIO E APLICAÇÕES</span>
-              <h1>Investimentos</h1>
-              <p>
-                Acompanhe sua carteira, seus aportes e a evolução do patrimônio.
-              </p>
-            </div>
 
+          <div class="acoes-pagina">
             <button id="abrirFormulario" class="btn-principal" type="button">
-              <span class="botao-mais">+</span>
               Novo investimento
             </button>
-          </header>
-
-          <section class="resumo-investimentos">
+          </div>
+<section class="resumo-investimentos">
             <article class="card-resumo card-patrimonio">
               <div class="resumo-card-topo">
                 <span class="resumo-icone">▣</span>
@@ -209,7 +130,7 @@
           </section>
 
           <footer class="rodape-pagina">
-            <span>Minha Gestão</span>
+            <span>Leon · Finanças pessoais</span>
             <span>Organização financeira e acompanhamento patrimonial.</span>
           </footer>
         </div>
@@ -561,5 +482,9 @@
     </div>
 
     <div id="notificacao" class="notificacao"></div>
+      <script src="js/formatacao.js"></script>
+    <script src="js/api.js"></script>
+    <script src="js/shell.js"></script>
+    <script src="investimentos.js"></script>
   </body>
 </html>

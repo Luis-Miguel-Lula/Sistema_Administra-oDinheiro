@@ -3,49 +3,22 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Relatórios | Gestão Financeira</title>
-
+    <meta name="theme-color" content="#2F2524" />
+    <title>Relatórios | Leon</title>
+    <link rel="icon" type="image/svg+xml" href="assets/logo/leon-favicon.svg" />
+    <link rel="stylesheet" href="css/tokens.css" />
+    <link rel="stylesheet" href="css/base.css" />
     <link rel="stylesheet" href="dashboard.css" />
     <link rel="stylesheet" href="relatorios.css" />
+    <link rel="stylesheet" href="css/layout.css" />
   </head>
 
   <body>
+    <a class="pular-link" href="#conteudo">Pular para o conteúdo</a>
     <div class="layout">
-      <aside class="sidebar">
-        <div class="marca">
-          <div class="marca-icone">MF</div>
-          <h2>Minha Gestão</h2>
-        </div>
-
-        <nav>
-          <a href="dashboard.html">Dashboard</a>
-          <a href="contas.html">Minhas contas</a>
-          <a href="movimentacoes.html">Movimentações</a>
-          <a href="cartoes.html">Cartões</a>
-          <a href="assinaturas.html">Assinaturas</a>
-          <a href="investimentos.html">Investimentos</a>
-          <a href="noticias.html">Notícias do Mercado</a>
-          <a href="relatorios.html" class="ativo">Relatórios</a>
-          <a href="metas.html">Metas financeiras</a>
-        </nav>
-
-        <button id="btnSair" class="botao-sair">Sair da conta</button>
-      </aside>
-
-      <main class="conteudo">
-        <header class="topo">
-          <div>
-            <h1>Relatórios financeiros</h1>
-            <p>Analise seus resultados e acompanhe sua evolução financeira.</p>
-          </div>
-
-          <div class="usuario">
-            <div class="avatar">MF</div>
-            <span>Minha conta</span>
-          </div>
-        </header>
-
-        <section class="relatorio-intro">
+      <div id="shell" data-pagina="relatorios" data-sobretitulo="Análises" data-titulo="Relatórios financeiros" data-subtitulo="Analise seus resultados e acompanhe sua evolução financeira." data-usuario="1"></div>
+<main class="conteudo" id="conteudo">
+<section class="relatorio-intro">
           <div>
             <span class="etiqueta">ANÁLISE FINANCEIRA</span>
             <h2>Visão geral das suas finanças</h2>
@@ -284,6 +257,9 @@
       </div>
     </div>
 
+    <script src="js/formatacao.js"></script>
+    <script src="js/api.js"></script>
+    <script src="js/shell.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <script src="relatorios.js"></script>
   </body>
