@@ -14,72 +14,93 @@
     <link rel="stylesheet" href="css/layout.css" />
   </head>
 
-  <body>
+  <body class="pagina-movimentacoes">
     <a class="pular-link" href="#conteudo">Pular para o conteúdo</a>
+
     <div class="layout">
-      <div id="shell" data-pagina="movimentacoes" data-sobretitulo="Gestão financeira" data-titulo="Movimentações" data-subtitulo="Controle suas receitas e despesas." data-usuario="1"></div>
-<main class="conteudo" id="conteudo">
-<!-- INTRODUÇÃO -->
+      <div
+        id="shell"
+        data-pagina="movimentacoes"
+        data-sobretitulo="Gestão financeira"
+        data-titulo="Movimentações"
+        data-subtitulo="Controle suas receitas e despesas."
+        data-usuario="1"
+      ></div>
 
-        <section class="boas-vindas movimentacoes-boas-vindas">
-          <div class="boas-vindas-conteudo">
-            <span class="boas-vindas-etiqueta">ORGANIZAÇÃO FINANCEIRA</span>
-
-            <h2>Acompanhe cada entrada e saída.</h2>
-
-            <p>
-              Registre suas receitas, organize suas despesas e acompanhe o
-              histórico das suas movimentações financeiras.
-            </p>
-          </div>
-
-          <div class="boas-vindas-decoracao" aria-hidden="true">
-            <div class="decoracao-circulo circulo-um"></div>
-            <div class="decoracao-circulo circulo-dois"></div>
-            <div class="decoracao-simbolo">⇄</div>
-          </div>
-        </section>
+      <main class="conteudo" id="conteudo">
+        <div id="alertaPagina" class="alerta alerta-erro" role="alert" hidden></div>
+        <div
+          id="statusPagina"
+          class="status-pagina"
+          role="status"
+          aria-live="polite"
+          hidden
+        ></div>
 
         <!-- RESUMO FINANCEIRO -->
-
-        <section class="secao-resumo-mov">
-          <div class="secao-cabecalho">
-            <div>
-              <span class="sobretitulo">ACOMPANHAMENTO</span>
-              <h2>Resumo financeiro</h2>
-            </div>
+        <section class="mov-resumo" aria-labelledby="tituloResumo">
+          <div class="mov-resumo-cabecalho">
+            <span class="sobretitulo">Acompanhamento</span>
+            <h2 id="tituloResumo">Resumo financeiro</h2>
           </div>
 
-          <div class="resumo-movimentacoes">
-            <article class="resumo-item resumo-receitas">
-              <div class="resumo-item-topo">
+          <div class="mov-resumo-cartoes">
+            <article class="mov-resumo-item mov-resumo-receitas">
+              <div class="mov-resumo-topo">
                 <span>Receitas pagas</span>
-                <span class="resumo-icone">↗</span>
+                <span
+                  class="mov-resumo-selo mov-selo-receita"
+                  aria-hidden="true"
+                ></span>
               </div>
 
-              <h2 id="totalReceitas">R$ 0,00</h2>
+              <strong
+                class="mov-resumo-valor"
+                id="totalReceitas"
+                aria-busy="true"
+              >
+                <span class="skeleton skeleton-linha" aria-hidden="true"></span>
+              </strong>
 
               <p>Entradas financeiras confirmadas</p>
             </article>
 
-            <article class="resumo-item resumo-despesas">
-              <div class="resumo-item-topo">
+            <article class="mov-resumo-item mov-resumo-despesas">
+              <div class="mov-resumo-topo">
                 <span>Despesas pagas</span>
-                <span class="resumo-icone">↘</span>
+                <span
+                  class="mov-resumo-selo mov-selo-despesa"
+                  aria-hidden="true"
+                ></span>
               </div>
 
-              <h2 id="totalDespesas">R$ 0,00</h2>
+              <strong
+                class="mov-resumo-valor"
+                id="totalDespesas"
+                aria-busy="true"
+              >
+                <span class="skeleton skeleton-linha" aria-hidden="true"></span>
+              </strong>
 
               <p>Saídas financeiras confirmadas</p>
             </article>
 
-            <article class="resumo-item resumo-resultado">
-              <div class="resumo-item-topo">
+            <article class="mov-resumo-item mov-resumo-resultado">
+              <div class="mov-resumo-topo">
                 <span>Resultado</span>
-                <span class="resumo-icone">＝</span>
+                <span
+                  class="mov-resumo-selo mov-selo-resultado"
+                  aria-hidden="true"
+                ></span>
               </div>
 
-              <h2 id="resultado">R$ 0,00</h2>
+              <strong
+                class="mov-resumo-valor"
+                id="resultado"
+                aria-busy="true"
+              >
+                <span class="skeleton skeleton-linha" aria-hidden="true"></span>
+              </strong>
 
               <p>Receitas menos despesas pagas</p>
             </article>
@@ -87,42 +108,32 @@
         </section>
 
         <!-- HISTÓRICO -->
-
-        <section class="secao-historico">
+        <section class="secao-historico" aria-labelledby="tituloHistorico">
           <div class="acoes-movimentacoes">
             <div>
-              <span class="sobretitulo">SEU DINHEIRO</span>
-              <h2>Histórico financeiro</h2>
+              <span class="sobretitulo">Seu dinheiro</span>
+              <h2 id="tituloHistorico">Histórico financeiro</h2>
               <p>Consulte e organize seus lançamentos.</p>
             </div>
 
             <div class="botoes-tipo">
-              <button id="btnReceita" class="botao-receita" type="button">
-                <span aria-hidden="true">+</span>
+              <button id="btnReceita" class="btn btn-primario" type="button">
+                <span class="icone-adicionar" aria-hidden="true"></span>
                 Nova receita
               </button>
 
-              <button id="btnDespesa" class="botao-despesa" type="button">
-                <span aria-hidden="true">+</span>
+              <button id="btnDespesa" class="btn btn-secundario" type="button">
+                <span class="icone-adicionar" aria-hidden="true"></span>
                 Nova despesa
               </button>
             </div>
           </div>
 
           <!-- FILTROS -->
-
-          <div class="painel-filtros">
-            <div class="filtros-cabecalho">
-              <div>
-                <span class="filtros-icone">☷</span>
-                <strong>Filtrar movimentações</strong>
-              </div>
-            </div>
-
+          <div class="painel-filtros" role="search" aria-label="Filtrar movimentações">
             <div class="filtros">
-              <div class="filtro-campo">
+              <div class="campo filtro-campo">
                 <label for="filtroTipo">Tipo de movimentação</label>
-
                 <select id="filtroTipo">
                   <option value="">Todos os tipos</option>
                   <option value="receita">Receitas</option>
@@ -130,9 +141,8 @@
                 </select>
               </div>
 
-              <div class="filtro-campo">
+              <div class="campo filtro-campo">
                 <label for="filtroStatus">Situação</label>
-
                 <select id="filtroStatus">
                   <option value="">Todas as situações</option>
                   <option value="pago">Pago</option>
@@ -144,34 +154,58 @@
           </div>
 
           <!-- TABELA -->
-
           <div class="tabela-container">
             <div class="tabela-cabecalho">
               <div>
-                <span class="painel-etiqueta">REGISTROS FINANCEIROS</span>
+                <span class="painel-etiqueta">Registros financeiros</span>
                 <h3>Suas movimentações</h3>
               </div>
 
-              <span class="painel-icone">⇄</span>
+              <span class="painel-icone" aria-hidden="true"></span>
             </div>
 
-            <div class="tabela-scroll">
-              <table>
+            <div id="estadoMovimentacoes" class="mov-estado" hidden></div>
+
+            <div id="tabelaWrap" class="tabela-scroll">
+              <table class="tabela tabela-mov">
+                <caption class="sr-only">
+                  Movimentações financeiras registradas
+                </caption>
                 <thead>
                   <tr>
-                    <th>Descrição</th>
-                    <th>Categoria / Fonte</th>
-                    <th>Conta</th>
-                    <th>Data</th>
-                    <th>Valor</th>
-                    <th>Situação</th>
-                    <th>Ações</th>
+                    <th scope="col">Descrição</th>
+                    <th scope="col">Categoria / Fonte</th>
+                    <th scope="col">Conta</th>
+                    <th scope="col">Data</th>
+                    <th scope="col" class="coluna-valor">Valor</th>
+                    <th scope="col">Situação</th>
+                    <th scope="col">Ações</th>
                   </tr>
                 </thead>
 
-                <tbody id="tabelaMovimentacoes">
+                <tbody id="tabelaMovimentacoes" aria-busy="true">
                   <tr>
-                    <td colspan="7">Carregando movimentações...</td>
+                    <td colspan="7">
+                      <div
+                        class="skeleton-grupo"
+                        role="status"
+                        aria-live="polite"
+                      >
+                        <span class="sr-only">Carregando movimentações</span>
+                        <span
+                          class="skeleton skeleton-linha"
+                          aria-hidden="true"
+                        ></span>
+                        <span
+                          class="skeleton skeleton-linha"
+                          aria-hidden="true"
+                        ></span>
+                        <span
+                          class="skeleton skeleton-linha"
+                          aria-hidden="true"
+                        ></span>
+                      </div>
+                    </td>
                   </tr>
                 </tbody>
               </table>
@@ -183,157 +217,181 @@
           <span>Leon · Finanças pessoais</span>
           <span>Instinto e método para o seu dinheiro.</span>
         </footer>
-
-        <!-- MODAL DE CADASTRO E EDIÇÃO -->
-
-        <div id="modalMovimentacao" class="modal-mov oculto">
-          <div
-            class="modal-conteudo-mov"
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="tituloModal"
-          >
-            <div class="modal-cabecalho">
-              <div>
-                <span class="sobretitulo">DADOS FINANCEIROS</span>
-                <h2 id="tituloModal">Nova movimentação</h2>
-              </div>
-
-              <button type="button" id="fecharModal" aria-label="Fechar janela">
-                &times;
-              </button>
-            </div>
-
-            <form id="formMovimentacao">
-              <label for="descricao">Descrição</label>
-
-              <input
-                type="text"
-                id="descricao"
-                maxlength="150"
-                placeholder="Ex: Compra no supermercado"
-                required
-              />
-
-              <label for="tipo">Tipo</label>
-
-              <select id="tipo" required>
-                <option value="receita">Receita</option>
-                <option value="despesa">Despesa</option>
-              </select>
-
-              <label for="valor">Valor (R$)</label>
-
-              <input
-                type="text"
-                id="valor"
-                inputmode="numeric"
-                autocomplete="off"
-                placeholder="R$ 0,00"
-                required
-              />
-
-              <label for="conta">Conta utilizada</label>
-
-              <select id="conta" required>
-                <option value="">Selecione uma conta</option>
-              </select>
-
-              <label for="categoria">Categoria</label>
-
-              <select id="categoria">
-                <option value="">Sem categoria</option>
-              </select>
-
-              <div id="campoFonte">
-                <label for="fonteRenda">Fonte de renda</label>
-
-                <select id="fonteRenda">
-                  <option value="">Não informada</option>
-                </select>
-              </div>
-
-              <label for="dataLancamento">Data do lançamento</label>
-
-              <input type="date" id="dataLancamento" required />
-
-              <label for="dataVencimento">Data de vencimento</label>
-
-              <input type="date" id="dataVencimento" />
-
-              <label for="status">Situação</label>
-
-              <select id="status" required>
-                <option value="pago">Pago</option>
-                <option value="pendente">Pendente</option>
-              </select>
-
-              <div id="campoPagamento">
-                <label for="dataPagamento">Data do pagamento</label>
-
-                <input type="date" id="dataPagamento" />
-              </div>
-
-              <label for="observacao">Observações</label>
-
-              <textarea
-                id="observacao"
-                rows="3"
-                maxlength="1000"
-                placeholder="Informações adicionais..."
-              ></textarea>
-
-              <p id="mensagemMov" role="status" aria-live="polite"></p>
-
-              <button type="submit" class="botao-salvar-mov">
-                Salvar movimentação
-              </button>
-            </form>
-          </div>
-        </div>
-
-        <!-- MODAL DE CONFIRMAÇÃO DE SAÍDA -->
-
-        <div id="modalSaida" class="modal-saida-fundo oculto">
-          <div
-            class="modal-saida-caixa"
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="tituloSaida"
-          >
-            <div class="modal-saida-icone">↗</div>
-
-            <h2 id="tituloSaida">Sair da conta?</h2>
-
-            <p>
-              Tem certeza de que deseja encerrar sua sessão? Você precisará
-              entrar novamente para acessar seus dados.
-            </p>
-
-            <div class="modal-saida-botoes">
-              <button
-                type="button"
-                id="btnCancelarSaida"
-                class="botao-cancelar-saida"
-              >
-                Cancelar
-              </button>
-
-              <button
-                type="button"
-                id="btnConfirmarSaida"
-                class="botao-confirmar-saida"
-              >
-                Sim, sair
-              </button>
-            </div>
-          </div>
-        </div>
       </main>
     </div>
 
+    <!-- DIÁLOGO DE CADASTRO E EDIÇÃO -->
+    <dialog
+      id="modalMovimentacao"
+      class="dialogo dialogo-mov"
+      aria-labelledby="tituloModal"
+    >
+      <form id="formMovimentacao" class="dialogo-conteudo" novalidate>
+        <div class="dialogo-cabecalho">
+          <div>
+            <span class="sobretitulo">Dados financeiros</span>
+            <h2 id="tituloModal" class="dialogo-titulo">Nova movimentação</h2>
+          </div>
+
+          <button
+            type="button"
+            id="fecharModal"
+            class="dialogo-fechar"
+            aria-label="Fechar janela"
+          >
+            &times;
+          </button>
+        </div>
+
+        <div class="mov-form-grade">
+          <div class="campo campo-largo">
+            <label for="descricao">Descrição</label>
+            <input
+              type="text"
+              id="descricao"
+              maxlength="150"
+              placeholder="Ex: Compra no supermercado"
+              autocomplete="off"
+              aria-describedby="erroDescricao"
+            />
+            <p class="campo-erro" id="erroDescricao" hidden></p>
+          </div>
+
+          <div class="campo">
+            <label for="tipo">Tipo</label>
+            <select id="tipo">
+              <option value="receita">Receita</option>
+              <option value="despesa">Despesa</option>
+            </select>
+          </div>
+
+          <div class="campo">
+            <label for="valor">Valor (R$)</label>
+            <input
+              type="text"
+              id="valor"
+              inputmode="numeric"
+              autocomplete="off"
+              placeholder="R$ 0,00"
+              aria-describedby="erroValor"
+            />
+            <p class="campo-erro" id="erroValor" hidden></p>
+          </div>
+
+          <div class="campo">
+            <label for="conta">Conta utilizada</label>
+            <select id="conta" aria-describedby="erroConta">
+              <option value="">Selecione uma conta</option>
+            </select>
+            <p class="campo-erro" id="erroConta" hidden></p>
+          </div>
+
+          <div class="campo">
+            <label for="categoria">Categoria</label>
+            <select id="categoria">
+              <option value="">Sem categoria</option>
+            </select>
+          </div>
+
+          <div class="campo campo-largo" id="campoFonte">
+            <label for="fonteRenda">Fonte de renda</label>
+            <select id="fonteRenda">
+              <option value="">Não informada</option>
+            </select>
+          </div>
+
+          <div class="campo">
+            <label for="dataLancamento">Data do lançamento</label>
+            <input
+              type="date"
+              id="dataLancamento"
+              aria-describedby="erroDataLancamento"
+            />
+            <p class="campo-erro" id="erroDataLancamento" hidden></p>
+          </div>
+
+          <div class="campo">
+            <label for="dataVencimento">Data de vencimento</label>
+            <input type="date" id="dataVencimento" />
+          </div>
+
+          <div class="campo">
+            <label for="status">Situação</label>
+            <select id="status">
+              <option value="pago">Pago</option>
+              <option value="pendente">Pendente</option>
+            </select>
+          </div>
+
+          <div class="campo" id="campoPagamento">
+            <label for="dataPagamento">Data do pagamento</label>
+            <input type="date" id="dataPagamento" />
+          </div>
+
+          <div class="campo campo-largo">
+            <label for="observacao">Observações</label>
+            <textarea
+              id="observacao"
+              rows="3"
+              maxlength="1000"
+              placeholder="Informações adicionais..."
+            ></textarea>
+          </div>
+        </div>
+
+        <p id="erroFormMov" class="alerta alerta-erro" role="alert" hidden></p>
+
+        <div class="dialogo-acoes">
+          <button type="button" id="btnCancelarMov" class="btn btn-secundario">
+            Cancelar
+          </button>
+          <button type="submit" id="btnSalvarMov" class="btn btn-primario">
+            Salvar movimentação
+          </button>
+        </div>
+      </form>
+    </dialog>
+
+    <!-- DIÁLOGO DE CONFIRMAÇÃO DE SAÍDA -->
+    <dialog
+      id="modalSair"
+      class="dialogo dialogo-confirmacao"
+      aria-labelledby="tituloSaida"
+    >
+      <div class="dialogo-conteudo">
+        <img
+          class="dialogo-ilustracao"
+          src="assets/mascote/leon-logo.svg"
+          alt=""
+          aria-hidden="true"
+          width="52"
+          height="52"
+        />
+
+        <h2 id="tituloSaida" class="dialogo-titulo">Sair da sua conta?</h2>
+
+        <p class="dialogo-descricao">
+          Tem certeza de que deseja encerrar sua sessão? Você precisará entrar
+          novamente para acessar suas informações.
+        </p>
+
+        <p id="erroSair" class="alerta alerta-erro" role="alert" hidden></p>
+
+        <div class="dialogo-acoes">
+          <button type="button" id="btnCancelarSaida" class="btn btn-secundario">
+            Cancelar
+          </button>
+          <button type="button" id="btnConfirmarSaida" class="btn btn-perigo">
+            Sim, sair
+          </button>
+        </div>
+      </div>
+    </dialog>
+
     <script src="js/formatacao.js"></script>
     <script src="js/api.js"></script>
+    <script src="js/estados.js"></script>
+    <script src="js/dialogos.js"></script>
     <script src="js/shell.js"></script>
     <script src="movimentacoes.js"></script>
   </body>

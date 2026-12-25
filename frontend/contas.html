@@ -14,42 +14,46 @@
     <link rel="stylesheet" href="css/layout.css" />
   </head>
 
-  <body>
+  <body class="pagina-contas">
     <a class="pular-link" href="#conteudo">Pular para o conteúdo</a>
+
     <div class="layout">
-      <div id="shell" data-pagina="contas" data-sobretitulo="Gestão financeira" data-titulo="Minhas contas" data-subtitulo="Gerencie suas contas e acompanhe seus saldos." data-usuario="1"></div>
-<main class="conteudo" id="conteudo">
-<!-- INTRODUÇÃO -->
+      <div
+        id="shell"
+        data-pagina="contas"
+        data-sobretitulo="Gestão financeira"
+        data-titulo="Minhas contas"
+        data-subtitulo="Gerencie suas contas e acompanhe seus saldos."
+        data-usuario="1"
+      ></div>
 
-        <section class="boas-vindas contas-boas-vindas">
-          <div class="boas-vindas-conteudo">
-            <span class="boas-vindas-etiqueta">ORGANIZAÇÃO FINANCEIRA</span>
-
-            <h2>Suas contas em um só lugar.</h2>
-
-            <p>
-              Acompanhe seus saldos, organize suas instituições financeiras e
-              mantenha suas contas sempre atualizadas.
-            </p>
-          </div>
-
-          <div class="boas-vindas-decoracao" aria-hidden="true">
-            <div class="decoracao-circulo circulo-um"></div>
-            <div class="decoracao-circulo circulo-dois"></div>
-            <div class="decoracao-simbolo">R$</div>
-          </div>
-        </section>
+      <main class="conteudo" id="conteudo">
+        <div id="alertaPagina" class="alerta alerta-erro" role="alert" hidden></div>
+        <div
+          id="statusPagina"
+          class="status-pagina"
+          role="status"
+          aria-live="polite"
+          hidden
+        ></div>
 
         <!-- RESUMO DAS CONTAS -->
-
         <section class="contas-resumo" aria-label="Resumo das contas">
           <article class="resumo-card resumo-saldo">
             <div class="resumo-card-topo">
               <span>Saldo total das contas ativas</span>
-              <span class="resumo-icone">R$</span>
+              <span class="resumo-selo resumo-selo-contas" aria-hidden="true"></span>
             </div>
 
-            <h2 id="saldoGeral">R$ 0,00</h2>
+            <div
+              class="conta-heroi"
+              id="saldoGeral"
+              role="status"
+              aria-live="polite"
+              aria-busy="true"
+            >
+              <span class="skeleton skeleton-linha" aria-hidden="true"></span>
+            </div>
 
             <p>Soma dos saldos das suas contas ativas</p>
           </article>
@@ -57,33 +61,50 @@
           <article class="resumo-card resumo-quantidade">
             <div class="resumo-card-topo">
               <span>Contas ativas</span>
-              <span class="resumo-icone">▤</span>
+              <span class="resumo-selo resumo-selo-check" aria-hidden="true"></span>
             </div>
 
-            <h2 id="quantidadeContas">0</h2>
+            <strong
+              class="resumo-numero"
+              id="quantidadeContas"
+              aria-busy="true"
+            >
+              <span class="skeleton skeleton-linha" aria-hidden="true"></span>
+            </strong>
 
             <p>Contas disponíveis na sua gestão</p>
           </article>
         </section>
 
         <!-- LISTA DE CONTAS -->
-
-        <section class="secao-contas">
+        <section class="secao-contas" aria-labelledby="tituloContas">
           <div class="cabecalho-contas">
             <div>
-              <span class="sobretitulo">SEU DINHEIRO</span>
-              <h2>Contas cadastradas</h2>
+              <span class="sobretitulo">Seu dinheiro</span>
+              <h2 id="tituloContas">Contas cadastradas</h2>
               <p>Visualize e administre suas contas financeiras.</p>
             </div>
 
-            <button id="btnNovaConta" class="botao-adicionar" type="button">
-              <span aria-hidden="true">+</span>
+            <button id="btnNovaConta" class="btn btn-primario" type="button">
+              <span class="icone-adicionar" aria-hidden="true"></span>
               Nova conta
             </button>
           </div>
 
-          <div id="listaContas" class="lista-contas">
-            <p>Carregando contas...</p>
+          <div id="estadoContas" class="contas-estado" hidden></div>
+
+          <div
+            id="listaContas"
+            class="lista-contas"
+            aria-live="polite"
+            aria-busy="true"
+          >
+            <div class="skeleton-grupo" role="status" aria-live="polite">
+              <span class="sr-only">Carregando contas</span>
+              <span class="skeleton skeleton-linha" aria-hidden="true"></span>
+              <span class="skeleton skeleton-linha" aria-hidden="true"></span>
+              <span class="skeleton skeleton-linha" aria-hidden="true"></span>
+            </div>
           </div>
         </section>
 
@@ -91,128 +112,138 @@
           <span>Leon · Finanças pessoais</span>
           <span>Instinto e método para o seu dinheiro.</span>
         </footer>
-
-        <!-- MODAL DE CADASTRO E EDIÇÃO -->
-
-        <div id="modalConta" class="modal oculto">
-          <div
-            class="modal-conteudo"
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="tituloModal"
-          >
-            <div class="modal-topo">
-              <div>
-                <span class="sobretitulo">DADOS FINANCEIROS</span>
-                <h2 id="tituloModal">Cadastrar conta</h2>
-              </div>
-
-              <button
-                id="btnFecharModal"
-                type="button"
-                aria-label="Fechar janela"
-              >
-                &times;
-              </button>
-            </div>
-
-            <form id="formConta">
-              <label for="nomeConta">Nome da conta</label>
-
-              <input
-                type="text"
-                id="nomeConta"
-                maxlength="100"
-                placeholder="Ex: Minha conta Nubank"
-                required
-              />
-
-              <label for="tipoConta">Tipo da conta</label>
-
-              <select id="tipoConta" required>
-                <option value="">Selecione</option>
-                <option value="corrente">Conta corrente</option>
-                <option value="poupanca">Poupança</option>
-                <option value="dinheiro">Dinheiro em espécie</option>
-                <option value="investimento">Conta de investimento</option>
-                <option value="outro">Outro</option>
-              </select>
-
-              <label for="instituicao">Banco ou instituição</label>
-
-              <input
-                type="text"
-                id="instituicao"
-                maxlength="100"
-                placeholder="Ex: Nubank, Caixa, Itaú..."
-              />
-
-              <label for="saldoInicial">Saldo inicial (R$)</label>
-
-              <input
-                type="text"
-                id="saldoInicial"
-                inputmode="numeric"
-                autocomplete="off"
-                placeholder="R$ 0,00"
-                required
-              />
-
-              <p class="aviso-modal" id="avisoModal">
-                Informe o saldo que você possui atualmente nessa conta.
-              </p>
-
-              <button type="submit" class="botao-adicionar">
-                Salvar conta
-              </button>
-
-              <p id="mensagemConta" role="status" aria-live="polite"></p>
-            </form>
-          </div>
-        </div>
-
-        <!-- MODAL DE CONFIRMAÇÃO DE SAÍDA -->
-
-        <div id="modalSaida" class="modal-saida-fundo oculto">
-          <div
-            class="modal-saida-caixa"
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="tituloSaida"
-          >
-            <div class="modal-saida-icone">↗</div>
-
-            <h2 id="tituloSaida">Sair da conta?</h2>
-
-            <p>
-              Tem certeza de que deseja encerrar sua sessão? Você precisará
-              entrar novamente para acessar seus dados.
-            </p>
-
-            <div class="modal-saida-botoes">
-              <button
-                type="button"
-                id="btnCancelarSaida"
-                class="botao-cancelar-saida"
-              >
-                Cancelar
-              </button>
-
-              <button
-                type="button"
-                id="btnConfirmarSaida"
-                class="botao-confirmar-saida"
-              >
-                Sim, sair
-              </button>
-            </div>
-          </div>
-        </div>
       </main>
     </div>
 
+    <!-- DIÁLOGO DE CADASTRO E EDIÇÃO -->
+    <dialog
+      id="modalConta"
+      class="dialogo dialogo-conta"
+      aria-labelledby="tituloModal"
+    >
+      <form id="formConta" class="dialogo-conteudo" novalidate>
+        <div class="dialogo-cabecalho">
+          <div>
+            <span class="sobretitulo">Dados financeiros</span>
+            <h2 id="tituloModal" class="dialogo-titulo">Cadastrar conta</h2>
+          </div>
+
+          <button
+            id="btnFecharModal"
+            class="dialogo-fechar"
+            type="button"
+            aria-label="Fechar janela"
+          >
+            &times;
+          </button>
+        </div>
+
+        <div class="campo">
+          <label for="nomeConta">Nome da conta</label>
+          <input
+            type="text"
+            id="nomeConta"
+            maxlength="100"
+            placeholder="Ex: Minha conta Nubank"
+            autocomplete="off"
+            aria-describedby="erroNomeConta"
+          />
+          <p class="campo-erro" id="erroNomeConta" hidden></p>
+        </div>
+
+        <div class="campo">
+          <label for="tipoConta">Tipo da conta</label>
+          <select id="tipoConta" aria-describedby="erroTipoConta">
+            <option value="">Selecione</option>
+            <option value="corrente">Conta corrente</option>
+            <option value="poupanca">Poupança</option>
+            <option value="dinheiro">Dinheiro em espécie</option>
+            <option value="investimento">Conta de investimento</option>
+            <option value="outro">Outro</option>
+          </select>
+          <p class="campo-erro" id="erroTipoConta" hidden></p>
+        </div>
+
+        <div class="campo">
+          <label for="instituicao">Banco ou instituição</label>
+          <input
+            type="text"
+            id="instituicao"
+            maxlength="100"
+            placeholder="Ex: Nubank, Caixa, Itaú..."
+            autocomplete="off"
+          />
+        </div>
+
+        <div class="campo">
+          <label for="saldoInicial">Saldo inicial (R$)</label>
+          <input
+            type="text"
+            id="saldoInicial"
+            inputmode="numeric"
+            autocomplete="off"
+            placeholder="R$ 0,00"
+            aria-describedby="avisoModal erroSaldoInicial"
+          />
+          <p class="campo-dica" id="avisoModal">
+            Informe o saldo que você possui atualmente nessa conta.
+          </p>
+          <p class="campo-erro" id="erroSaldoInicial" hidden></p>
+        </div>
+
+        <p id="erroFormConta" class="alerta alerta-erro" role="alert" hidden></p>
+
+        <div class="dialogo-acoes">
+          <button type="button" id="btnCancelarConta" class="btn btn-secundario">
+            Cancelar
+          </button>
+          <button type="submit" id="btnSalvarConta" class="btn btn-primario">
+            Salvar conta
+          </button>
+        </div>
+      </form>
+    </dialog>
+
+    <!-- DIÁLOGO DE CONFIRMAÇÃO DE SAÍDA -->
+    <dialog
+      id="modalSair"
+      class="dialogo dialogo-confirmacao"
+      aria-labelledby="tituloSaida"
+    >
+      <div class="dialogo-conteudo">
+        <img
+          class="dialogo-ilustracao"
+          src="assets/mascote/leon-logo.svg"
+          alt=""
+          aria-hidden="true"
+          width="52"
+          height="52"
+        />
+
+        <h2 id="tituloSaida" class="dialogo-titulo">Sair da sua conta?</h2>
+
+        <p class="dialogo-descricao">
+          Tem certeza de que deseja encerrar sua sessão? Você precisará entrar
+          novamente para acessar suas informações.
+        </p>
+
+        <p id="erroSair" class="alerta alerta-erro" role="alert" hidden></p>
+
+        <div class="dialogo-acoes">
+          <button type="button" id="btnCancelarSaida" class="btn btn-secundario">
+            Cancelar
+          </button>
+          <button type="button" id="btnConfirmarSaida" class="btn btn-perigo">
+            Sim, sair
+          </button>
+        </div>
+      </div>
+    </dialog>
+
     <script src="js/formatacao.js"></script>
     <script src="js/api.js"></script>
+    <script src="js/estados.js"></script>
+    <script src="js/dialogos.js"></script>
     <script src="js/shell.js"></script>
     <script src="contas.js"></script>
   </body>

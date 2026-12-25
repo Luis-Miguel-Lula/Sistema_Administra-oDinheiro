@@ -1,22 +1,55 @@
+/* =========================================================
+   Leon — Minhas contas
+   Usa MF.requisicao, MF.moedaBRL, MF.estados e MF.dialogos.
+   Sem alert()/confirm(): validação inline e diálogos acessíveis.
+   ========================================================= */
+
+const SKELETON_INLINE =
+  '<span class="skeleton skeleton-linha" aria-hidden="true"></span>';
+
 const listaContas = document.getElementById("listaContas");
+const estadoContas = document.getElementById("estadoContas");
+const statusPagina = document.getElementById("statusPagina");
+const alertaPagina = document.getElementById("alertaPagina");
+const saldoGeral = document.getElementById("saldoGeral");
+const quantidadeContas = document.getElementById("quantidadeContas");
+
 const modalConta = document.getElementById("modalConta");
 const formConta = document.getElementById("formConta");
-const mensagemConta = document.getElementById("mensagemConta");
+const btnNovaConta = document.getElementById("btnNovaConta");
+const tituloModal = document.getElementById("tituloModal");
+const btnSalvarConta = document.getElementById("btnSalvarConta");
+const btnFecharModal = document.getElementById("btnFecharModal");
+const btnCancelarConta = document.getElementById("btnCancelarConta");
+const avisoModal = document.getElementById("avisoModal");
+const erroFormConta = document.getElementById("erroFormConta");
+
+const campoNome = document.getElementById("nomeConta");
+const campoTipo = document.getElementById("tipoConta");
+const campoInstituicao = document.getElementById("instituicao");
 const campoSaldoInicial = document.getElementById("saldoInicial");
 
-const modalSaida = document.getElementById("modalSaida");
+const erroNome = document.getElementById("erroNomeConta");
+const erroTipo = document.getElementById("erroTipoConta");
+const erroSaldo = document.getElementById("erroSaldoInicial");
+
+const modalSair = document.getElementById("modalSair");
+const btnSair = document.getElementById("btnSair");
 const btnCancelarSaida = document.getElementById("btnCancelarSaida");
 const btnConfirmarSaida = document.getElementById("btnConfirmarSaida");
+const erroSair = document.getElementById("erroSair");
+
+const TIPOS = {
+  corrente: "Conta corrente",
+  poupanca: "Poupança",
+  dinheiro: "Dinheiro em espécie",
+  investimento: "Conta de investimento",
+  outro: "Outro",
+};
 
 let contas = [];
 let contaEditando = null;
-
-const dinheiro = (valor) => {
-  return Number(valor).toLocaleString("pt-BR", {
-    style: "currency",
-    currency: "BRL",
-  });
-};
+let carregandoContas = false;
 
 // MÁSCARA MONETÁRIA
 
@@ -27,22 +60,8 @@ function formatarEntradaMoeda(valor) {
     return "";
   }
 
-  return dinheiro(Number(digitos) / 100);
+  return MF.moedaBRL(Number(digitos) / 100);
 }
-
-// CONVERTER VALOR FORMATADO PARA NÚMERO
-
-function converterMoedaParaNumero(valor) {
-  const digitos = String(valor).replace(/\D/g, "");
-
-  if (!digitos) {
-    return 0;
-  }
-
-  return Number(digitos) / 100;
-}
-
-// FORMATAR VALOR EXISTENTE
 
 function formatarValorExistente(valor) {
   const numero = Number(valor);
@@ -56,386 +75,543 @@ function formatarValorExistente(valor) {
   return formatarEntradaMoeda(String(centavos));
 }
 
-// APLICAR MÁSCARA AO DIGITAR
-
-campoSaldoInicial.addEventListener("input", (event) => {
-  event.target.value = formatarEntradaMoeda(event.target.value);
+campoSaldoInicial.addEventListener("input", (evento) => {
+  evento.target.value = formatarEntradaMoeda(evento.target.value);
+  limparErroCampo(campoSaldoInicial, erroSaldo);
 });
 
-const tipos = {
-  corrente: "Conta corrente",
-  poupanca: "Poupança",
-  dinheiro: "Dinheiro em espécie",
-  investimento: "Conta de investimento",
-  outro: "Outro",
-};
+// FEEDBACK DA PÁGINA
 
-const icones = {
-  corrente: "🏦",
-  poupanca: "🐖",
-  dinheiro: "💵",
-  investimento: "📈",
-  outro: "💳",
-};
-
-// REQUISIÇÕES À API
-
-async function requisicao(url, opcoes = {}) {
-  const resposta = await fetch(url, {
-    credentials: "same-origin",
-    ...opcoes,
-    headers: {
-      ...(opcoes.headers || {}),
-    },
-  });
-
-  const dados = await resposta.json();
-
-  if (resposta.status === 401) {
-    window.location.href = "/";
-    throw new Error("Sessão encerrada.");
+function mostrarStatus(mensagem) {
+  if (!statusPagina) {
+    return;
   }
 
-  if (!resposta.ok) {
-    throw new Error(dados.erro || "Ocorreu um erro.");
-  }
-
-  return dados;
+  statusPagina.textContent = mensagem;
+  statusPagina.hidden = false;
 }
 
-// CARREGAR USUÁRIO
+function limparAlerta() {
+  if (!alertaPagina) {
+    return;
+  }
 
-async function carregarUsuario() {
-  const resposta = await requisicao("/api/auth/me");
+  alertaPagina.replaceChildren();
+  alertaPagina.hidden = true;
+}
 
-  const usuario = resposta.usuario;
+function mostrarAlerta(mensagem, opcoes = {}) {
+  if (!alertaPagina) {
+    return;
+  }
 
-  document.getElementById("nomeUsuario").textContent = usuario.nome;
+  alertaPagina.replaceChildren();
+  const texto = document.createElement("span");
+  texto.textContent = mensagem;
+  alertaPagina.appendChild(texto);
 
-  document.getElementById("avatarUsuario").textContent = usuario.nome
-    .charAt(0)
-    .toUpperCase();
+  if (opcoes.href && opcoes.rotulo) {
+    const link = document.createElement("a");
+    link.href = opcoes.href;
+    link.textContent = opcoes.rotulo;
+    link.className = "alerta-link";
+    alertaPagina.appendChild(link);
+  }
+
+  alertaPagina.hidden = false;
+}
+
+// VALIDAÇÃO INLINE
+
+function definirErroCampo(campo, elementoErro, mensagem) {
+  if (mensagem) {
+    campo.setAttribute("aria-invalid", "true");
+    elementoErro.textContent = mensagem;
+    elementoErro.hidden = false;
+    return;
+  }
+
+  campo.removeAttribute("aria-invalid");
+  elementoErro.textContent = "";
+  elementoErro.hidden = true;
+}
+
+function limparErroCampo(campo, elementoErro) {
+  definirErroCampo(campo, elementoErro, "");
+}
+
+function limparErrosConta() {
+  limparErroCampo(campoNome, erroNome);
+  limparErroCampo(campoTipo, erroTipo);
+  limparErroCampo(campoSaldoInicial, erroSaldo);
+
+  if (erroFormConta) {
+    erroFormConta.textContent = "";
+    erroFormConta.hidden = true;
+  }
+}
+
+function limparFormularioConta() {
+  formConta.reset();
+  limparErrosConta();
+  campoSaldoInicial.disabled = false;
+  contaEditando = null;
 }
 
 // LISTAR CONTAS
 
-async function carregarContas() {
-  try {
-    contas = await requisicao("/api/contas");
+function mostrarCarregandoContas() {
+  limparAlerta();
 
-    renderizarContas();
-  } catch (erro) {
-    listaContas.textContent = erro.message;
+  if (estadoContas) {
+    estadoContas.hidden = true;
+    estadoContas.replaceChildren();
+  }
+
+  if (listaContas) {
+    listaContas.hidden = false;
+    listaContas.setAttribute("aria-busy", "true");
+    listaContas.innerHTML = MF.skeleton({
+      linhas: 3,
+      rotulo: "Carregando contas",
+    });
+  }
+
+  if (saldoGeral) {
+    saldoGeral.innerHTML = SKELETON_INLINE;
+    saldoGeral.setAttribute("aria-busy", "true");
+  }
+
+  if (quantidadeContas) {
+    quantidadeContas.innerHTML = SKELETON_INLINE;
+    quantidadeContas.setAttribute("aria-busy", "true");
   }
 }
 
-// MOSTRAR CONTAS
+function mostrarErroContas() {
+  if (listaContas) {
+    listaContas.hidden = true;
+    listaContas.removeAttribute("aria-busy");
+  }
 
-function renderizarContas() {
-  listaContas.replaceChildren();
+  if (saldoGeral) {
+    saldoGeral.textContent = "—";
+    saldoGeral.removeAttribute("aria-busy");
+  }
 
-  const ativas = contas.filter((conta) => conta.status === "ativa");
+  if (quantidadeContas) {
+    quantidadeContas.textContent = "—";
+    quantidadeContas.removeAttribute("aria-busy");
+  }
 
-  const saldoGeral = ativas.reduce(
-    (total, conta) => total + Number(conta.saldo_atual),
-    0,
-  );
-
-  document.getElementById("saldoGeral").textContent = dinheiro(saldoGeral);
-
-  document.getElementById("quantidadeContas").textContent = ativas.length;
-
-  if (contas.length === 0) {
-    const aviso = document.createElement("p");
-    aviso.textContent = "Você ainda não possui contas cadastradas.";
-    listaContas.appendChild(aviso);
+  if (!estadoContas) {
     return;
   }
 
-  contas.forEach((conta) => {
-    const card = document.createElement("article");
-
-    card.className = "conta-card";
-
-    if (conta.status === "inativa") {
-      card.classList.add("inativa");
-    }
-
-    const topo = document.createElement("div");
-    topo.className = "conta-topo";
-
-    const icone = document.createElement("div");
-    icone.className = "conta-icone";
-    icone.textContent = icones[conta.tipo] || "💳";
-
-    const status = document.createElement("span");
-    status.className = "status-conta";
-
-    if (conta.status === "inativa") {
-      status.classList.add("inativa");
-      status.textContent = "Inativa";
-    } else {
-      status.textContent = "Ativa";
-    }
-
-    topo.append(icone, status);
-
-    const tipo = document.createElement("p");
-    tipo.className = "conta-tipo";
-    tipo.textContent = tipos[conta.tipo] || conta.tipo;
-
-    const nome = document.createElement("h3");
-    nome.textContent = conta.nome;
-
-    const instituicao = document.createElement("p");
-    instituicao.className = "conta-instituicao";
-    instituicao.textContent = conta.instituicao || "Sem instituição";
-
-    const saldo = document.createElement("div");
-    saldo.className = "conta-saldo";
-
-    const legenda = document.createElement("span");
-    legenda.textContent = "Saldo atual";
-
-    const valor = document.createElement("h2");
-    valor.textContent = dinheiro(conta.saldo_atual);
-
-    saldo.append(legenda, valor);
-
-    card.append(topo, tipo, nome, instituicao, saldo);
-
-    if (conta.status === "ativa") {
-      const acoes = document.createElement("div");
-      acoes.className = "conta-acoes";
-
-      const editar = document.createElement("button");
-      editar.textContent = "Editar";
-
-      editar.addEventListener("click", () => {
-        abrirEdicao(conta.id_conta);
-      });
-
-      const desativar = document.createElement("button");
-      desativar.textContent = "Desativar";
-      desativar.className = "desativar";
-
-      desativar.addEventListener("click", () => {
-        desativarConta(conta.id_conta);
-      });
-
-      acoes.append(editar, desativar);
-      card.appendChild(acoes);
-    }
-
-    listaContas.appendChild(card);
+  estadoContas.hidden = false;
+  estadoContas.innerHTML = MF.estadoErro({
+    titulo: "Não consegui carregar suas contas agora.",
+    descricao: "Verifique sua conexão — seus dados continuam em segurança.",
+    aoTentarNovamente: carregarContas,
   });
 }
 
-// ABRIR MODAL DE CADASTRO
+function criarCartaoConta(conta) {
+  const inativa = conta.status === "inativa";
+  const cartao = document.createElement("article");
+  cartao.className = "conta-card";
+  if (inativa) {
+    cartao.classList.add("inativa");
+  }
 
-document.getElementById("btnNovaConta").addEventListener("click", () => {
-  contaEditando = null;
+  const topo = document.createElement("div");
+  topo.className = "conta-topo";
 
-  formConta.reset();
+  const icone = document.createElement("span");
+  icone.className = "conta-icone";
+  icone.setAttribute("aria-hidden", "true");
 
-  document.getElementById("tituloModal").textContent = "Cadastrar conta";
+  const status = document.createElement("span");
+  status.className = inativa ? "badge badge-neutro" : "badge badge-sucesso";
+  status.textContent = inativa ? "Inativa" : "Ativa";
 
-  campoSaldoInicial.disabled = false;
+  topo.append(icone, status);
 
-  document.getElementById("avisoModal").textContent =
-    "Informe o saldo que você possui nessa conta.";
+  const tipo = document.createElement("p");
+  tipo.className = "conta-tipo";
+  tipo.textContent = TIPOS[conta.tipo] || conta.tipo || "Conta";
 
-  mensagemConta.textContent = "";
-  mensagemConta.className = "";
+  const nome = document.createElement("h3");
+  nome.textContent = conta.nome || "Conta";
 
-  modalConta.classList.remove("oculto");
-});
+  const instituicao = document.createElement("p");
+  instituicao.className = "conta-instituicao";
+  instituicao.textContent = conta.instituicao || "Sem instituição";
 
-// ABRIR MODAL DE EDIÇÃO
+  const saldo = document.createElement("div");
+  saldo.className = "conta-saldo";
 
-function abrirEdicao(id) {
-  const conta = contas.find((item) => item.id_conta === id);
+  const legenda = document.createElement("span");
+  legenda.textContent = "Saldo atual";
 
-  if (!conta) return;
+  const valor = document.createElement("strong");
+  valor.textContent = MF.moedaBRL(conta.saldo_atual);
 
-  contaEditando = id;
+  saldo.append(legenda, valor);
 
-  document.getElementById("tituloModal").textContent = "Editar conta";
+  cartao.append(topo, tipo, nome, instituicao, saldo);
 
-  document.getElementById("nomeConta").value = conta.nome;
+  if (!inativa) {
+    const acoes = document.createElement("div");
+    acoes.className = "conta-acoes";
 
-  document.getElementById("tipoConta").value = conta.tipo;
+    const editar = document.createElement("button");
+    editar.type = "button";
+    editar.className = "btn btn-secundario btn-pequeno";
+    editar.textContent = "Editar";
+    editar.addEventListener("click", () => abrirEdicao(conta.id_conta));
 
-  document.getElementById("instituicao").value = conta.instituicao || "";
+    const desativar = document.createElement("button");
+    desativar.type = "button";
+    desativar.className =
+      "btn btn-secundario btn-pequeno conta-btn-desativar";
+    desativar.textContent = "Desativar";
+    desativar.addEventListener("click", () =>
+      desativarConta(conta.id_conta),
+    );
 
-  // O saldo inicial não deve ser alterado pela edição.
-  campoSaldoInicial.value = formatarValorExistente(conta.saldo_inicial);
+    acoes.append(editar, desativar);
+    cartao.appendChild(acoes);
+  }
 
-  campoSaldoInicial.disabled = true;
-
-  document.getElementById("avisoModal").textContent =
-    "O saldo inicial não pode ser alterado por esta tela.";
-
-  mensagemConta.textContent = "";
-  mensagemConta.className = "";
-
-  modalConta.classList.remove("oculto");
+  return cartao;
 }
 
-// FECHAR MODAL DE CADASTRO
+function renderizarContas() {
+  const ativas = contas.filter((conta) => conta.status === "ativa");
+  const saldoTotal = ativas.reduce(
+    (total, conta) => total + Number(conta.saldo_atual || 0),
+    0,
+  );
 
-function fecharModal() {
-  modalConta.classList.add("oculto");
-  formConta.reset();
-  campoSaldoInicial.disabled = false;
-  contaEditando = null;
+  if (saldoGeral) {
+    saldoGeral.textContent = MF.moedaBRL(saldoTotal);
+    saldoGeral.removeAttribute("aria-busy");
+  }
+
+  if (quantidadeContas) {
+    quantidadeContas.textContent = String(ativas.length);
+    quantidadeContas.removeAttribute("aria-busy");
+  }
+
+  if (listaContas) {
+    listaContas.replaceChildren();
+    listaContas.removeAttribute("aria-busy");
+  }
+
+  if (!listaContas || !estadoContas) {
+    return;
+  }
+
+  if (contas.length === 0) {
+    listaContas.hidden = true;
+    estadoContas.hidden = false;
+    estadoContas.innerHTML = MF.estadoVazio({
+      titulo: "Nenhuma conta por aqui ainda.",
+      descricao:
+        "Cadastre sua primeira conta e eu mostro como seus saldos ficam.",
+      acao: {
+        rotulo: "Cadastrar conta",
+        aoClicar: () => abrirNovaConta(),
+      },
+    });
+    return;
+  }
+
+  estadoContas.hidden = true;
+  estadoContas.replaceChildren();
+  listaContas.hidden = false;
+
+  contas.forEach((conta) => {
+    listaContas.appendChild(criarCartaoConta(conta));
+  });
 }
 
-document
-  .getElementById("btnFecharModal")
-  .addEventListener("click", fecharModal);
+async function carregarContas() {
+  if (carregandoContas) {
+    return;
+  }
 
-// SALVAR CONTA
+  carregandoContas = true;
+  mostrarCarregandoContas();
 
-formConta.addEventListener("submit", async (event) => {
-  event.preventDefault();
-
-  const dados = {
-    nome: document.getElementById("nomeConta").value,
-    tipo: document.getElementById("tipoConta").value,
-    instituicao: document.getElementById("instituicao").value,
-  };
-
-  if (!contaEditando) {
-    const saldoNumerico = converterMoedaParaNumero(campoSaldoInicial.value);
-
-    if (!Number.isFinite(saldoNumerico) || saldoNumerico < 0) {
-      mensagemConta.className = "erro";
-      mensagemConta.textContent = "Informe um saldo inicial válido.";
+  try {
+    const dados = await MF.requisicao("/api/contas");
+    contas = Array.isArray(dados) ? dados : [];
+    renderizarContas();
+  } catch (erro) {
+    if (erro && erro.status === 401) {
       return;
     }
 
-    dados.saldo_inicial = saldoNumerico;
+    mostrarErroContas();
+  } finally {
+    carregandoContas = false;
+  }
+}
+
+// DIÁLOGO DE CADASTRO E EDIÇÃO
+
+function abrirNovaConta() {
+  limparAlerta();
+  contaEditando = null;
+  formConta.reset();
+  limparErrosConta();
+
+  tituloModal.textContent = "Cadastrar conta";
+  campoSaldoInicial.disabled = false;
+  avisoModal.textContent =
+    "Informe o saldo que você possui atualmente nessa conta.";
+
+  MF.abrirDialogo(modalConta, { focoInicial: "#nomeConta" });
+}
+
+function abrirEdicao(id) {
+  const conta = contas.find(
+    (item) => Number(item.id_conta) === Number(id),
+  );
+
+  if (!conta) {
+    return;
   }
 
-  try {
-    let resultado;
+  limparAlerta();
+  contaEditando = id;
+  formConta.reset();
+  limparErrosConta();
 
-    if (contaEditando) {
-      resultado = await requisicao(`/api/contas/${contaEditando}`, {
-        method: "PUT",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify(dados),
-      });
+  tituloModal.textContent = "Editar conta";
+  campoNome.value = conta.nome || "";
+  campoTipo.value = conta.tipo || "";
+  campoInstituicao.value = conta.instituicao || "";
+
+  // O saldo inicial não pode ser alterado pela edição.
+  campoSaldoInicial.value = formatarValorExistente(conta.saldo_inicial);
+  campoSaldoInicial.disabled = true;
+  avisoModal.textContent =
+    "O saldo inicial não pode ser alterado por esta tela.";
+
+  MF.abrirDialogo(modalConta, { focoInicial: "#nomeConta" });
+}
+
+function fecharModalConta() {
+  MF.fecharDialogo(modalConta);
+}
+
+btnNovaConta.addEventListener("click", abrirNovaConta);
+btnFecharModal.addEventListener("click", fecharModalConta);
+btnCancelarConta.addEventListener("click", fecharModalConta);
+
+modalConta.addEventListener("click", (evento) => {
+  if (evento.target === modalConta) {
+    fecharModalConta();
+  }
+});
+
+modalConta.addEventListener("close", () => {
+  limparFormularioConta();
+});
+
+campoNome.addEventListener("input", () =>
+  limparErroCampo(campoNome, erroNome),
+);
+campoTipo.addEventListener("change", () =>
+  limparErroCampo(campoTipo, erroTipo),
+);
+
+// SALVAR CONTA
+
+formConta.addEventListener("submit", async (evento) => {
+  evento.preventDefault();
+
+  limparErrosConta();
+
+  const dados = {
+    nome: campoNome.value.trim(),
+    tipo: campoTipo.value,
+    instituicao: campoInstituicao.value.trim(),
+  };
+
+  let primeiroInvalido = null;
+
+  if (!dados.nome) {
+    definirErroCampo(
+      campoNome,
+      erroNome,
+      "Dê um nome para a conta para reconhecê-la depois.",
+    );
+    primeiroInvalido = primeiroInvalido || campoNome;
+  }
+
+  if (!TIPOS[dados.tipo]) {
+    definirErroCampo(campoTipo, erroTipo, "Selecione o tipo da conta.");
+    primeiroInvalido = primeiroInvalido || campoTipo;
+  }
+
+  if (!contaEditando) {
+    const saldoTexto = campoSaldoInicial.value.trim();
+    const saldoNumerico = MF.numeroMonetario(saldoTexto);
+
+    if (!saldoTexto) {
+      definirErroCampo(
+        campoSaldoInicial,
+        erroSaldo,
+        "Informe o saldo inicial (pode ser R$ 0,00).",
+      );
+      primeiroInvalido = primeiroInvalido || campoSaldoInicial;
+    } else if (!Number.isFinite(saldoNumerico) || saldoNumerico < 0) {
+      definirErroCampo(
+        campoSaldoInicial,
+        erroSaldo,
+        "Informe um saldo inicial válido.",
+      );
+      primeiroInvalido = primeiroInvalido || campoSaldoInicial;
     } else {
-      resultado = await requisicao("/api/contas", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify(dados),
-      });
+      dados.saldo_inicial = saldoNumerico;
+    }
+  }
+
+  if (primeiroInvalido) {
+    primeiroInvalido.focus();
+    return;
+  }
+
+  btnSalvarConta.disabled = true;
+  btnSalvarConta.setAttribute("aria-busy", "true");
+
+  try {
+    const resultado = await MF.requisicao(
+      contaEditando ? `/api/contas/${contaEditando}` : "/api/contas",
+      {
+        method: contaEditando ? "PUT" : "POST",
+        body: dados,
+      },
+    );
+
+    const mensagem =
+      resultado && resultado.mensagem
+        ? resultado.mensagem
+        : contaEditando
+          ? "Conta atualizada."
+          : "Conta cadastrada.";
+
+    fecharModalConta();
+    mostrarStatus(mensagem);
+    await carregarContas();
+  } catch (erro) {
+    if (erro && erro.status === 401) {
+      return;
     }
 
-    mensagemConta.className = "";
-    mensagemConta.textContent = resultado.mensagem;
+    const mensagem =
+      erro && erro.status && erro.status < 500 && erro.message
+        ? erro.message
+        : "Não consegui salvar sua conta agora. Seus dados continuam aqui — tente novamente.";
 
-    await carregarContas();
-
-    setTimeout(fecharModal, 700);
-  } catch (erro) {
-    mensagemConta.className = "erro";
-    mensagemConta.textContent = erro.message;
+    erroFormConta.textContent = mensagem;
+    erroFormConta.hidden = false;
+  } finally {
+    btnSalvarConta.disabled = false;
+    btnSalvarConta.removeAttribute("aria-busy");
   }
 });
 
 // DESATIVAR CONTA
 
 async function desativarConta(id) {
-  const confirmar = confirm(
-    "Deseja realmente desativar esta conta? O histórico será preservado.",
-  );
+  limparAlerta();
 
-  if (!confirmar) return;
+  const confirmado = await MF.confirmarAcao({
+    titulo: "Desativar esta conta?",
+    descricao:
+      "O histórico será preservado e a conta deixa de contar no saldo total.",
+    rotuloConfirmar: "Sim, desativar",
+    rotuloCancelar: "Cancelar",
+  });
+
+  if (!confirmado) {
+    return;
+  }
 
   try {
-    const resultado = await requisicao(`/api/contas/${id}/desativar`, {
+    const resultado = await MF.requisicao(`/api/contas/${id}/desativar`, {
       method: "PATCH",
     });
 
-    alert(resultado.mensagem);
-
+    mostrarStatus(
+      resultado && resultado.mensagem
+        ? resultado.mensagem
+        : "Conta desativada com sucesso!",
+    );
     await carregarContas();
   } catch (erro) {
-    alert(erro.message);
+    if (erro && erro.status === 401) {
+      return;
+    }
+
+    mostrarAlerta(
+      "Não consegui desativar essa conta agora. Tente novamente.",
+    );
   }
 }
 
-// SAIR DA CONTA COM CONFIRMAÇÃO
+// SAIR DA CONTA
 
-// Abrir confirmação
-
-document.getElementById("btnSair").addEventListener("click", () => {
-  modalSaida.classList.remove("oculto");
-});
-
-// Cancelar saída
-
-btnCancelarSaida.addEventListener("click", () => {
-  modalSaida.classList.add("oculto");
-});
-
-// Fechar clicando fora da caixa
-
-modalSaida.addEventListener("click", (event) => {
-  if (event.target === modalSaida) {
-    modalSaida.classList.add("oculto");
-  }
-});
-
-// Fechar pressionando ESC
-
-document.addEventListener("keydown", (event) => {
-  if (event.key === "Escape") {
-    modalSaida.classList.add("oculto");
-  }
-});
-
-// Confirmar saída
-
-btnConfirmarSaida.addEventListener("click", async () => {
-  btnConfirmarSaida.disabled = true;
-  btnConfirmarSaida.textContent = "Saindo...";
-
-  try {
-    await requisicao("/api/auth/logout", {
-      method: "POST",
-    });
-
-    window.location.replace("/");
-  } catch (erro) {
-    alert(erro.message);
-
+if (btnSair && modalSair) {
+  btnSair.addEventListener("click", () => {
+    erroSair.textContent = "";
+    erroSair.hidden = true;
     btnConfirmarSaida.disabled = false;
     btnConfirmarSaida.textContent = "Sim, sair";
-  }
-});
+    btnConfirmarSaida.removeAttribute("aria-busy");
+
+    MF.abrirDialogo(modalSair, { focoInicial: "#btnCancelarSaida" });
+  });
+
+  btnCancelarSaida.addEventListener("click", () => {
+    MF.fecharDialogo(modalSair);
+  });
+
+  modalSair.addEventListener("click", (evento) => {
+    if (evento.target === modalSair) {
+      MF.fecharDialogo(modalSair);
+    }
+  });
+
+  btnConfirmarSaida.addEventListener("click", async () => {
+    btnConfirmarSaida.disabled = true;
+    btnConfirmarSaida.setAttribute("aria-busy", "true");
+    btnConfirmarSaida.textContent = "Saindo...";
+    erroSair.hidden = true;
+
+    try {
+      await MF.requisicao("/api/auth/logout", { method: "POST" });
+      window.location.replace("/");
+    } catch (erro) {
+      if (erro && erro.status === 401) {
+        return;
+      }
+
+      erroSair.textContent =
+        "Não foi possível encerrar a sessão. Tente novamente.";
+      erroSair.hidden = false;
+      btnConfirmarSaida.disabled = false;
+      btnConfirmarSaida.removeAttribute("aria-busy");
+      btnConfirmarSaida.textContent = "Sim, sair";
+    }
+  });
+}
 
 // INICIAR
 
-async function iniciarPagina() {
-  try {
-    await carregarUsuario();
-    await carregarContas();
-  } catch (erro) {
-    console.error(erro);
-
-    if (erro.message !== "Sessão encerrada.") {
-      alert("Não foi possível carregar a página.");
-    }
-  }
-}
-
-iniciarPagina();
+carregarContas();

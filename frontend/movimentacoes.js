@@ -1,48 +1,90 @@
+/* =========================================================
+   Leon — Movimentações
+   Usa MF.requisicao, MF.moedaBRL, MF.dataBR, MF.numeroMonetario,
+   MF.estados e MF.dialogos. Sem alert()/confirm().
+   ========================================================= */
+
 const $ = (id) => document.getElementById(id);
+
+const SKELETON_INLINE =
+  '<span class="skeleton skeleton-linha" aria-hidden="true"></span>';
+
+const statusPagina = $("statusPagina");
+const alertaPagina = $("alertaPagina");
+const estadoMovimentacoes = $("estadoMovimentacoes");
+const tabelaWrap = $("tabelaWrap");
+const tabelaMovimentacoes = $("tabelaMovimentacoes");
+const totalReceitas = $("totalReceitas");
+const totalDespesas = $("totalDespesas");
+const resultado = $("resultado");
+
+const formMovimentacao = $("formMovimentacao");
+const modalMovimentacao = $("modalMovimentacao");
+const tituloModal = $("tituloModal");
+const btnSalvarMov = $("btnSalvarMov");
+const btnCancelarMov = $("btnCancelarMov");
+const fecharModalBtn = $("fecharModal");
+const erroFormMov = $("erroFormMov");
+
+const campoDescricao = $("descricao");
+const campoTipo = $("tipo");
+const campoValor = $("valor");
+const campoConta = $("conta");
+const campoCategoria = $("categoria");
+const campoFonte = $("campoFonte");
+const campoFonteRenda = $("fonteRenda");
+const campoDataLancamento = $("dataLancamento");
+const campoDataVencimento = $("dataVencimento");
+const campoStatus = $("status");
+const campoPagamento = $("campoPagamento");
+const campoDataPagamento = $("dataPagamento");
+const campoObservacao = $("observacao");
+
+const erroDescricao = $("erroDescricao");
+const erroValor = $("erroValor");
+const erroConta = $("erroConta");
+const erroDataLancamento = $("erroDataLancamento");
+
+const filtroTipo = $("filtroTipo");
+const filtroStatus = $("filtroStatus");
+
+const modalSair = $("modalSair");
+const btnSair = $("btnSair");
+const btnCancelarSaida = $("btnCancelarSaida");
+const btnConfirmarSaida = $("btnConfirmarSaida");
+const erroSair = $("erroSair");
 
 let contas = [];
 let categorias = [];
 let fontes = [];
 let movimentacoes = [];
 let editando = null;
-
-const dinheiro = (valor) =>
-  Number(valor).toLocaleString("pt-BR", {
-    style: "currency",
-    currency: "BRL",
-  });
+let carregandoTudo = false;
+let carregandoLista = false;
 
 // MÁSCARA MONETÁRIA
 
 function formatarEntradaMoeda(valor) {
   const digitos = String(valor).replace(/\D/g, "").slice(0, 14);
 
-  if (!digitos) return "";
+  if (!digitos) {
+    return "";
+  }
 
-  return dinheiro(Number(digitos) / 100);
-}
-
-function converterMoedaParaNumero(valor) {
-  const digitos = String(valor).replace(/\D/g, "");
-
-  if (!digitos) return 0;
-
-  return Number(digitos) / 100;
+  return MF.moedaBRL(Number(digitos) / 100);
 }
 
 function formatarValorExistente(valor) {
   const numero = Number(valor);
 
-  if (!Number.isFinite(numero)) return "";
+  if (!Number.isFinite(numero)) {
+    return "";
+  }
 
   const centavos = Math.round(numero * 100);
 
   return formatarEntradaMoeda(String(centavos));
 }
-
-$("valor").addEventListener("input", (event) => {
-  event.target.value = formatarEntradaMoeda(event.target.value);
-});
 
 // DATA
 
@@ -55,508 +97,840 @@ function dataAtual() {
   return `${ano}-${mes}-${dia}`;
 }
 
-function formatarData(data) {
-  if (!data) return "-";
+// FEEDBACK DA PÁGINA
 
-  const texto =
-    typeof data === "string"
-      ? data.slice(0, 10)
-      : data.toISOString().slice(0, 10);
-
-  const [ano, mes, dia] = texto.split("-");
-
-  return `${dia}/${mes}/${ano}`;
-}
-
-// API
-
-async function api(url, opcoes = {}) {
-  const resposta = await fetch(url, {
-    credentials: "same-origin",
-    ...opcoes,
-    headers: {
-      ...(opcoes.headers || {}),
-    },
-  });
-
-  const dados = await resposta.json();
-
-  if (resposta.status === 401) {
-    window.location.href = "/";
-    throw new Error("Sessão encerrada.");
+function mostrarStatus(mensagem) {
+  if (!statusPagina) {
+    return;
   }
 
-  if (!resposta.ok) {
-    throw new Error(dados.erro || "Erro na operação.");
+  statusPagina.textContent = mensagem;
+  statusPagina.hidden = false;
+}
+
+function limparAlerta() {
+  if (!alertaPagina) {
+    return;
   }
 
-  return dados;
+  alertaPagina.replaceChildren();
+  alertaPagina.hidden = true;
 }
 
-// CARREGAR USUÁRIO
+function mostrarAlerta(mensagem, opcoes = {}) {
+  if (!alertaPagina) {
+    return;
+  }
 
-async function carregarUsuario() {
-  const dados = await api("/api/auth/me");
+  alertaPagina.replaceChildren();
+  const texto = document.createElement("span");
+  texto.textContent = mensagem;
+  alertaPagina.appendChild(texto);
 
-  $("nomeUsuario").textContent = dados.usuario.nome;
-  $("avatarUsuario").textContent = dados.usuario.nome.charAt(0).toUpperCase();
+  if (opcoes.href && opcoes.rotulo) {
+    const link = document.createElement("a");
+    link.href = opcoes.href;
+    link.textContent = opcoes.rotulo;
+    link.className = "alerta-link";
+    alertaPagina.appendChild(link);
+  }
+
+  alertaPagina.hidden = false;
 }
 
-// CARREGAR DADOS AUXILIARES
+// VALIDAÇÃO INLINE
 
-async function carregarDadosAuxiliares() {
-  const [listaContas, listaCategorias, listaFontes] = await Promise.all([
-    api("/api/contas"),
-    api("/api/lancamentos/categorias"),
-    api("/api/lancamentos/fontes-renda"),
-  ]);
+function definirErroCampo(campo, elementoErro, mensagem) {
+  if (mensagem) {
+    campo.setAttribute("aria-invalid", "true");
+    elementoErro.textContent = mensagem;
+    elementoErro.hidden = false;
+    return;
+  }
 
-  contas = listaContas.filter((c) => c.status === "ativa");
-  categorias = listaCategorias;
-  fontes = listaFontes;
+  campo.removeAttribute("aria-invalid");
+  elementoErro.textContent = "";
+  elementoErro.hidden = true;
+}
 
-  $("conta").replaceChildren();
+function limparErroCampo(campo, elementoErro) {
+  definirErroCampo(campo, elementoErro, "");
+}
 
-  const opcaoConta = document.createElement("option");
-  opcaoConta.value = "";
-  opcaoConta.textContent = "Selecione uma conta";
-  $("conta").appendChild(opcaoConta);
+function limparErrosMov() {
+  limparErroCampo(campoDescricao, erroDescricao);
+  limparErroCampo(campoValor, erroValor);
+  limparErroCampo(campoConta, erroConta);
+  limparErroCampo(campoDataLancamento, erroDataLancamento);
+
+  if (erroFormMov) {
+    erroFormMov.textContent = "";
+    erroFormMov.hidden = true;
+  }
+}
+
+// DADOS AUXILIARES
+
+function preencherSelectContas() {
+  campoConta.replaceChildren();
+
+  const opcaoInicial = document.createElement("option");
+  opcaoInicial.value = "";
+  opcaoInicial.textContent = "Selecione uma conta";
+  campoConta.appendChild(opcaoInicial);
 
   contas.forEach((conta) => {
-    const option = document.createElement("option");
-    option.value = conta.id_conta;
-    option.textContent = conta.nome;
-    $("conta").appendChild(option);
+    const opcao = document.createElement("option");
+    opcao.value = String(conta.id_conta);
+    opcao.textContent = conta.nome;
+    campoConta.appendChild(opcao);
   });
-
-  atualizarCategorias();
-  atualizarFontes();
 }
 
-// ATUALIZAR CATEGORIAS
-
 function atualizarCategorias() {
-  $("categoria").replaceChildren();
+  campoCategoria.replaceChildren();
 
   const opcao = document.createElement("option");
   opcao.value = "";
   opcao.textContent = "Sem categoria";
-  $("categoria").appendChild(opcao);
+  campoCategoria.appendChild(opcao);
+
+  const tipoSelecionado = campoTipo.value;
 
   categorias
-    .filter((c) => c.tipo === $("tipo").value)
+    .filter((categoria) => categoria.tipo === tipoSelecionado)
     .forEach((categoria) => {
-      const option = document.createElement("option");
-      option.value = categoria.id_categoria;
-      option.textContent = categoria.nome;
-      $("categoria").appendChild(option);
+      const item = document.createElement("option");
+      item.value = String(categoria.id_categoria);
+      item.textContent = categoria.nome;
+      campoCategoria.appendChild(item);
     });
 }
 
-// ATUALIZAR FONTES
-
 function atualizarFontes() {
-  const campo = $("campoFonte");
+  const ehReceita = campoTipo.value === "receita";
+  campoFonte.hidden = !ehReceita;
 
-  campo.style.display = $("tipo").value === "receita" ? "block" : "none";
-
-  $("fonteRenda").replaceChildren();
+  campoFonteRenda.replaceChildren();
 
   const opcao = document.createElement("option");
   opcao.value = "";
   opcao.textContent = "Não informada";
-  $("fonteRenda").appendChild(opcao);
+  campoFonteRenda.appendChild(opcao);
+
+  if (!ehReceita) {
+    return;
+  }
 
   fontes.forEach((fonte) => {
-    const option = document.createElement("option");
-    option.value = fonte.id_fonte_renda;
-    option.textContent = fonte.nome;
-    $("fonteRenda").appendChild(option);
+    const item = document.createElement("option");
+    item.value = String(fonte.id_fonte_renda);
+    item.textContent = fonte.nome;
+    campoFonteRenda.appendChild(item);
   });
 }
 
-// PAGAMENTO
-
 function atualizarPagamento() {
-  const pago = $("status").value === "pago";
+  const pago = campoStatus.value === "pago";
+  campoPagamento.hidden = !pago;
 
-  $("campoPagamento").style.display = pago ? "block" : "none";
-
-  if (pago && !$("dataPagamento").value) {
-    $("dataPagamento").value = $("dataLancamento").value;
+  if (pago && !campoDataPagamento.value) {
+    campoDataPagamento.value = campoDataLancamento.value;
   }
 }
 
-// LISTAR MOVIMENTAÇÕES
+async function carregarDadosAuxiliares() {
+  const [listaContas, listaCategorias, listaFontes] = await Promise.all([
+    MF.requisicao("/api/contas"),
+    MF.requisicao("/api/lancamentos/categorias"),
+    MF.requisicao("/api/lancamentos/fontes-renda"),
+  ]);
 
-async function carregarMovimentacoes() {
-  const parametros = new URLSearchParams();
+  contas = Array.isArray(listaContas)
+    ? listaContas.filter((conta) => conta.status === "ativa")
+    : [];
+  categorias = Array.isArray(listaCategorias) ? listaCategorias : [];
+  fontes = Array.isArray(listaFontes) ? listaFontes : [];
 
-  if ($("filtroTipo").value) {
-    parametros.set("tipo", $("filtroTipo").value);
-  }
-
-  if ($("filtroStatus").value) {
-    parametros.set("status", $("filtroStatus").value);
-  }
-
-  movimentacoes = await api(`/api/lancamentos?${parametros.toString()}`);
-
-  renderizarMovimentacoes();
-  atualizarResumo();
+  preencherSelectContas();
+  atualizarCategorias();
+  atualizarFontes();
 }
 
-// RESUMO
+// ESTADOS DA LISTA E DO RESUMO
+
+function mostrarCarregandoMovimentacoes() {
+  if (estadoMovimentacoes) {
+    estadoMovimentacoes.hidden = true;
+    estadoMovimentacoes.replaceChildren();
+  }
+
+  if (tabelaWrap) {
+    tabelaWrap.hidden = false;
+  }
+
+  if (tabelaMovimentacoes) {
+    tabelaMovimentacoes.setAttribute("aria-busy", "true");
+    tabelaMovimentacoes.innerHTML =
+      `<tr class="mov-linha-carregando"><td colspan="7">` +
+      MF.skeleton({ linhas: 3, rotulo: "Carregando movimentações" }) +
+      `</td></tr>`;
+  }
+
+  [totalReceitas, totalDespesas, resultado].forEach((elemento) => {
+    if (!elemento) {
+      return;
+    }
+
+    elemento.innerHTML = SKELETON_INLINE;
+    elemento.setAttribute("aria-busy", "true");
+  });
+}
+
+function mostrarErroMovimentacoes() {
+  if (tabelaWrap) {
+    tabelaWrap.hidden = true;
+  }
+
+  if (tabelaMovimentacoes) {
+    tabelaMovimentacoes.replaceChildren();
+    tabelaMovimentacoes.removeAttribute("aria-busy");
+  }
+
+  [totalReceitas, totalDespesas, resultado].forEach((elemento) => {
+    if (!elemento) {
+      return;
+    }
+
+    elemento.textContent = "—";
+    elemento.removeAttribute("aria-busy");
+  });
+
+  if (!estadoMovimentacoes) {
+    return;
+  }
+
+  estadoMovimentacoes.hidden = false;
+  estadoMovimentacoes.innerHTML = MF.estadoErro({
+    titulo: "Não consegui carregar suas movimentações agora.",
+    descricao: "Verifique sua conexão — seus dados continuam em segurança.",
+    aoTentarNovamente: iniciarAplicacao,
+  });
+}
 
 function atualizarResumo() {
   const pagas = movimentacoes.filter((item) => item.status === "pago");
 
   const receitas = pagas
     .filter((item) => item.tipo === "receita")
-    .reduce((soma, item) => soma + Number(item.valor), 0);
+    .reduce((soma, item) => soma + Number(item.valor || 0), 0);
 
   const despesas = pagas
     .filter((item) => item.tipo === "despesa")
-    .reduce((soma, item) => soma + Number(item.valor), 0);
+    .reduce((soma, item) => soma + Number(item.valor || 0), 0);
 
-  $("totalReceitas").textContent = dinheiro(receitas);
-  $("totalDespesas").textContent = dinheiro(despesas);
-  $("resultado").textContent = dinheiro(receitas - despesas);
+  if (totalReceitas) {
+    totalReceitas.textContent = MF.moedaBRL(receitas);
+    totalReceitas.removeAttribute("aria-busy");
+  }
+
+  if (totalDespesas) {
+    totalDespesas.textContent = MF.moedaBRL(despesas);
+    totalDespesas.removeAttribute("aria-busy");
+  }
+
+  if (resultado) {
+    resultado.textContent = MF.moedaBRL(receitas - despesas);
+    resultado.removeAttribute("aria-busy");
+  }
 }
 
-// RENDERIZAR TABELA
+function criarCelula(rotulo, classeTd, conteudo, classeConteudo) {
+  const td = document.createElement("td");
+  if (classeTd) {
+    td.className = classeTd;
+  }
+
+  const rotuloEl = document.createElement("span");
+  rotuloEl.className = "celula-rotulo";
+  rotuloEl.textContent = rotulo;
+
+  const conteudoEl = document.createElement("span");
+  conteudoEl.className =
+    "celula-conteudo" + (classeConteudo ? ` ${classeConteudo}` : "");
+
+  if (conteudo instanceof Node) {
+    conteudoEl.appendChild(conteudo);
+  } else {
+    conteudoEl.textContent = conteudo === null || conteudo === undefined ? "" : String(conteudo);
+  }
+
+  td.append(rotuloEl, conteudoEl);
+  return td;
+}
+
+function criarEtiquetaStatus(status) {
+  const etiqueta = document.createElement("span");
+  const mapa = {
+    pago: { rotulo: "Pago", classe: "badge badge-sucesso" },
+    pendente: { rotulo: "Pendente", classe: "badge badge-aviso" },
+    cancelado: { rotulo: "Cancelado", classe: "badge badge-neutro" },
+  };
+  const dados = mapa[status] || {
+    rotulo: status || "—",
+    classe: "badge badge-neutro",
+  };
+
+  etiqueta.className = dados.classe;
+  etiqueta.textContent = dados.rotulo;
+  return etiqueta;
+}
+
+function criarLinhaMovimentacao(item) {
+  const tr = document.createElement("tr");
+  tr.className = "mov-linha";
+
+  const ehReceita = item.tipo === "receita";
+  const detalhe =
+    item.fonte_renda || item.categoria || "Sem categoria";
+
+  tr.appendChild(
+    criarCelula("Descrição", "celula-descricao", item.descricao || "Movimentação"),
+  );
+  tr.appendChild(criarCelula("Categoria / Fonte", "celula-detalhe", detalhe));
+  tr.appendChild(criarCelula("Conta", "celula-conta", item.conta || "—"));
+  tr.appendChild(
+    criarCelula(
+      "Data",
+      "celula-data",
+      MF.dataBR(item.data_lancamento) || "—",
+    ),
+  );
+  tr.appendChild(
+    criarCelula(
+      "Valor",
+      `celula-valor ${ehReceita ? "valor-positivo" : "valor-negativo"}`,
+      `${ehReceita ? "+" : "-"} ${MF.moedaBRL(item.valor)}`,
+    ),
+  );
+  tr.appendChild(
+    criarCelula(
+      "Situação",
+      "celula-status",
+      criarEtiquetaStatus(item.status),
+    ),
+  );
+
+  const tdAcoes = document.createElement("td");
+  tdAcoes.className = "celula-acoes";
+
+  const rotuloAcoes = document.createElement("span");
+  rotuloAcoes.className = "celula-rotulo";
+  rotuloAcoes.textContent = "Ações";
+
+  const acoes = document.createElement("span");
+  acoes.className = "celula-conteudo celula-acoes-conteudo";
+
+  if (item.status !== "cancelado") {
+    const editar = document.createElement("button");
+    editar.type = "button";
+    editar.className = "btn btn-secundario btn-pequeno";
+    editar.textContent = "Editar";
+    editar.addEventListener("click", () => abrirEdicao(item));
+
+    const cancelar = document.createElement("button");
+    cancelar.type = "button";
+    cancelar.className = "btn btn-secundario btn-pequeno mov-btn-cancelar";
+    cancelar.textContent = "Cancelar";
+    cancelar.addEventListener("click", () =>
+      cancelarMovimentacao(item.id_lancamento),
+    );
+
+    acoes.append(editar, cancelar);
+  } else {
+    const traco = document.createElement("span");
+    traco.textContent = "—";
+    acoes.appendChild(traco);
+  }
+
+  tdAcoes.append(rotuloAcoes, acoes);
+  tr.appendChild(tdAcoes);
+
+  return tr;
+}
+
+function limparFiltros() {
+  filtroTipo.value = "";
+  filtroStatus.value = "";
+  carregarMovimentacoes();
+}
 
 function renderizarMovimentacoes() {
-  const tabela = $("tabelaMovimentacoes");
-  tabela.replaceChildren();
-
-  if (movimentacoes.length === 0) {
-    const tr = document.createElement("tr");
-    const td = document.createElement("td");
-
-    td.colSpan = 7;
-    td.textContent = "Nenhuma movimentação encontrada.";
-
-    tr.appendChild(td);
-    tabela.appendChild(tr);
+  if (!tabelaMovimentacoes) {
     return;
   }
 
+  tabelaMovimentacoes.replaceChildren();
+  tabelaMovimentacoes.removeAttribute("aria-busy");
+
+  if (movimentacoes.length === 0) {
+    if (tabelaWrap) {
+      tabelaWrap.hidden = true;
+    }
+
+    if (estadoMovimentacoes) {
+      const filtrosAtivos = Boolean(filtroTipo.value || filtroStatus.value);
+      estadoMovimentacoes.hidden = false;
+      estadoMovimentacoes.innerHTML = filtrosAtivos
+        ? MF.estadoVazio({
+            titulo: "Nenhuma movimentação com esses filtros.",
+            descricao:
+              "Ajuste o tipo ou a situação para ver outros lançamentos.",
+            acao: {
+              rotulo: "Limpar filtros",
+              aoClicar: limparFiltros,
+            },
+          })
+        : MF.estadoVazio({
+            titulo: "Seu caderno está em branco.",
+            descricao:
+              "Registre sua primeira movimentação e eu mostro como seu saldo fica.",
+            acao: {
+              rotulo: "Registrar movimentação",
+              aoClicar: () => abrirModal("despesa"),
+            },
+          });
+    }
+
+    return;
+  }
+
+  if (estadoMovimentacoes) {
+    estadoMovimentacoes.hidden = true;
+    estadoMovimentacoes.replaceChildren();
+  }
+
+  if (tabelaWrap) {
+    tabelaWrap.hidden = false;
+  }
+
   movimentacoes.forEach((item) => {
-    const tr = document.createElement("tr");
-
-    function celula(texto) {
-      const td = document.createElement("td");
-      td.textContent = texto;
-      return td;
-    }
-
-    tr.appendChild(celula(item.descricao));
-
-    tr.appendChild(
-      celula(item.fonte_renda || item.categoria || "Sem categoria"),
-    );
-
-    tr.appendChild(celula(item.conta));
-
-    tr.appendChild(celula(formatarData(item.data_lancamento)));
-
-    const valor = celula(
-      `${item.tipo === "receita" ? "+" : "-"} ${dinheiro(item.valor)}`,
-    );
-
-    valor.className =
-      item.tipo === "receita" ? "valor-positivo" : "valor-negativo";
-
-    tr.appendChild(valor);
-
-    const status = document.createElement("td");
-    const etiqueta = document.createElement("span");
-
-    etiqueta.className = `status-mov status-${item.status}`;
-    etiqueta.textContent = {
-      pago: "Pago",
-      pendente: "Pendente",
-      cancelado: "Cancelado",
-    }[item.status];
-
-    status.appendChild(etiqueta);
-    tr.appendChild(status);
-
-    const acoes = document.createElement("td");
-    acoes.className = "acoes-tabela";
-
-    if (item.status !== "cancelado") {
-      const editar = document.createElement("button");
-      editar.textContent = "Editar";
-      editar.addEventListener("click", () => abrirEdicao(item));
-
-      const cancelar = document.createElement("button");
-      cancelar.textContent = "Cancelar";
-      cancelar.className = "cancelar";
-      cancelar.addEventListener("click", () =>
-        cancelarMovimentacao(item.id_lancamento),
-      );
-
-      acoes.append(editar, cancelar);
-    } else {
-      acoes.textContent = "-";
-    }
-
-    tr.appendChild(acoes);
-    tabela.appendChild(tr);
+    tabelaMovimentacoes.appendChild(criarLinhaMovimentacao(item));
   });
 }
 
-// ABRIR MODAL
+async function consultarMovimentacoes() {
+  const parametros = new URLSearchParams();
+
+  if (filtroTipo.value) {
+    parametros.set("tipo", filtroTipo.value);
+  }
+
+  if (filtroStatus.value) {
+    parametros.set("status", filtroStatus.value);
+  }
+
+  const consulta = parametros.toString();
+  const dados = await MF.requisicao(
+    consulta ? `/api/lancamentos?${consulta}` : "/api/lancamentos",
+  );
+
+  movimentacoes = Array.isArray(dados) ? dados : [];
+  renderizarMovimentacoes();
+  atualizarResumo();
+}
+
+async function carregarMovimentacoes() {
+  if (carregandoLista) {
+    return;
+  }
+
+  carregandoLista = true;
+  limparAlerta();
+  mostrarCarregandoMovimentacoes();
+
+  try {
+    await consultarMovimentacoes();
+  } catch (erro) {
+    if (erro && erro.status === 401) {
+      return;
+    }
+
+    mostrarErroMovimentacoes();
+  } finally {
+    carregandoLista = false;
+  }
+}
+
+async function iniciarAplicacao() {
+  if (carregandoTudo) {
+    return;
+  }
+
+  carregandoTudo = true;
+  limparAlerta();
+  mostrarCarregandoMovimentacoes();
+
+  try {
+    await carregarDadosAuxiliares();
+    await consultarMovimentacoes();
+  } catch (erro) {
+    if (erro && erro.status === 401) {
+      return;
+    }
+
+    mostrarErroMovimentacoes();
+  } finally {
+    carregandoTudo = false;
+  }
+}
+
+// DIÁLOGO DE CADASTRO E EDIÇÃO
+
+function limparFormularioMovimentacao() {
+  formMovimentacao.reset();
+  limparErrosMov();
+  editando = null;
+}
 
 function abrirModal(tipo) {
+  limparAlerta();
+
+  if (contas.length === 0) {
+    mostrarAlerta(
+      "Cadastre uma conta ativa antes de registrar movimentações.",
+      { href: "contas.html", rotulo: "Ir para Minhas contas" },
+    );
+    return;
+  }
+
   editando = null;
+  formMovimentacao.reset();
+  limparErrosMov();
 
-  $("formMovimentacao").reset();
-
-  $("tituloModal").textContent =
-    tipo === "receita" ? "Nova receita" : "Nova despesa";
-
-  $("tipo").value = tipo;
-  $("dataLancamento").value = dataAtual();
-  $("status").value = "pago";
-  $("dataPagamento").value = dataAtual();
+  const ehReceita = tipo === "receita";
+  tituloModal.textContent = ehReceita ? "Nova receita" : "Nova despesa";
+  campoTipo.value = ehReceita ? "receita" : "despesa";
+  campoDataLancamento.value = dataAtual();
+  campoStatus.value = "pago";
+  campoDataPagamento.value = dataAtual();
 
   atualizarCategorias();
   atualizarFontes();
   atualizarPagamento();
 
-  $("mensagemMov").textContent = "";
-  $("mensagemMov").className = "";
-
-  $("modalMovimentacao").classList.remove("oculto");
+  MF.abrirDialogo(modalMovimentacao, { focoInicial: "#descricao" });
 }
 
-// EDITAR
-
 function abrirEdicao(item) {
-  if (!contas.some((c) => Number(c.id_conta) === Number(item.id_conta))) {
-    alert(
-      "A conta desta movimentação não está ativa. Não é possível editá-la.",
+  limparAlerta();
+
+  const contaAtiva = contas.some(
+    (conta) => Number(conta.id_conta) === Number(item.id_conta),
+  );
+
+  if (!contaAtiva) {
+    mostrarAlerta(
+      "A conta desta movimentação não está ativa, então não é possível editá-la.",
     );
     return;
   }
 
   editando = item.id_lancamento;
+  formMovimentacao.reset();
+  limparErrosMov();
 
-  $("formMovimentacao").reset();
-
-  $("tituloModal").textContent = "Editar movimentação";
-
-  $("descricao").value = item.descricao;
-  $("tipo").value = item.tipo;
-  $("valor").value = formatarValorExistente(item.valor);
-  $("conta").value = item.id_conta;
+  tituloModal.textContent = "Editar movimentação";
+  campoTipo.value = item.tipo === "receita" ? "receita" : "despesa";
+  campoDescricao.value = item.descricao || "";
+  campoValor.value = formatarValorExistente(item.valor);
 
   atualizarCategorias();
   atualizarFontes();
 
-  $("categoria").value = item.id_categoria || "";
-  $("fonteRenda").value = item.id_fonte_renda || "";
+  campoConta.value = String(item.id_conta ?? "");
+  campoCategoria.value =
+    item.id_categoria !== null && item.id_categoria !== undefined
+      ? String(item.id_categoria)
+      : "";
+  campoFonteRenda.value =
+    item.id_fonte_renda !== null && item.id_fonte_renda !== undefined
+      ? String(item.id_fonte_renda)
+      : "";
 
-  $("dataLancamento").value = String(item.data_lancamento).slice(0, 10);
-
-  $("dataVencimento").value = item.data_vencimento
+  campoDataLancamento.value = item.data_lancamento
+    ? String(item.data_lancamento).slice(0, 10)
+    : dataAtual();
+  campoDataVencimento.value = item.data_vencimento
     ? String(item.data_vencimento).slice(0, 10)
     : "";
-
-  $("status").value = item.status;
-
-  $("dataPagamento").value = item.data_pagamento
+  campoStatus.value = item.status === "pendente" ? "pendente" : "pago";
+  campoDataPagamento.value = item.data_pagamento
     ? String(item.data_pagamento).slice(0, 10)
     : "";
-
-  $("observacao").value = item.observacao || "";
+  campoObservacao.value = item.observacao || "";
 
   atualizarPagamento();
 
-  $("mensagemMov").textContent = "";
-  $("modalMovimentacao").classList.remove("oculto");
+  MF.abrirDialogo(modalMovimentacao, { focoInicial: "#descricao" });
 }
-
-// FECHAR MODAL
 
 function fecharModal() {
-  $("modalMovimentacao").classList.add("oculto");
-  editando = null;
+  MF.fecharDialogo(modalMovimentacao);
 }
 
-$("fecharModal").addEventListener("click", fecharModal);
+fecharModalBtn.addEventListener("click", fecharModal);
+btnCancelarMov.addEventListener("click", fecharModal);
 
-$("modalMovimentacao").addEventListener("click", (event) => {
-  if (event.target === $("modalMovimentacao")) {
+modalMovimentacao.addEventListener("click", (evento) => {
+  if (evento.target === modalMovimentacao) {
     fecharModal();
   }
 });
 
-// MUDAR TIPO
+modalMovimentacao.addEventListener("close", () => {
+  limparFormularioMovimentacao();
+});
 
-$("tipo").addEventListener("change", () => {
+// EVENTOS DO FORMULÁRIO
+
+campoValor.addEventListener("input", (evento) => {
+  evento.target.value = formatarEntradaMoeda(evento.target.value);
+  limparErroCampo(campoValor, erroValor);
+});
+
+campoDescricao.addEventListener("input", () =>
+  limparErroCampo(campoDescricao, erroDescricao),
+);
+campoConta.addEventListener("change", () =>
+  limparErroCampo(campoConta, erroConta),
+);
+campoDataLancamento.addEventListener("change", () => {
+  limparErroCampo(campoDataLancamento, erroDataLancamento);
+  if (campoStatus.value === "pago") {
+    campoDataPagamento.value = campoDataLancamento.value;
+  }
+});
+
+campoTipo.addEventListener("change", () => {
   atualizarCategorias();
   atualizarFontes();
 });
 
-// MUDAR STATUS
+campoStatus.addEventListener("change", atualizarPagamento);
 
-$("status").addEventListener("change", atualizarPagamento);
+// SALVAR MOVIMENTAÇÃO
 
-$("dataLancamento").addEventListener("change", () => {
-  if ($("status").value === "pago") {
-    $("dataPagamento").value = $("dataLancamento").value;
+formMovimentacao.addEventListener("submit", async (evento) => {
+  evento.preventDefault();
+  limparErrosMov();
+
+  const valorTexto = campoValor.value.trim();
+  const valorNumerico = MF.numeroMonetario(valorTexto);
+  const idConta = campoConta.value;
+  const dataLancamento = campoDataLancamento.value;
+  const ehReceita = campoTipo.value === "receita";
+  const statusSelecionado = campoStatus.value === "pendente" ? "pendente" : "pago";
+
+  const dados = {
+    descricao: campoDescricao.value.trim(),
+    tipo: ehReceita ? "receita" : "despesa",
+    valor: valorNumerico,
+    id_conta: idConta,
+    id_categoria: campoCategoria.value || null,
+    id_fonte_renda: ehReceita ? campoFonteRenda.value || null : null,
+    data_lancamento: dataLancamento,
+    data_vencimento: campoDataVencimento.value || null,
+    status: statusSelecionado,
+    data_pagamento:
+      statusSelecionado === "pago"
+        ? campoDataPagamento.value || dataLancamento || null
+        : null,
+    observacao: campoObservacao.value.trim() || null,
+  };
+
+  let primeiroInvalido = null;
+
+  if (!dados.descricao) {
+    definirErroCampo(
+      campoDescricao,
+      erroDescricao,
+      "Informe uma descrição para a movimentação.",
+    );
+    primeiroInvalido = primeiroInvalido || campoDescricao;
   }
-});
 
-// CADASTRAR OU EDITAR
+  if (
+    !valorTexto ||
+    !Number.isFinite(valorNumerico) ||
+    valorNumerico <= 0
+  ) {
+    definirErroCampo(
+      campoValor,
+      erroValor,
+      "Informe um valor maior que zero.",
+    );
+    primeiroInvalido = primeiroInvalido || campoValor;
+  }
 
-$("formMovimentacao").addEventListener("submit", async (event) => {
-  event.preventDefault();
+  if (!idConta) {
+    definirErroCampo(
+      campoConta,
+      erroConta,
+      "Selecione a conta usada nesta movimentação.",
+    );
+    primeiroInvalido = primeiroInvalido || campoConta;
+  }
 
-  const valorNumerico = converterMoedaParaNumero($("valor").value);
+  if (!dataLancamento) {
+    definirErroCampo(
+      campoDataLancamento,
+      erroDataLancamento,
+      "Informe a data do lançamento.",
+    );
+    primeiroInvalido = primeiroInvalido || campoDataLancamento;
+  }
 
-  if (!Number.isFinite(valorNumerico) || valorNumerico <= 0) {
-    $("mensagemMov").textContent = "Informe um valor válido.";
-    $("mensagemMov").className = "erro";
+  if (primeiroInvalido) {
+    primeiroInvalido.focus();
     return;
   }
 
-  const dados = {
-    descricao: $("descricao").value.trim(),
-    tipo: $("tipo").value,
-    valor: valorNumerico,
-    id_conta: $("conta").value,
-    id_categoria: $("categoria").value || null,
-    id_fonte_renda:
-      $("tipo").value === "receita" ? $("fonteRenda").value || null : null,
-    data_lancamento: $("dataLancamento").value,
-    data_vencimento: $("dataVencimento").value || null,
-    status: $("status").value,
-    data_pagamento:
-      $("status").value === "pago"
-        ? $("dataPagamento").value || $("dataLancamento").value
-        : null,
-    observacao: $("observacao").value.trim() || null,
-  };
+  const eraEdicao = Boolean(editando);
+  btnSalvarMov.disabled = true;
+  btnSalvarMov.setAttribute("aria-busy", "true");
 
   try {
-    const resultado = await api(
-      editando ? `/api/lancamentos/${editando}` : "/api/lancamentos",
+    const resultadoRequisicao = await MF.requisicao(
+      eraEdicao ? `/api/lancamentos/${editando}` : "/api/lancamentos",
       {
-        method: editando ? "PUT" : "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify(dados),
+        method: eraEdicao ? "PUT" : "POST",
+        body: dados,
       },
     );
 
-    $("mensagemMov").textContent = resultado.mensagem;
-    $("mensagemMov").className = "";
+    const mensagem = eraEdicao
+      ? resultadoRequisicao && resultadoRequisicao.mensagem
+        ? resultadoRequisicao.mensagem
+        : "Movimentação atualizada."
+      : "Anotado! Movimentação registrada e saldo atualizado.";
 
+    fecharModal();
+    mostrarStatus(mensagem);
     await carregarMovimentacoes();
-
-    setTimeout(fecharModal, 600);
   } catch (erro) {
-    $("mensagemMov").textContent = erro.message;
-    $("mensagemMov").className = "erro";
+    if (erro && erro.status === 401) {
+      return;
+    }
+
+    const mensagem =
+      erro && erro.status && erro.status < 500 && erro.message
+        ? erro.message
+        : "Não consegui salvar sua movimentação agora. Seus dados continuam aqui — tente novamente.";
+
+    erroFormMov.textContent = mensagem;
+    erroFormMov.hidden = false;
+  } finally {
+    btnSalvarMov.disabled = false;
+    btnSalvarMov.removeAttribute("aria-busy");
   }
 });
 
 // CANCELAR MOVIMENTAÇÃO
 
 async function cancelarMovimentacao(id) {
-  const confirmar = confirm(
-    "Deseja cancelar esta movimentação? O histórico será preservado.",
-  );
+  limparAlerta();
 
-  if (!confirmar) return;
+  const confirmado = await MF.confirmarAcao({
+    titulo: "Cancelar esta movimentação?",
+    descricao:
+      "O histórico será preservado e o lançamento ficará marcado como cancelado.",
+    rotuloConfirmar: "Sim, cancelar",
+    rotuloCancelar: "Manter movimentação",
+  });
+
+  if (!confirmado) {
+    return;
+  }
 
   try {
-    const resultado = await api(`/api/lancamentos/${id}/cancelar`, {
-      method: "PATCH",
-    });
+    const resposta = await MF.requisicao(
+      `/api/lancamentos/${id}/cancelar`,
+      { method: "PATCH" },
+    );
 
-    alert(resultado.mensagem);
-
+    mostrarStatus(
+      resposta && resposta.mensagem
+        ? resposta.mensagem
+        : "Movimentação cancelada com sucesso!",
+    );
     await carregarMovimentacoes();
   } catch (erro) {
-    alert(erro.message);
+    if (erro && erro.status === 401) {
+      return;
+    }
+
+    mostrarAlerta(
+      "Não consegui cancelar essa movimentação agora. Tente novamente.",
+    );
   }
 }
 
-// FILTROS
+// FILTROS E BOTÕES
 
-$("filtroTipo").addEventListener("change", carregarMovimentacoes);
-$("filtroStatus").addEventListener("change", carregarMovimentacoes);
-
-// BOTÕES
+filtroTipo.addEventListener("change", carregarMovimentacoes);
+filtroStatus.addEventListener("change", carregarMovimentacoes);
 
 $("btnReceita").addEventListener("click", () => abrirModal("receita"));
 $("btnDespesa").addEventListener("click", () => abrirModal("despesa"));
 
 // SAIR DA CONTA
 
-$("btnSair").addEventListener("click", () => {
-  $("modalSaida").classList.remove("oculto");
-});
+if (btnSair && modalSair) {
+  btnSair.addEventListener("click", () => {
+    erroSair.textContent = "";
+    erroSair.hidden = true;
+    btnConfirmarSaida.disabled = false;
+    btnConfirmarSaida.textContent = "Sim, sair";
+    btnConfirmarSaida.removeAttribute("aria-busy");
 
-$("btnCancelarSaida").addEventListener("click", () => {
-  $("modalSaida").classList.add("oculto");
-});
+    MF.abrirDialogo(modalSair, { focoInicial: "#btnCancelarSaida" });
+  });
 
-$("modalSaida").addEventListener("click", (event) => {
-  if (event.target === $("modalSaida")) {
-    $("modalSaida").classList.add("oculto");
-  }
-});
+  btnCancelarSaida.addEventListener("click", () => {
+    MF.fecharDialogo(modalSair);
+  });
 
-document.addEventListener("keydown", (event) => {
-  if (event.key === "Escape") {
-    $("modalSaida").classList.add("oculto");
-  }
-});
+  modalSair.addEventListener("click", (evento) => {
+    if (evento.target === modalSair) {
+      MF.fecharDialogo(modalSair);
+    }
+  });
 
-// CONFIRMAR SAÍDA
+  btnConfirmarSaida.addEventListener("click", async () => {
+    btnConfirmarSaida.disabled = true;
+    btnConfirmarSaida.setAttribute("aria-busy", "true");
+    btnConfirmarSaida.textContent = "Saindo...";
+    erroSair.hidden = true;
 
-$("btnConfirmarSaida").addEventListener("click", async () => {
-  const botao = $("btnConfirmarSaida");
+    try {
+      await MF.requisicao("/api/auth/logout", { method: "POST" });
+      window.location.replace("/");
+    } catch (erro) {
+      if (erro && erro.status === 401) {
+        return;
+      }
 
-  botao.disabled = true;
-  botao.textContent = "Saindo...";
-
-  try {
-    await api("/api/auth/logout", {
-      method: "POST",
-    });
-
-    window.location.replace("/");
-  } catch (erro) {
-    alert(erro.message);
-
-    botao.disabled = false;
-    botao.textContent = "Sim, sair";
-  }
-});
+      erroSair.textContent =
+        "Não foi possível encerrar a sessão. Tente novamente.";
+      erroSair.hidden = false;
+      btnConfirmarSaida.disabled = false;
+      btnConfirmarSaida.removeAttribute("aria-busy");
+      btnConfirmarSaida.textContent = "Sim, sair";
+    }
+  });
+}
 
 // INICIAR
 
-async function iniciar() {
-  try {
-    await carregarUsuario();
-    await carregarDadosAuxiliares();
-    await carregarMovimentacoes();
-  } catch (erro) {
-    console.error(erro);
-
-    if (erro.message !== "Sessão encerrada.") {
-      alert("Não foi possível carregar as movimentações: " + erro.message);
-    }
-  }
-}
-
-iniciar();
+iniciarAplicacao();

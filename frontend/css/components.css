@@ -259,6 +259,24 @@
   color: var(--cor-madeira);
 }
 
+/* ---------- Status da página (toast inline) ---------- */
+
+.status-pagina {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0 0 var(--espaco-4);
+  padding: 12px 16px;
+  border-radius: var(--raio-controle);
+  border-left: 5px solid var(--cor-tigre);
+  background: var(--cor-carvao);
+  color: var(--cor-tinta-inversa);
+  font-size: var(--texto-md);
+  font-weight: 600;
+  line-height: 1.4;
+  box-shadow: var(--sombra-1);
+}
+
 /* ---------- Tabelas ---------- */
 
 .tabela-rolagem {
@@ -502,6 +520,24 @@ body.dialogo-aberto {
   flex-direction: column;
   gap: 14px;
   padding: 24px;
+}
+
+.dialogo-cabecalho {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.dialogo-cabecalho .sobretitulo {
+  margin-bottom: 2px;
+}
+
+.dialogo-ilustracao {
+  display: block;
+  width: 52px;
+  height: 52px;
+  border-radius: 14px;
 }
 
 .dialogo-titulo {
