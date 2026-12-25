@@ -1,0 +1,85 @@
+/* =========================================================
+   Leon — Design tokens
+   Fonte da verdade: docs/design/identidade-visual.md §11
+   Paleta, tipografia, espaçamento, raios, sombras e movimento.
+   Nenhuma cor hard-coded deve existir fora deste arquivo.
+   ========================================================= */
+
+:root {
+  /* Cores da marca (extraídas do mascote) */
+  --cor-papel: #F4EEE7;
+  --cor-superficie: #FFFDFA;
+  --cor-papel-profundo: #EDE3D9;
+  --cor-carvao: #2F2524;
+  --cor-carvao-suave: #3C302E;
+  --cor-tigre: #E58133;
+  --cor-tigre-hover: #D5742A;
+  --cor-tigre-ativo: #C26724;
+  --cor-tigre-escuro: #9A4A12;
+  --cor-tigre-claro: #F6D9BF;
+  --cor-madeira: #5F3624;
+  --cor-pessego: #EDC9A9;
+
+  /* Texto */
+  --cor-tinta: #2F2524;
+  --cor-tinta-suave: #6B5A52;
+  --cor-tinta-inversa: #FFFDFA;
+  --cor-tinta-sidebar-inativa: #D8CCC2;
+
+  /* Semânticas */
+  --cor-oliva: #657431;
+  --cor-erva: #4A5623;
+  --cor-receita: #4A5623;
+  --cor-receita-fundo: #E9EEDC;
+  --cor-despesa: #B3402F;
+  --cor-despesa-fundo: #F7E3DC;
+  --cor-aviso: #8A5A10;
+  --cor-aviso-fundo: #F7E8CF;
+  --cor-info: #5F3624;
+  --cor-info-fundo: #F3E4D7;
+
+  /* Superfícies e traço */
+  --cor-borda: #E4D8CC;
+  --cor-borda-campo: #8B7A6D;
+  --cor-foco: #E58133;
+  --cor-foco-sobre-laranja: #2F2524;
+
+  /* Tipografia */
+  --fonte-display: "Fraunces", Georgia, serif;
+  --fonte-ui: "Instrument Sans", "Segoe UI", system-ui, sans-serif;
+  --fonte-mao: "Caveat", "Segoe Script", cursive;
+  --texto-xs: 0.75rem;
+  --texto-sm: 0.8125rem;
+  --texto-md: 0.875rem;
+  --texto-base: 1rem;
+  --texto-lg: 1.25rem;
+  --texto-xl: 1.625rem;
+  --texto-2xl: 2.125rem;
+  --texto-3xl: 2.75rem;
+
+  /* Espaço */
+  --espaco-1: 4px;
+  --espaco-2: 8px;
+  --espaco-3: 12px;
+  --espaco-4: 16px;
+  --espaco-5: 24px;
+  --espaco-6: 32px;
+  --espaco-7: 48px;
+
+  /* Raios */
+  --raio-sm: 6px;
+  --raio-controle: 10px;
+  --raio-painel: 16px;
+  --raio-dialogo: 20px;
+  --raio-balao-menor: 6px;
+  --raio-pilula: 999px;
+
+  /* Sombras */
+  --sombra-1: 0 1px 2px rgba(47, 37, 36, 0.06), 0 6px 16px rgba(47, 37, 36, 0.05);
+  --sombra-2: 0 2px 4px rgba(47, 37, 36, 0.08), 0 16px 32px rgba(47, 37, 36, 0.1);
+
+  /* Movimento */
+  --duracao-rapida: 150ms;
+  --duracao-media: 220ms;
+  --easing-padrao: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
