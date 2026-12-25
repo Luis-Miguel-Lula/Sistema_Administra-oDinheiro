@@ -6,7 +6,8 @@
   "scripts": {
     "start": "node backend/server.js",
     "dev": "nodemon backend/server.js",
-    "test": "node --test"
+    "test": "node --test",
+    "test:e2e": "playwright test"
   },
   "repository": {
     "type": "git",
@@ -31,6 +32,7 @@
     "resend": "^6.51.1"
   },
   "devDependencies": {
+    "@playwright/test": "^1.66.1",
     "nodemon": "^3.1.14"
   }
 }
