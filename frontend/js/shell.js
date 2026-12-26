@@ -106,21 +106,17 @@
 
   /**
    * Monta o HTML do shell (sidebar + topo) para a página informada.
-   * @param {{ pagina?: string, sobretitulo?: string, titulo?: string, subtitulo?: string, usuario?: boolean }} opcoes
+   * @param {{ pagina?: string, titulo?: string, subtitulo?: string, usuario?: boolean }} opcoes
    * @returns {string}
    */
   function montarShell(opcoes = {}) {
     const {
       pagina = "",
-      sobretitulo = "",
       titulo = "Leon",
       subtitulo = "",
       usuario = false,
     } = opcoes;
 
-    const sobretituloHtml = sobretitulo
-      ? `<span class="sobretitulo">${escapar(sobretitulo)}</span>`
-      : "";
     const subtituloHtml = subtitulo
       ? `<p class="shell-topo-subtitulo">${escapar(subtitulo)}</p>`
       : "";
@@ -155,7 +151,6 @@
       icone("menu") +
       `</button>` +
       `<div class="shell-topo-titulo">` +
-      sobretituloHtml +
       `<h1>${escapar(titulo)}</h1>` +
       subtituloHtml +
       `</div>` +
@@ -304,7 +299,6 @@
 
     const html = montarShell({
       pagina: alvo.dataset.pagina || "",
-      sobretitulo: alvo.dataset.sobretitulo || "",
       titulo: alvo.dataset.titulo || "",
       subtitulo: alvo.dataset.subtitulo || "",
       usuario: alvo.dataset.usuario === "1",

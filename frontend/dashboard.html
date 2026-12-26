@@ -20,7 +20,6 @@
       <div
         id="shell"
         data-pagina="dashboard"
-        data-sobretitulo="Visão geral"
         data-titulo="Dashboard"
         data-subtitulo="Acompanhe sua vida financeira em um só lugar."
         data-usuario="1"
@@ -159,18 +158,14 @@
       </main>
     </div>
 
-    <!-- Modal de confirmação de saída -->
-    <div
-      class="modal-fundo"
+    <dialog
       id="modalSair"
-      aria-hidden="true"
-      role="dialog"
-      aria-modal="true"
+      class="dialogo dialogo-confirmacao"
       aria-labelledby="tituloModalSair"
     >
-      <div class="modal">
+      <div class="dialogo-conteudo">
         <img
-          class="modal-icone"
+          class="dialogo-ilustracao"
           src="assets/mascote/leon-logo.svg"
           alt=""
           aria-hidden="true"
@@ -178,30 +173,30 @@
           height="52"
         />
 
-        <h2 id="tituloModalSair">Sair da sua conta?</h2>
+        <h2 id="tituloModalSair" class="dialogo-titulo">Sair da sua conta?</h2>
 
-        <p>
+        <p class="dialogo-descricao">
           Tem certeza de que deseja encerrar sua sessão? Você precisará entrar
           novamente para acessar suas informações.
         </p>
 
-        <p id="erroSair" class="modal-erro" role="alert" hidden></p>
+        <p id="erroSair" class="alerta alerta-erro" role="alert" hidden></p>
 
-        <div class="modal-botoes">
-          <button type="button" id="btnCancelarSair" class="botao-cancelar">
+        <div class="dialogo-acoes">
+          <button type="button" id="btnCancelarSair" class="btn btn-secundario">
             Cancelar
           </button>
-
-          <button type="button" id="btnConfirmarSair" class="botao-confirmar">
+          <button type="button" id="btnConfirmarSair" class="btn btn-perigo">
             Sim, sair
           </button>
         </div>
       </div>
-    </div>
+    </dialog>
 
     <script src="js/formatacao.js"></script>
     <script src="js/api.js"></script>
     <script src="js/estados.js"></script>
+    <script src="js/dialogos.js"></script>
     <script src="js/shell.js"></script>
     <script src="dashboard.js"></script>
   </body>

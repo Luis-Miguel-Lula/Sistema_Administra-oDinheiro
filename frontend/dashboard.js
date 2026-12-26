@@ -212,57 +212,47 @@ async function carregarDashboard() {
   }
 }
 
-// Elementos da janela de saída
-const btnSair = document.getElementById("btnSair");
-const modalSair = document.getElementById("modalSair");
-const btnCancelarSair = document.getElementById("btnCancelarSair");
-const btnConfirmarSair = document.getElementById("btnConfirmarSair");
-const erroSair = document.getElementById("erroSair");
+// Saída em diálogo acessível
+function configurarSaida() {
+  const btnSair = document.getElementById("btnSair");
+  const modalSair = document.getElementById("modalSair");
+  const btnCancelarSair = document.getElementById("btnCancelarSair");
+  const btnConfirmarSair = document.getElementById("btnConfirmarSair");
+  const erroSair = document.getElementById("erroSair");
 
-function abrirModalSair() {
-  if (!modalSair) {
+  if (!btnSair || !modalSair || !btnCancelarSair || !btnConfirmarSair) {
     return;
   }
 
-  if (erroSair) {
-    erroSair.hidden = true;
-    erroSair.textContent = "";
-  }
+  btnSair.addEventListener("click", () => {
+    if (erroSair) {
+      erroSair.hidden = true;
+      erroSair.textContent = "";
+    }
 
-  modalSair.classList.add("aberto");
-  modalSair.setAttribute("aria-hidden", "false");
-  btnCancelarSair.focus();
-}
+    btnConfirmarSair.disabled = false;
+    btnConfirmarSair.removeAttribute("aria-busy");
+    btnConfirmarSair.textContent = "Sim, sair";
+    MF.abrirDialogo(modalSair, { focoInicial: "#btnCancelarSair" });
+  });
 
-function fecharModalSair() {
-  if (!modalSair) {
-    return;
-  }
-
-  modalSair.classList.remove("aberto");
-  modalSair.setAttribute("aria-hidden", "true");
-  btnSair.focus();
-}
-
-if (btnSair && modalSair) {
-  btnSair.addEventListener("click", abrirModalSair);
-  btnCancelarSair.addEventListener("click", fecharModalSair);
+  btnCancelarSair.addEventListener("click", () => {
+    MF.fecharDialogo(modalSair);
+  });
 
   modalSair.addEventListener("click", (evento) => {
     if (evento.target === modalSair) {
-      fecharModalSair();
-    }
-  });
-
-  document.addEventListener("keydown", (evento) => {
-    if (evento.key === "Escape" && modalSair.classList.contains("aberto")) {
-      fecharModalSair();
+      MF.fecharDialogo(modalSair);
     }
   });
 
   btnConfirmarSair.addEventListener("click", async () => {
     btnConfirmarSair.disabled = true;
+    btnConfirmarSair.setAttribute("aria-busy", "true");
     btnConfirmarSair.textContent = "Saindo...";
+    if (erroSair) {
+      erroSair.hidden = true;
+    }
 
     try {
       await MF.requisicao("/api/auth/logout", { method: "POST" });
@@ -279,9 +269,11 @@ if (btnSair && modalSair) {
       }
 
       btnConfirmarSair.disabled = false;
+      btnConfirmarSair.removeAttribute("aria-busy");
       btnConfirmarSair.textContent = "Sim, sair";
     }
   });
 }
 
+configurarSaida();
 carregarDashboard();

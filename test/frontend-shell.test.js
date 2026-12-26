@@ -29,7 +29,6 @@ const GLIFOS_ANTIGOS = ["⌂", "▤", "⇄", "▣", "↻", "↗", "▧", "▥", 
 test("montarShell gera exatamente 9 links de navegação e marca a página ativa", () => {
   const html = montarShell({
     pagina: "movimentacoes",
-    sobretitulo: "Gestão financeira",
     titulo: "Movimentações",
     subtitulo: "Controle suas receitas e despesas.",
     usuario: true,
@@ -73,7 +72,6 @@ test("montarShell usa a marca Leon, sem glifos antigos nem textos legados", () =
 test("montarShell inclui menu mobile acessível, topo, usuário e botão de sair", () => {
   const html = montarShell({
     pagina: "dashboard",
-    sobretitulo: "Visão geral",
     titulo: "Dashboard",
     subtitulo: "Acompanhe sua vida financeira em um só lugar.",
     usuario: true,

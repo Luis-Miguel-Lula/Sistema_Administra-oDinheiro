@@ -108,7 +108,7 @@ body {
 }
 
 .shell-nav-link:hover {
-  background: rgba(255, 253, 250, 0.08);
+  background: color-mix(in srgb, var(--cor-tinta-inversa) 8%, transparent);
   color: var(--cor-superficie);
 }
 
@@ -118,7 +118,7 @@ body {
 }
 
 .shell-nav-link[aria-current="page"] {
-  background: rgba(229, 129, 51, 0.16);
+  background: color-mix(in srgb, var(--cor-tigre) 16%, transparent);
   color: var(--cor-superficie);
   font-weight: 600;
   box-shadow: inset 3px 0 0 var(--cor-tigre);
@@ -169,7 +169,7 @@ body {
   flex: none;
   border-radius: 50%;
   background: var(--cor-tigre);
-  box-shadow: 0 0 0 4px rgba(229, 129, 51, 0.18);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--cor-tigre) 18%, transparent);
 }
 
 .shell-btn-sair {
@@ -179,9 +179,9 @@ body {
   width: 100%;
   min-height: 42px;
   padding: 9px 12px;
-  border: 1px solid rgba(255, 253, 250, 0.16);
+  border: 1px solid color-mix(in srgb, var(--cor-tinta-inversa) 16%, transparent);
   border-radius: var(--raio-controle);
-  background: rgba(255, 253, 250, 0.05);
+  background: color-mix(in srgb, var(--cor-tinta-inversa) 5%, transparent);
   color: var(--cor-tinta-inversa);
   font-size: var(--texto-sm);
   text-align: left;
@@ -191,8 +191,8 @@ body {
 }
 
 .shell-btn-sair:hover {
-  background: rgba(255, 253, 250, 0.11);
-  border-color: rgba(255, 253, 250, 0.28);
+  background: color-mix(in srgb, var(--cor-tinta-inversa) 11%, transparent);
+  border-color: color-mix(in srgb, var(--cor-tinta-inversa) 28%, transparent);
 }
 
 .shell-btn-sair svg {
@@ -233,7 +233,7 @@ body {
   height: 100%;
   padding: 0;
   border: 0;
-  background: rgba(47, 37, 36, 0.55);
+  background: color-mix(in srgb, var(--cor-carvao) 55%, transparent);
   cursor: pointer;
 }
 
@@ -264,16 +264,6 @@ body {
 
 .shell-topo-titulo {
   min-width: 0;
-}
-
-.sobretitulo {
-  display: block;
-  margin-bottom: 4px;
-  color: var(--cor-madeira);
-  font-size: 0.6875rem;
-  font-weight: 600;
-  letter-spacing: 0.11em;
-  text-transform: uppercase;
 }
 
 .shell-topo h1 {

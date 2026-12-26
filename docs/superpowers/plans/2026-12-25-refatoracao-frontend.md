@@ -1,6 +1,6 @@
 # Refatoração de UX/UI do Frontend — Plano de Implementação
 
-> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development ou superpowers:executing-plans para implementar este plano tarefa a tarefa. Passos usam checkbox (`- [ ]`).
+> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development ou superpowers:executing-plans para implementar este plano tarefa a tarefa. Passos usam checkbox (`- [x]`).
 
 **Goal:** Transformar o frontend atual (12 páginas HTML, 10 CSS, 13 JS; ~13.175 linhas) em uma interface consistente, acessível e de baixa carga cognitiva, com nova identidade visual conectada ao mascote **Leon** (tigre de terno) e sem quebrar as rotas nem os contratos com o backend.
 
@@ -128,11 +128,11 @@ docs/design/identidade-visual.md     # especificação da marca/mascote (fonte d
 **Interfaces:**
 - Produces: `moedaBRL`, `dataBR`, `escaparHTML`, `numeroMonetario` (em `formatacao.js`, exportados em `globalThis.MF` para compatibilidade com `<script>` clássico); `requisicao(caminho, opcoes)` (em `api.js`, `globalThis.MF.requisicao`); variáveis de `tokens.css` (`--cor-papel`, `--cor-carvao`, `--cor-tigre`, `--cor-erva`, `--cor-despesa`, `--cor-foco`, `--fonte-display`, `--fonte-ui`, `--fonte-mao`, `--espaco-*`, `--raio-*`, `--sombra-*`, `--duracao-*`).
 
-- [ ] **Step 1: Escrever testes failing** em `test/frontend-utils.test.js` cobrindo: `escaparHTML('<img src=x onerror=alert(1)>')`, `moedaBRL(1234.5) === "R$ 1.234,50"`, `numeroMonetario("1.234,50") === 1234.5`, `requisicao` com resposta 401 chamando `location.replace("/")`, e presença dos tokens obrigatórios (`--cor-tigre: #E58133`, `--cor-carvao: #2F2524`, `--fonte-display` contendo `Fraunces`).
-- [ ] **Step 2: Rodar `npm test` e confirmar FAIL** por funções/tokens inexistentes.
-- [ ] **Step 3: Implementar `formatacao.js`, `api.js` e `tokens.css`** conforme `docs/design/identidade-visual.md`; `api.js` usa `credentials: "same-origin"` e lê `erro ?? mensagem` do JSON; baixar as fontes OFL em `.woff2` para `frontend/assets/fonts/` e conferir `@font-face` com fallbacks.
-- [ ] **Step 4: Rodar `npm test` e confirmar PASS** + `node --check` nos arquivos novos + validar os pares de contraste da tabela de §3 da identidade.
-- [ ] **Step 5: Commit** `refactor(front): adiciona tokens do mascote e utilitários compartilhados`.
+- [x] **Step 1: Escrever testes failing** em `test/frontend-utils.test.js` cobrindo: `escaparHTML('<img src=x onerror=alert(1)>')`, `moedaBRL(1234.5) === "R$ 1.234,50"`, `numeroMonetario("1.234,50") === 1234.5`, `requisicao` com resposta 401 chamando `location.replace("/")`, e presença dos tokens obrigatórios (`--cor-tigre: #E58133`, `--cor-carvao: #2F2524`, `--fonte-display` contendo `Fraunces`).
+- [x] **Step 2: Rodar `npm test` e confirmar FAIL** por funções/tokens inexistentes.
+- [x] **Step 3: Implementar `formatacao.js`, `api.js` e `tokens.css`** conforme `docs/design/identidade-visual.md`; `api.js` usa `credentials: "same-origin"` e lê `erro ?? mensagem` do JSON; baixar as fontes OFL em `.woff2` para `frontend/assets/fonts/` e conferir `@font-face` com fallbacks.
+- [x] **Step 4: Rodar `npm test` e confirmar PASS** + `node --check` nos arquivos novos + validar os pares de contraste da tabela de §3 da identidade.
+- [x] **Step 5: Commit** `refactor(front): adiciona tokens do mascote e utilitários compartilhados`.
 
 ### Task 2: Assets da marca Leon (mascote, logotipo e ícones em SVG)
 **Files:**
@@ -145,11 +145,11 @@ docs/design/identidade-visual.md     # especificação da marca/mascote (fonte d
 **Interfaces:**
 - Produces: SVGs otimizados com `viewBox`, sem `<script>`, sem estilos externos; `leon-logo.svg` e `leon-avatar.svg` legíveis em 16/32/48/180 px; `leon-wordmark.svg` (wordmark "Leon" gordo e arredondado, carvão ou `currentColor`); ícones com traço arredondado 2 px e `currentColor`.
 
-- [ ] **Step 1: Teste failing** em `test/frontend-assets.test.js` verificando que todos os arquivos listados existem, são `<svg` com `viewBox`, não contêm `<script`/`onload=`, e que o símbolo/favicon usam a paleta aprovada (`#E58133`, `#2F2524`, `#EDC9A9`, `#657431`).
-- [ ] **Step 2: Rodar `npm test` → FAIL** por arquivos ausentes.
-- [ ] **Step 3: Produzir os SVGs** a partir da folha do mascote: (a) **símbolo/logotipo estilo Duolingo** — rosto frontal do Leon com olhos grandes, listras, contorno externo grosso e arredondado, preenchimento flat; gravata/camisa apenas em tamanhos ≥64 px; versão simplificada para 16–32 px; container quadrado arredondado laranja no favicon; (b) **wordmark "Leon"** desenhado em vetor (letras gordas, geométricas, arredondadas, sem depender de fonte instalada); (c) **8 poses** (`hero`, `boas-vindas`, `vazio`, `erro`, `sucesso`, `carregando`, `dica`, `avatar`) no mesmo modelo-base, com traço flat e contorno arredondado; (d) **ícones** de navegação/ação com traço 2 px `round`; otimizar os SVGs (sem metadados, coordenadas com 2 casas no máximo).
-- [ ] **Step 4: Conferir visualmente** abrindo `docs/design/folha-de-assets.html` em 16/32/48/180/280 px, em fundo papel e em fundo carvão; rodar `npm test` → PASS e `node --check` dos scripts de teste. Verificar que nenhum traço usa cor fora dos tokens (exceto `#FFFDFA`).
-- [ ] **Step 5: Commit** `feat(front): produz assets da marca Leon e icones`.
+- [x] **Step 1: Teste failing** em `test/frontend-assets.test.js` verificando que todos os arquivos listados existem, são `<svg` com `viewBox`, não contêm `<script`/`onload=`, e que o símbolo/favicon usam a paleta aprovada (`#E58133`, `#2F2524`, `#EDC9A9`, `#657431`).
+- [x] **Step 2: Rodar `npm test` → FAIL** por arquivos ausentes.
+- [x] **Step 3: Produzir os SVGs** a partir da folha do mascote: (a) **símbolo/logotipo estilo Duolingo** — rosto frontal do Leon com olhos grandes, listras, contorno externo grosso e arredondado, preenchimento flat; gravata/camisa apenas em tamanhos ≥64 px; versão simplificada para 16–32 px; container quadrado arredondado laranja no favicon; (b) **wordmark "Leon"** desenhado em vetor (letras gordas, geométricas, arredondadas, sem depender de fonte instalada); (c) **8 poses** (`hero`, `boas-vindas`, `vazio`, `erro`, `sucesso`, `carregando`, `dica`, `avatar`) no mesmo modelo-base, com traço flat e contorno arredondado; (d) **ícones** de navegação/ação com traço 2 px `round`; otimizar os SVGs (sem metadados, coordenadas com 2 casas no máximo).
+- [x] **Step 4: Conferir visualmente** abrindo `docs/design/folha-de-assets.html` em 16/32/48/180/280 px, em fundo papel e em fundo carvão; rodar `npm test` → PASS e `node --check` dos scripts de teste. Verificar que nenhum traço usa cor fora dos tokens (exceto `#FFFDFA`).
+- [x] **Step 5: Commit** `feat(front): produz assets da marca Leon e icones`.
 
 ### Task 3: Shell único (sidebar + topo + menu mobile)
 **Files:**
@@ -162,11 +162,11 @@ docs/design/identidade-visual.md     # especificação da marca/mascote (fonte d
 - Consumes: `globalThis.MF.requisicao` (Task 1), tokens/`@font-face` (Task 1) e assets da marca (Task 2).
 - Produces: `montarShell({pagina, titulo, subtitulo, usuario})`, `data-pagina` por página, `<button id="btnMenu" aria-expanded aria-controls="menuPrincipal">`, `<nav id="menuPrincipal" aria-label="Menu principal">`, `aria-current="page"` no link ativo, ícones SVG inline com `aria-hidden="true"`, logo Leon (símbolo + wordmark em SVG) na sidebar, rebranding de `<title>` e cabeçalhos para "Leon · Finanças pessoais".
 
-- [ ] **Step 1: Teste failing** verificando que o HTML gerado por `montarShell` contém exatamente 9 links, `aria-current="page"` no item correto, nenhum glifo Unicode de navegação, classes da sidebar em carvão com indicador laranja, logo `leon-logo.svg`/`leon-wordmark.svg`, e nenhuma ocorrência de "Minha Gestão"/"CONTROLE FINANCEIRO" no HTML.
-- [ ] **Step 2: Rodar `npm test` → FAIL.**
-- [ ] **Step 3: Implementar `shell.js`, `base.css`, `layout.css`** (sidebar carvão `#2F2524` com listra laranja `#E58133` no ativo, 232 px; ≤900 px vira drawer com overlay, `aria-expanded`, Escape fecha, foco retorna ao botão; fontes Fraunces/Instrument Sans/Caveat self-hosted; foco laranja visível em todos os interativos; `:root` com tokens da identidade; logo Leon com símbolo + wordmark e descritor "Finanças pessoais" oculto em telas estreitas).
-- [ ] **Step 4: Aplicar nas 9 páginas HTML** preservando `<main>` e os `<script>`/`<dialog>` de cada módulo; atualizar `<title>` (ex.: "Dashboard | Leon"), `theme-color` para `#2F2524` e favicon `leon-favicon.svg`; rodar `npm test` → PASS e `node --check`.
-- [ ] **Step 5: Commit** `refactor(front): marca Leon e navegacao unificada`.
+- [x] **Step 1: Teste failing** verificando que o HTML gerado por `montarShell` contém exatamente 9 links, `aria-current="page"` no item correto, nenhum glifo Unicode de navegação, classes da sidebar em carvão com indicador laranja, logo `leon-logo.svg`/`leon-wordmark.svg`, e nenhuma ocorrência de "Minha Gestão"/"CONTROLE FINANCEIRO" no HTML.
+- [x] **Step 2: Rodar `npm test` → FAIL.**
+- [x] **Step 3: Implementar `shell.js`, `base.css`, `layout.css`** (sidebar carvão `#2F2524` com listra laranja `#E58133` no ativo, 232 px; ≤900 px vira drawer com overlay, `aria-expanded`, Escape fecha, foco retorna ao botão; fontes Fraunces/Instrument Sans/Caveat self-hosted; foco laranja visível em todos os interativos; `:root` com tokens da identidade; logo Leon com símbolo + wordmark e descritor "Finanças pessoais" oculto em telas estreitas).
+- [x] **Step 4: Aplicar nas 9 páginas HTML** preservando `<main>` e os `<script>`/`<dialog>` de cada módulo; atualizar `<title>` (ex.: "Dashboard | Leon"), `theme-color` para `#2F2524` e favicon `leon-favicon.svg`; rodar `npm test` → PASS e `node --check`.
+- [x] **Step 5: Commit** `refactor(front): marca Leon e navegacao unificada`.
 
 ### Task 4: Componentes compartilhados + diálogos acessíveis
 **Files:**
@@ -177,11 +177,11 @@ docs/design/identidade-visual.md     # especificação da marca/mascote (fonte d
 - Produces: `abrirDialogo(dialogo, {focoInicial})`, `fecharDialogo(dialogo)`, `estadoVazio`, `estadoErro`, `skeleton`, `confirmarAcao({titulo, descricao, rotuloConfirmar})`.
 - Consumes: tokens (Task 1), slot de ilustração do Leon (`<img src="assets/mascote/leon-*.svg" alt="" aria-hidden="true">`).
 
-- [ ] **Step 1: Escrever testes unitários e Playwright** para: abrir diálogo move foco ao primeiro campo, Tab permanece dentro, Escape fecha e devolve foco ao botão de origem; `estadoErro` renderiza botão "Tentar novamente" que dispara callback e usa o tom de voz do Leon ("Não consegui carregar seus dados agora.").
-- [ ] **Step 2: Rodar testes → FAIL.**
-- [ ] **Step 3: Implementar `dialogos.js` e `estados.js`** usando `<dialog>.showModal()` com fallback; `components.css` define `.btn-primario` (laranja com texto carvão), `.btn-secundario/.btn-perigo`, `.campo` (borda `#8B7A6D`), `.tabela`, `.badge`, `.skeleton`, `.estado-vazio/.estado-erro` (com espaço de ilustração do Leon), diálogo com raio 20 px e canto 6 px "de balão", todos com estados hover/focus/disabled/loading/error.
-- [ ] **Step 4: Rodar testes → PASS.**
-- [ ] **Step 5: Commit** `refactor(front): componentes e dialogos acessiveis`.
+- [x] **Step 1: Escrever testes unitários e Playwright** para: abrir diálogo move foco ao primeiro campo, Tab permanece dentro, Escape fecha e devolve foco ao botão de origem; `estadoErro` renderiza botão "Tentar novamente" que dispara callback e usa o tom de voz do Leon ("Não consegui carregar seus dados agora.").
+- [x] **Step 2: Rodar testes → FAIL.**
+- [x] **Step 3: Implementar `dialogos.js` e `estados.js`** usando `<dialog>.showModal()` com fallback; `components.css` define `.btn-primario` (laranja com texto carvão), `.btn-secundario/.btn-perigo`, `.campo` (borda `#8B7A6D`), `.tabela`, `.badge`, `.skeleton`, `.estado-vazio/.estado-erro` (com espaço de ilustração do Leon), diálogo com raio 20 px e canto 6 px "de balão", todos com estados hover/focus/disabled/loading/error.
+- [x] **Step 4: Rodar testes → PASS.**
+- [x] **Step 5: Commit** `refactor(front): componentes e dialogos acessiveis`.
 
 ### Task 5: Dashboard — hierarquia e eliminação de duplicidade
 **Files:**
@@ -189,66 +189,66 @@ docs/design/identidade-visual.md     # especificação da marca/mascote (fonte d
 - Test: `tests-e2e/dashboard.spec.js`
 - Depende de: assets `leon-boas-vindas.svg`/`leon-vazio.svg` (ou placeholder recortado da folha) e fontes (Task 1).
 
-- [ ] **Step 1: Teste Playwright failing:** com `/api/dashboard` retardado, não deve exibir `R$ 0,00` enquanto carrega; após responder `{saldo_total: 0, receitas_mes: 0, despesas_mes: 0, ...}` com lista vazia, receitas/despesas não aparecem duplicadas na mesma dobra; `alert` nunca é chamado em erro 500 (mostra `estadoErro` + "Tentar novamente").
-- [ ] **Step 2: Rodar → FAIL.**
-- [ ] **Step 3: Refatorar dashboard:** saudação com slot do Leon (`leon-boas-vindas`, 1 por tela); saldo como número-herói em Fraunces tabular com listra laranja + 3 indicadores secundários; remover "Resumo financeiro" redundante; substituir "Últimas movimentações" por lista com skeleton/estado vazio no tom do Leon ("Seu caderno está em branco." + link para `movimentacoes.html`); substituir `alert()` por `estadoErro`; `formatarDinheiro` → `MF.moedaBRL`; `carregarDashboard` → `MF.requisicao`.
-- [ ] **Step 4: Verificar em 1440 px, 768 px e 360 px (screenshot + console sem erros) → PASS.**
-- [ ] **Step 5: Commit** `refactor(front): dashboard com hierarquia e estados`.
+- [x] **Step 1: Teste Playwright failing:** com `/api/dashboard` retardado, não deve exibir `R$ 0,00` enquanto carrega; após responder `{saldo_total: 0, receitas_mes: 0, despesas_mes: 0, ...}` com lista vazia, receitas/despesas não aparecem duplicadas na mesma dobra; `alert` nunca é chamado em erro 500 (mostra `estadoErro` + "Tentar novamente").
+- [x] **Step 2: Rodar → FAIL.**
+- [x] **Step 3: Refatorar dashboard:** saudação com slot do Leon (`leon-boas-vindas`, 1 por tela); saldo como número-herói em Fraunces tabular com listra laranja + 3 indicadores secundários; remover "Resumo financeiro" redundante; substituir "Últimas movimentações" por lista com skeleton/estado vazio no tom do Leon ("Seu caderno está em branco." + link para `movimentacoes.html`); substituir `alert()` por `estadoErro`; `formatarDinheiro` → `MF.moedaBRL`; `carregarDashboard` → `MF.requisicao`.
+- [x] **Step 4: Verificar em 1440 px, 768 px e 360 px (screenshot + console sem erros) → PASS.**
+- [x] **Step 5: Commit** `refactor(front): dashboard com hierarquia e estados`.
 
 ### Task 6: Contas e Movimentações (fluxo principal de registro)
 **Files:**
 - Modify: `frontend/contas.html`, `frontend/contas.js`, `frontend/contas.css`, `frontend/movimentacoes.html`, `frontend/movimentacoes.js`, `frontend/movimentacoes.css`
 - Test: `tests-e2e/movimentacoes.spec.js`
 
-- [ ] **Step 1: Teste Playwright failing:** abrir "Nova movimentação", submeter sem descrição/valor → mensagem inline associada por `aria-describedby`, sem `alert`; com API 500 → mensagem de erro recuperável e formulário preservado; tabela em 360 px sem rolagem horizontal.
-- [ ] **Step 2: Rodar → FAIL.**
-- [ ] **Step 3: Refatorar:** `MF.requisicao`, `MF.moedaBRL`, `MF.estados`, `MF.dialogos`; validação inline; `aria-live="polite"` único para status; responsividade estrutural da tabela (cartões empilhados ≤600 px); estados vazios com ação.
-- [ ] **Step 4: Verificar fluxo completo (criar → listar → editar → excluir com confirmação) → PASS.**
-- [ ] **Step 5: Commit** `refactor(front): contas e movimentacoes`.
+- [x] **Step 1: Teste Playwright failing:** abrir "Nova movimentação", submeter sem descrição/valor → mensagem inline associada por `aria-describedby`, sem `alert`; com API 500 → mensagem de erro recuperável e formulário preservado; tabela em 360 px sem rolagem horizontal.
+- [x] **Step 2: Rodar → FAIL.**
+- [x] **Step 3: Refatorar:** `MF.requisicao`, `MF.moedaBRL`, `MF.estados`, `MF.dialogos`; validação inline; `aria-live="polite"` único para status; responsividade estrutural da tabela (cartões empilhados ≤600 px); estados vazios com ação.
+- [x] **Step 4: Verificar fluxo completo (criar → listar → editar → excluir com confirmação) → PASS.**
+- [x] **Step 5: Commit** `refactor(front): contas e movimentacoes`.
 
 ### Task 7: Cartões e compras parceladas
 **Files:**
 - Modify: `frontend/cartoes.html`, `frontend/cartoes.js`, `frontend/cartoes.css`
 - Test: `tests-e2e/cartoes.spec.js`
 
-- [ ] **Step 1: Teste Playwright failing:** "Nova compra" sem cartão ativo não usa `alert()`, exibe estado orientador inline com link para cadastro; diálogo de compra prende foco; prévia de parcela atualiza sem recarregar; fatura vazia mostra estado vazio.
-- [ ] **Step 2: Rodar → FAIL.**
-- [ ] **Step 3: Refatorar** para `MF.*`, auditar os 15 pontos de `innerHTML` e garantir escape de todo dado do usuário (`MF.escaparHTML` ou DOM API), unificar abertura/fechamento dos 4 modais em `MF.abrirDialogo`/`fecharDialogo`, aplicar tokens e `components.css`.
-- [ ] **Step 4: Verificar fluxos cartão/compra/fatura/pagamento em desktop e mobile → PASS.**
-- [ ] **Step 5: Commit** `refactor(front): cartoes e compras`.
+- [x] **Step 1: Teste Playwright failing:** "Nova compra" sem cartão ativo não usa `alert()`, exibe estado orientador inline com link para cadastro; diálogo de compra prende foco; prévia de parcela atualiza sem recarregar; fatura vazia mostra estado vazio.
+- [x] **Step 2: Rodar → FAIL.**
+- [x] **Step 3: Refatorar** para `MF.*`, auditar os 15 pontos de `innerHTML` e garantir escape de todo dado do usuário (`MF.escaparHTML` ou DOM API), unificar abertura/fechamento dos 4 modais em `MF.abrirDialogo`/`fecharDialogo`, aplicar tokens e `components.css`.
+- [x] **Step 4: Verificar fluxos cartão/compra/fatura/pagamento em desktop e mobile → PASS.**
+- [x] **Step 5: Commit** `refactor(front): cartoes e compras`.
 
 ### Task 8: Assinaturas
 **Files:**
 - Modify: `frontend/assinaturas.html`, `frontend/assinaturas.js`, `frontend/assinaturas.css`
 - Test: `tests-e2e/assinaturas.spec.js`
 
-- [ ] **Step 1: Teste Playwright failing:** assinatura pausada por falha exibe `ultimo_erro` com contraste AA e texto de recuperação; criar/editar/pausar/reativar mantêm foco e confirmam por status `aria-live`; diálogo prende foco.
-- [ ] **Step 2: Rodar → FAIL.**
-- [ ] **Step 3: Refatorar** para `MF.*`, escapar `ultimo_erro` e `nome`/`descricao`, substituir `alert()` por `MF.estados.estadoErro`, aplicar tokens e badges de estado padronizados.
-- [ ] **Step 4: Rodar → PASS.**
-- [ ] **Step 5: Commit** `refactor(front): assinaturas`.
+- [x] **Step 1: Teste Playwright failing:** assinatura pausada por falha exibe `ultimo_erro` com contraste AA e texto de recuperação; criar/editar/pausar/reativar mantêm foco e confirmam por status `aria-live`; diálogo prende foco.
+- [x] **Step 2: Rodar → FAIL.**
+- [x] **Step 3: Refatorar** para `MF.*`, escapar `ultimo_erro` e `nome`/`descricao`, substituir `alert()` por `MF.estados.estadoErro`, aplicar tokens e badges de estado padronizados.
+- [x] **Step 4: Rodar → PASS.**
+- [x] **Step 5: Commit** `refactor(front): assinaturas`.
 
 ### Task 9: Investimentos e Metas
 **Files:**
 - Modify: `frontend/investimentos.html`, `frontend/investimentos.js`, `frontend/investimentos.css`, `frontend/metas.html`, `frontend/metas.js`, `frontend/metas.css`
 - Test: `tests-e2e/investimentos-metas.spec.js`
 
-- [ ] **Step 1: Teste Playwright failing:** formulário com valor acima do permitido mostra erro inline; barra de progresso de meta tem `role="progressbar"` + `aria-valuenow/min/max`; metas concluídas e vazias têm estados distintos com próxima ação.
-- [ ] **Step 2: Rodar → FAIL.**
-- [ ] **Step 3: Refatorar** para `MF.*`, substituir os 4 modais de metas e os de investimentos por `<dialog>` via `MF.dialogos`, escapar todos os dados injetados, tokens + componentes de progresso.
-- [ ] **Step 4: Rodar em 3 viewports → PASS.**
-- [ ] **Step 5: Commit** `refactor(front): investimentos e metas`.
+- [x] **Step 1: Teste Playwright failing:** formulário com valor acima do permitido mostra erro inline; barra de progresso de meta tem `role="progressbar"` + `aria-valuenow/min/max`; metas concluídas e vazias têm estados distintos com próxima ação.
+- [x] **Step 2: Rodar → FAIL.**
+- [x] **Step 3: Refatorar** para `MF.*`, substituir os 4 modais de metas e os de investimentos por `<dialog>` via `MF.dialogos`, escapar todos os dados injetados, tokens + componentes de progresso.
+- [x] **Step 4: Rodar em 3 viewports → PASS.**
+- [x] **Step 5: Commit** `refactor(front): investimentos e metas`.
 
 ### Task 10: Relatórios e Notícias
 **Files:**
 - Modify: `frontend/relatorios.html`, `frontend/relatorios.js`, `frontend/relatorios.css`, `frontend/noticias.html`, `frontend/noticias.js`, `frontend/noticias.css`
 - Test: `tests-e2e/relatorios-noticias.spec.js`
 
-- [ ] **Step 1: Teste Playwright failing:** gráfico Chart.js possui alternativa textual / tabela de dados; filtros com zero resultado mostram estado vazio; falha na API de notícias mostra erro recuperável sem `alert`; imagens quebradas têm fallback sem quebrar o layout.
-- [ ] **Step 2: Rodar → FAIL.**
-- [ ] **Step 3: Refatorar** para `MF.*`, manter CDN do Chart.js permitido pela CSP, aplicar tokens, estados e `aria-live`.
-- [ ] **Step 4: Rodar → PASS.**
-- [ ] **Step 5: Commit** `refactor(front): relatorios e noticias`.
+- [x] **Step 1: Teste Playwright failing:** gráfico Chart.js possui alternativa textual / tabela de dados; filtros com zero resultado mostram estado vazio; falha na API de notícias mostra erro recuperável sem `alert`; imagens quebradas têm fallback sem quebrar o layout.
+- [x] **Step 2: Rodar → FAIL.**
+- [x] **Step 3: Refatorar** para `MF.*`, manter CDN do Chart.js permitido pela CSP, aplicar tokens, estados e `aria-live`.
+- [x] **Step 4: Rodar → PASS.**
+- [x] **Step 5: Commit** `refactor(front): relatorios e noticias`.
 
 ### Task 11: Autenticação e recuperação de senha
 **Files:**
@@ -257,22 +257,39 @@ docs/design/identidade-visual.md     # especificação da marca/mascote (fonte d
 - Depende de: `leon-hero.svg` (ou recorte da folha como placeholder), `tokens.css`/`base.css`/`components.css`, fontes self-hosted.
 - Referência de design: `docs/design/identidade-visual.md` §7 e §8.
 
-- [ ] **Step 1: Teste Playwright failing:** alternar Login/Cadastro por teclado mantém foco e `aria-selected`; senha curta / e-mail inválido mostram validação inline; mensagens de status usam `role="status"` / `role="alert"`; `style.css` consome `tokens.css` e `components.css`; em ≥1024 px a tela é dividida com o `leon-hero` (decorativo, `alt=""`) e wordmark "Leon" com slogan "Instinto e método para o seu dinheiro."; em <1024 px o hero é ocultado e o formulário ocupa a largura.
-- [ ] **Step 2: Rodar → FAIL.**
-- [ ] **Step 3: Refatorar** mantendo os fluxos e endpoints existentes; `MF.requisicao` e tokens da identidade; aplicar o sprite de ícones, campos/styles de §9 e os textos de marca de §7.
-- [ ] **Step 4: Rodar → PASS.**
-- [ ] **Step 5: Commit** `refactor(front): identidade Leon nas telas de autenticacao`.
+- [x] **Step 1: Teste Playwright failing:** alternar Login/Cadastro por teclado mantém foco e `aria-selected`; senha curta / e-mail inválido mostram validação inline; mensagens de status usam `role="status"` / `role="alert"`; `style.css` consome `tokens.css` e `components.css`; em ≥1024 px a tela é dividida com o `leon-hero` (decorativo, `alt=""`) e wordmark "Leon" com slogan "Instinto e método para o seu dinheiro."; em <1024 px o hero é ocultado e o formulário ocupa a largura.
+- [x] **Step 2: Rodar → FAIL.**
+- [x] **Step 3: Refatorar** mantendo os fluxos e endpoints existentes; `MF.requisicao` e tokens da identidade; aplicar o sprite de ícones, campos/styles de §9 e os textos de marca de §7.
+- [x] **Step 4: Rodar → PASS.**
+- [x] **Step 5: Commit** `refactor(front): identidade Leon nas telas de autenticacao`.
 
 ### Task 12: Limpeza final, documentação e gates de qualidade
 **Files:**
 - Create: `PRODUCT.md`, `DESIGN.md`, `tests-e2e/helpers.js`, `.github/workflows/frontend-checks.yml` (opcional)
 - Modify: `README.md`, `package.json` (`scripts: test:e2e`, `lint:design`)
 
-- [ ] **Step 1: Remover CSS órfão e atualizar `README.md`** com a nova estrutura, a identidade Leon e como rodar os testes.
-- [ ] **Step 2: Escrever `PRODUCT.md` e `DESIGN.md`** (`impeccable:init` / `document`) consolidando `docs/design/identidade-visual.md`: propósito, voz do Leon, tokens normativos, regras de uso do mascote, escala tipográfica e padrões de componentes.
-- [ ] **Step 3: Rodar gates:** `npm test`, `npm run test:e2e`, `npx impeccable detect frontend/` e `npx impeccable detect http://localhost:3000` (quando o servidor estiver rodando); corrigir achados P0/P1.
-- [ ] **Step 4: Auditoria final** contra o `critique-rubric.md` (carga cognitiva + 10 heurísticas) e `audit.md` (A11y, performance, theming, responsividade), registrando pontuação antes/depois, e revisar a paleta/uso do mascote contra `diagnose`/`colorize` do Impeccable.
-- [ ] **Step 5: Commit** `docs(front): produto, design system e gates de qualidade`.
+- [x] **Step 1: Remover CSS órfão e atualizar `README.md`** com a nova estrutura, a identidade Leon e como rodar os testes.
+- [x] **Step 2: Escrever `PRODUCT.md` e `DESIGN.md`** (`impeccable:init` / `document`) consolidando `docs/design/identidade-visual.md`: propósito, voz do Leon, tokens normativos, regras de uso do mascote, escala tipográfica e padrões de componentes.
+- [x] **Step 3: Rodar gates:** `npm test`, `npm run test:e2e`, `npx impeccable detect frontend/` e `npx impeccable detect http://localhost:3000` (quando o servidor estiver rodando); corrigir achados P0/P1.
+- [x] **Step 4: Auditoria final** contra o `critique-rubric.md` (carga cognitiva + 10 heurísticas) e `audit.md` (A11y, performance, theming, responsividade), registrando pontuação antes/depois, e revisar a paleta/uso do mascote contra `diagnose`/`colorize` do Impeccable.
+- [x] **Step 5: Commit** `docs(front): produto, design system e gates de qualidade`.
+
+---
+
+## 4.1 Registro de execução (26/12/2026)
+
+- **Tasks 1–11 concluídas e commitadas** (fundação, assets, shell, componentes, dashboard, contas/movimentações, cartões/compras, assinaturas, investimentos/metas, relatórios/notícias, landing/auth).
+- **Task 12:** CSS órfão removido (`dashboard.css` escopado em `.pagina-dashboard`; variáveis/hard-coded substituídos por tokens e `color-mix`), sobretítulos/eyebrows ALL-CAPS removidos de HTML/shell, criados `PRODUCT.md` e `DESIGN.md`, atualizado `README.md`.
+- **Gates executados:**
+  - `npm test` — 37/37 passando.
+  - `npm run test:e2e` (Playwright, 3 viewports, `--workers=2`) — 126/126 passando.
+  - `npx impeccable detect frontend/` — 0 achados P0/P1; restam apenas `warning`/`advisory` deliberados da identidade aprovada (paleta creme/papel e fontes Fraunces/Instrument Sans definidas em `identidade-visual.md`, listra laranja de marca em métricas/cartões, sombra dura de adesivo).
+- **Auditoria final (antes → depois):**
+  - Cores hard-coded fora de `tokens.css`: ~678 usos de hex / ~180 cores → 0.
+  - Sidebar duplicada em 9 HTMLs → 1 shell único (`frontend/js/shell.js`).
+  - Diálogos `<div class="modal-fundo">` sem foco preso → `<dialog>` via `MF.dialogos`.
+  - `alert()` em 8 JS → 0; estados de carregando/vazio/erro/sucesso em todos os módulos.
+  - Navegação mobile: sidebar que ocupava a dobra → drawer com overlay, Escape e retorno de foco.
 
 ---
 

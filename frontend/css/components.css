@@ -101,7 +101,7 @@
 }
 
 .btn-perigo:hover:not(:disabled) {
-  background: #9c3324;
+  background: color-mix(in srgb, var(--cor-despesa) 86%, var(--cor-carvao));
   transform: translateY(-1px);
   box-shadow: 0 4px 0 var(--cor-carvao);
 }
@@ -319,7 +319,7 @@
 }
 
 .tabela tbody tr:hover {
-  background: rgba(229, 129, 51, 0.07);
+  background: color-mix(in srgb, var(--cor-tigre) 7%, transparent);
 }
 
 .tabela .numero,
@@ -347,25 +347,25 @@
 
 .badge-sucesso {
   background: var(--cor-receita-fundo);
-  border-color: rgba(74, 86, 35, 0.35);
+  border-color: color-mix(in srgb, var(--cor-erva) 35%, transparent);
   color: var(--cor-erva);
 }
 
 .badge-despesa {
   background: var(--cor-despesa-fundo);
-  border-color: rgba(179, 64, 47, 0.35);
+  border-color: color-mix(in srgb, var(--cor-despesa) 35%, transparent);
   color: var(--cor-despesa);
 }
 
 .badge-aviso {
   background: var(--cor-aviso-fundo);
-  border-color: rgba(138, 90, 16, 0.35);
+  border-color: color-mix(in srgb, var(--cor-aviso) 35%, transparent);
   color: var(--cor-aviso);
 }
 
 .badge-neutro {
   background: var(--cor-info-fundo);
-  border-color: rgba(95, 54, 36, 0.28);
+  border-color: color-mix(in srgb, var(--cor-madeira) 28%, transparent);
   color: var(--cor-madeira);
 }
 
@@ -501,7 +501,7 @@ dialog.dialogo:not([open]) {
 }
 
 dialog.dialogo::backdrop {
-  background: rgba(47, 37, 36, 0.55);
+  background: color-mix(in srgb, var(--cor-carvao) 55%, transparent);
 }
 
 dialog.dialogo.dialogo-aberto[open] {
@@ -527,10 +527,6 @@ body.dialogo-aberto {
   align-items: flex-start;
   justify-content: space-between;
   gap: 12px;
-}
-
-.dialogo-cabecalho .sobretitulo {
-  margin-bottom: 2px;
 }
 
 .dialogo-ilustracao {
