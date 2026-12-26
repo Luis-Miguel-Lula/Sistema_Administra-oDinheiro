@@ -3,6 +3,7 @@ const { pool } = require("../database");
 const { verificarSessao } = require("./auth");
 const { criarLimitador } = require("../middleware/rate-limit");
 const pluggyPadrao = require("../services/pluggy");
+const { importarDadosPluggy } = require("../services/pluggy-importacao");
 
 const { ErroPluggy, ehUuid } = pluggyPadrao;
 
@@ -99,6 +100,50 @@ function criarRotasPluggy({ servico = pluggyPadrao, poolBanco = pool } = {}) {
     }
   }
 
+  // Importa contas, cartões e movimentações em uma transação atômica.
+  async function importarResultado(idUsuario, resultado, item) {
+    const dadosImportacao = resultado && resultado.dadosImportacao;
+
+    if (!dadosImportacao || !Array.isArray(dadosImportacao.contas)) {
+      return null;
+    }
+
+    if (typeof poolBanco.getConnection !== "function") {
+      throw new Error("Banco de dados sem suporte a transações.");
+    }
+
+    const conexao = await poolBanco.getConnection();
+
+    try {
+      await conexao.beginTransaction();
+
+      const importacao = await importarDadosPluggy({
+        conexao,
+        idUsuario,
+        dadosImportacao,
+        nomeInstituicao:
+          item && item.connector && typeof item.connector.nome === "string"
+            ? item.connector.nome
+            : null,
+      });
+
+      await conexao.commit();
+      return importacao;
+    } catch (erro) {
+      try {
+        await conexao.rollback();
+      } catch (erroRollback) {
+        /* a falha original é mais relevante para o diagnóstico */
+      }
+
+      throw erro;
+    } finally {
+      if (typeof conexao.release === "function") {
+        conexao.release();
+      }
+    }
+  }
+
   router.use(verificarSessao);
   router.use((req, res, next) => {
     res.setHeader("Cache-Control", "no-store");
@@ -139,25 +184,44 @@ function criarRotasPluggy({ servico = pluggyPadrao, poolBanco = pool } = {}) {
       const situacao = resultado && resultado.situacao;
       const item = resultado && resultado.item;
 
-      if (
-        situacao === "pronto" ||
-        situacao === "processando" ||
-        situacao === "aguardando_autorizacao"
-      ) {
-        await registrarItem(idUsuario, item);
-      }
-
       if (situacao === "pronto") {
-        return res.json({
+        let importacao = null;
+
+        try {
+          importacao = await importarResultado(idUsuario, resultado, item);
+        } catch (erroImportacao) {
+          console.error(
+            "Não foi possível importar os dados do Pluggy:",
+            erroImportacao && erroImportacao.message
+              ? erroImportacao.message
+              : erroImportacao,
+          );
+          return next(erroImportacao);
+        }
+
+        await registrarItem(idUsuario, item);
+
+        const resposta = {
           situacao,
           mensagem: resultado.mensagem,
           item,
           contas: resultado.contas,
           resumo: resultado.resumo,
-        });
+        };
+
+        if (importacao) {
+          resposta.importacao = importacao;
+        }
+
+        return res.json(resposta);
       }
 
-      if (situacao === "processando" || situacao === "aguardando_autorizacao") {
+      if (
+        situacao === "processando" ||
+        situacao === "aguardando_autorizacao"
+      ) {
+        await registrarItem(idUsuario, item);
+
         return res.status(202).json({
           situacao,
           mensagem: resultado.mensagem,

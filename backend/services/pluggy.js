@@ -824,7 +824,7 @@ function criarServicoPluggy(opcoes = {}) {
     }
 
     const contasBrutas = await listarContas(itemId);
-    const contas = await Promise.all(
+    const contasComTransacoes = await Promise.all(
       contasBrutas.map(async (conta) => {
         if (!conta || conta.id === undefined || conta.id === null) {
           throw new ErroPluggy(
@@ -834,8 +834,11 @@ function criarServicoPluggy(opcoes = {}) {
         }
 
         const transacoes = await listarTransacoes(String(conta.id));
-        return normalizarConta(conta, transacoes);
+        return { conta, transacoes };
       }),
+    );
+    const contas = contasComTransacoes.map(({ conta, transacoes }) =>
+      normalizarConta(conta, transacoes),
     );
 
     return {
@@ -844,6 +847,11 @@ function criarServicoPluggy(opcoes = {}) {
       item: itemNormalizado,
       contas,
       resumo: resumirContas(contas),
+      // Dados brutos usados apenas no servidor pela importação; a rota não os
+      // devolve ao navegador.
+      dadosImportacao: {
+        contas: contasComTransacoes,
+      },
     };
   }
 

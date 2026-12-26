@@ -275,5 +275,81 @@ function configurarSaida() {
   });
 }
 
+// Boas-vindas pós-cadastro: oferece conectar banco/cartão pelo Pluggy
+const CHAVE_BOAS_VINDAS_PLUGGY = "leon.boasVindasPluggy";
+
+function configurarBoasVindas() {
+  const dialogo = document.getElementById("dialogoBoasVindas");
+  const btnConectar = document.getElementById("btnConectarBoasVindas");
+  const btnPular = document.getElementById("btnPularBoasVindas");
+  const regiao = document.getElementById("pluggyBoasVindasRegiao");
+
+  if (!dialogo || !btnConectar || !btnPular || !regiao) {
+    return;
+  }
+
+  let deveAbrir = false;
+
+  try {
+    deveAbrir =
+      window.sessionStorage.getItem(CHAVE_BOAS_VINDAS_PLUGGY) === "1";
+
+    if (deveAbrir) {
+      window.sessionStorage.removeItem(CHAVE_BOAS_VINDAS_PLUGGY);
+    }
+  } catch (erro) {
+    deveAbrir = false;
+  }
+
+  if (!deveAbrir) {
+    return;
+  }
+
+  let controlador = null;
+
+  if (
+    window.MF &&
+    MF.pluggy &&
+    typeof MF.pluggy.configurar === "function"
+  ) {
+    controlador = MF.pluggy.configurar({
+      botao: btnConectar,
+      regiao,
+      aoFinalizar: async () => {
+        btnPular.textContent = "Ver meu painel";
+        await carregarDashboard();
+      },
+    });
+  } else {
+    btnConectar.disabled = true;
+  }
+
+  function fecharBoasVindas() {
+    if (controlador) {
+      controlador.limparRegiao();
+    }
+    MF.fecharDialogo(dialogo);
+  }
+
+  btnPular.addEventListener("click", fecharBoasVindas);
+
+  dialogo.addEventListener("click", (evento) => {
+    if (evento.target === dialogo) {
+      fecharBoasVindas();
+    }
+  });
+
+  dialogo.addEventListener("close", () => {
+    if (controlador) {
+      controlador.limparRegiao();
+    }
+  });
+
+  MF.abrirDialogo(dialogo, {
+    focoInicial: "#btnConectarBoasVindas",
+  });
+}
+
 configurarSaida();
+configurarBoasVindas();
 carregarDashboard();

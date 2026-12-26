@@ -619,13 +619,20 @@
           : "";
       const contas =
         resultado && Array.isArray(resultado.contas) ? resultado.contas : [];
+      const importou =
+        resultado &&
+        resultado.importacao &&
+        typeof resultado.importacao === "object";
+      const avisoImportacao = importou
+        ? " Tudo já foi importado para o seu Leon."
+        : "";
       const titulo = nomeInstituicao
         ? `Conexão com ${nomeInstituicao} concluída`
         : "Conexão concluída";
       const texto =
         contas.length > 0
-          ? `${descreverResumo(resumo)} Confira o resumo abaixo.`
-          : `${descreverResumo(resumo)} A conexão foi sincronizada, mas ainda não há contas ou cartões para mostrar.`;
+          ? `${descreverResumo(resumo)}${avisoImportacao} Confira o resumo abaixo.`
+          : `${descreverResumo(resumo)}${avisoImportacao} A conexão foi sincronizada, mas ainda não há contas ou cartões para mostrar.`;
 
       renderizar({
         tipo: "sucesso",

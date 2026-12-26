@@ -9,6 +9,7 @@
     <link rel="stylesheet" href="css/tokens.css" />
     <link rel="stylesheet" href="css/base.css" />
     <link rel="stylesheet" href="css/components.css" />
+    <link rel="stylesheet" href="css/pluggy.css" />
     <link rel="stylesheet" href="dashboard.css" />
     <link rel="stylesheet" href="css/layout.css" />
   </head>
@@ -193,11 +194,79 @@
       </div>
     </dialog>
 
+    <dialog
+      id="dialogoBoasVindas"
+      class="dialogo dialogo-boas-vindas"
+      aria-labelledby="tituloBoasVindas"
+      aria-describedby="descricaoBoasVindas"
+    >
+      <div class="dialogo-conteudo boas-vindas-conteudo">
+        <img
+          class="boas-vindas-mascote"
+          src="assets/mascote/leon-boas-vindas.svg"
+          alt=""
+          aria-hidden="true"
+          width="112"
+          height="158"
+        />
+
+        <p class="boas-vindas-etiqueta">Bem-vindo ao Leon</p>
+
+        <h2 id="tituloBoasVindas" class="dialogo-titulo boas-vindas-titulo">
+          Vamos conectar seu banco ou cartão?
+        </h2>
+
+        <p id="descricaoBoasVindas" class="dialogo-descricao">
+          Pense no Pluggy como uma ponte segura: você escolhe seu banco ou
+          cartão, confirma no ambiente da própria instituição e o Leon recebe
+          suas contas e movimentações para organizar tudo para você.
+        </p>
+
+        <ol class="boas-vindas-passos">
+          <li>
+            <strong>Escolha a instituição</strong> na janela oficial do Pluggy.
+          </li>
+          <li>
+            <strong>Entre e autorize</strong> no site ou aplicativo do seu
+            banco. Sua senha nunca passa pelo Leon.
+          </li>
+          <li>
+            <strong>Pronto:</strong> o Leon importa contas, cartões e
+            movimentações para o seu painel.
+          </li>
+        </ol>
+
+        <p class="boas-vindas-seguranca">
+          O Leon apenas lê os dados que você autorizar. Ele não move seu
+          dinheiro e você pode pular esta etapa agora e conectar depois em
+          Contas ou Cartões.
+        </p>
+
+        <div
+          id="pluggyBoasVindasRegiao"
+          class="pluggy-regiao boas-vindas-regiao"
+          aria-live="polite"
+          hidden
+        ></div>
+
+        <div class="dialogo-acoes boas-vindas-acoes">
+          <button type="button" id="btnPularBoasVindas" class="btn btn-secundario">
+            Agora não
+          </button>
+          <button type="button" id="btnConectarBoasVindas" class="btn btn-primario">
+            <span class="icone-conectar" aria-hidden="true"></span>
+            Conectar banco ou cartão
+          </button>
+        </div>
+      </div>
+    </dialog>
+
     <script src="js/formatacao.js"></script>
     <script src="js/api.js"></script>
     <script src="js/estados.js"></script>
     <script src="js/dialogos.js"></script>
     <script src="js/shell.js"></script>
+    <script src="js/pluggy.js"></script>
     <script src="dashboard.js"></script>
   </body>
 </html>

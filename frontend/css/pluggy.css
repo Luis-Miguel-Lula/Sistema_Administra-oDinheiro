@@ -189,6 +189,92 @@
   margin-top: var(--espaco-1);
 }
 
+/* ---------- Telinha de boas-vindas pós-cadastro ---------- */
+
+.dialogo.dialogo-boas-vindas {
+  width: min(560px, calc(100vw - 32px));
+  max-width: min(560px, calc(100vw - 32px));
+}
+
+.boas-vindas-conteudo {
+  gap: var(--espaco-3);
+  padding: var(--espaco-5);
+}
+
+.boas-vindas-mascote {
+  display: block;
+  align-self: flex-start;
+  width: 92px;
+  height: auto;
+}
+
+.boas-vindas-etiqueta {
+  margin: 0;
+  color: var(--cor-tigre-escuro);
+  font-family: var(--fonte-ui);
+  font-size: var(--texto-xs);
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.boas-vindas-titulo {
+  padding-right: 0;
+}
+
+.boas-vindas-passos {
+  display: grid;
+  gap: var(--espaco-2);
+  margin: 0;
+  padding: 0 0 0 1.25rem;
+  color: var(--cor-tinta);
+  font-family: var(--fonte-ui);
+  font-size: var(--texto-md);
+  line-height: 1.5;
+}
+
+.boas-vindas-passos li::marker {
+  color: var(--cor-madeira);
+  font-weight: 700;
+}
+
+.boas-vindas-seguranca {
+  margin: 0;
+  padding: var(--espaco-3) var(--espaco-4);
+  border: 1px solid color-mix(in srgb, var(--cor-info) 28%, transparent);
+  border-radius: var(--raio-sm);
+  background: var(--cor-info-fundo);
+  color: var(--cor-tinta);
+  font-family: var(--fonte-ui);
+  font-size: var(--texto-sm);
+  line-height: 1.5;
+}
+
+.boas-vindas-regiao {
+  margin-bottom: 0;
+}
+
+.boas-vindas-acoes {
+  align-items: center;
+}
+
+.boas-vindas-acoes .btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--espaco-2);
+}
+
+@media (max-width: 560px) {
+  .boas-vindas-conteudo {
+    padding: var(--espaco-4);
+  }
+
+  .boas-vindas-mascote {
+    width: 72px;
+  }
+}
+
 @media (max-width: 600px) {
   .pluggy-painel {
     padding: var(--espaco-4);

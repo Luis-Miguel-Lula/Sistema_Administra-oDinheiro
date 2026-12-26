@@ -468,3 +468,194 @@ test("pendência, erro definitivo, fechamento e nova tentativa funcionam em cart
   expect(await page.evaluate(() => window.__alertas)).toEqual([]);
   expect(errosDePagina).toEqual([]);
 });
+
+const DASHBOARD_VAZIO = {
+  saldo_total: 0,
+  receitas_mes: 0,
+  despesas_mes: 0,
+  resultado_mes: 0,
+  total_contas: 0,
+  ultimas_movimentacoes: [],
+};
+
+async function prepararBoasVindas(page) {
+  await page.addInitScript(() => {
+    try {
+      if (!window.sessionStorage.getItem("teste.telinhaJaIniciada")) {
+        window.sessionStorage.setItem("teste.telinhaJaIniciada", "1");
+        window.sessionStorage.setItem("leon.boasVindasPluggy", "1");
+      }
+    } catch (erro) {
+      /* ambiente sem sessionStorage */
+    }
+  });
+}
+
+test("telinha pós-cadastro explica o Pluggy, não abre o widget sozinha e pode ser pulada", async ({
+  page,
+}) => {
+  const errosDePagina = await prepararPagina(page);
+
+  await prepararBoasVindas(page);
+  await mockarUsuario(page);
+  await mockarLogout(page);
+
+  let tokenChamadas = 0;
+
+  await page.route(/\/api\/dashboard$/, (rota) =>
+    rota.fulfill({ json: DASHBOARD_VAZIO }),
+  );
+  await page.route(/\/api\/pluggy\/connect-token$/, async (rota) => {
+    tokenChamadas += 1;
+    await rota.fulfill({
+      json: { accessToken: "nao-deveria-acontecer", includeSandbox: true },
+    });
+  });
+
+  await page.goto(`${servidor.url}/dashboard.html`);
+
+  const dialogo = page.getByRole("dialog", {
+    name: "Vamos conectar seu banco ou cartão?",
+  });
+  await expect(dialogo).toBeVisible();
+  await expect(dialogo).toContainText(
+    "Pense no Pluggy como uma ponte segura",
+  );
+  await expect(dialogo).toContainText("Escolha a instituição");
+  await expect(dialogo).toContainText("Sua senha nunca passa pelo Leon");
+  await expect(page.locator("#btnConectarBoasVindas")).toBeFocused();
+
+  const btnConectar = dialogo.getByRole("button", {
+    name: "Conectar banco ou cartão",
+  });
+  const btnPular = dialogo.getByRole("button", { name: "Agora não" });
+  await expect(btnConectar).toBeVisible();
+  await expect(btnPular).toBeVisible();
+
+  // A telinha só oferece conectar; o widget não abre sozinho.
+  expect(await page.evaluate(() => (window.__pluggyWidgets || []).length)).toBe(
+    0,
+  );
+  expect(tokenChamadas).toBe(0);
+  await semTransbordo(page);
+
+  await btnPular.click();
+  await expect(dialogo).toBeHidden();
+  expect(
+    await page.evaluate(() =>
+      window.sessionStorage.getItem("leon.boasVindasPluggy"),
+    ),
+  ).toBeNull();
+
+  await page.reload();
+  await expect(page.locator("#dialogoBoasVindas")).toBeHidden();
+  expect(
+    await page.evaluate(() =>
+      window.sessionStorage.getItem("leon.boasVindasPluggy"),
+    ),
+  ).toBeNull();
+  expect(tokenChamadas).toBe(0);
+  expect(await page.evaluate(() => window.__alertas)).toEqual([]);
+  expect(errosDePagina).toEqual([]);
+});
+
+test("conectar pela telinha de boas-vindas importa os dados e mantém o resumo no diálogo", async ({
+  page,
+}) => {
+  const errosDePagina = await prepararPagina(page);
+
+  await prepararBoasVindas(page);
+  await mockarUsuario(page);
+  await mockarLogout(page);
+
+  let dashboardGet = 0;
+
+  await page.route(/\/api\/dashboard$/, async (rota) => {
+    dashboardGet += 1;
+    await rota.fulfill({ json: DASHBOARD_VAZIO });
+  });
+  await page.route(/\/api\/pluggy\/connect-token$/, (rota) =>
+    rota.fulfill({
+      json: { accessToken: "connect-token-boas-vindas", includeSandbox: false },
+    }),
+  );
+  await page.route(/\/api\/pluggy\/sincronizar$/, (rota) =>
+    rota.fulfill({
+      json: {
+        ...criarResultadoPronto(),
+        importacao: {
+          contasImportadas: 1,
+          contasCriadas: 1,
+          cartoesImportados: 1,
+          cartoesCriados: 1,
+          lancamentosImportados: 3,
+          lancamentosCriados: 3,
+          comprasImportadas: 1,
+          comprasCriadas: 1,
+          ignorados: 0,
+        },
+      },
+    }),
+  );
+
+  await page.goto(`${servidor.url}/dashboard.html`);
+
+  const dialogo = page.getByRole("dialog", {
+    name: "Vamos conectar seu banco ou cartão?",
+  });
+  await expect(dialogo).toBeVisible();
+  await expect.poll(() => dashboardGet).toBeGreaterThanOrEqual(1);
+  expect(await page.evaluate(() => (window.__pluggyWidgets || []).length)).toBe(
+    0,
+  );
+
+  await dialogo
+    .getByRole("button", { name: "Conectar banco ou cartão" })
+    .click();
+  await aguardarWidgets(page, 1);
+
+  expect(
+    await page.evaluate(() => ({
+      connectToken: window.__pluggyUltimoWidget.connectToken,
+      includeSandbox: window.__pluggyUltimoWidget.includeSandbox,
+      iniciado: window.__pluggyIniciado,
+    })),
+  ).toEqual({
+    connectToken: "connect-token-boas-vindas",
+    includeSandbox: false,
+    iniciado: true,
+  });
+
+  const regiao = page.locator("#pluggyBoasVindasRegiao");
+  await expect(regiao).toBeVisible();
+  await expect(regiao).toContainText("Janela de conexão aberta");
+  await semTransbordo(page);
+
+  await page.evaluate((itemId) => {
+    window.__pluggyUltimoWidget.onSuccess({ item: { id: itemId } });
+  }, ITEM_ID);
+
+  await expect(regiao).toContainText("Conexão com Banco Exemplo concluída");
+  await expect(regiao).toContainText(
+    "Encontrei 1 conta, 1 cartão e 3 movimentações.",
+  );
+  await expect(regiao).toContainText("Tudo já foi importado para o seu Leon.");
+  await expect(regiao).toContainText("Conta Principal");
+  await expect(regiao).toContainText("Cartão Principal");
+  await expect(
+    dialogo.getByRole("button", { name: "Ver meu painel" }),
+  ).toBeVisible();
+  await expect.poll(() => dashboardGet).toBeGreaterThanOrEqual(2);
+  await semTransbordo(page);
+
+  expect(
+    await page.evaluate(() =>
+      window.sessionStorage.getItem("leon.boasVindasPluggy"),
+    ),
+  ).toBeNull();
+
+  await dialogo.getByRole("button", { name: "Ver meu painel" }).click();
+  await expect(dialogo).toBeHidden();
+  expect(await page.evaluate(() => window.__alertas)).toEqual([]);
+  expect(errosDePagina).toEqual([]);
+});

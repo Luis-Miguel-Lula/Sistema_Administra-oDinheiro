@@ -755,6 +755,68 @@ test("páginas de contas e cartões incluem botão, região, CSS e script do Plu
   }
 });
 
+test("dashboard oferece telinha de boas-vindas pós-cadastro com Pluggy ou pular", () => {
+  const authScript = fs.readFileSync(
+    path.join(raiz, "frontend", "script.js"),
+    "utf8",
+  );
+  const dashboardHtml = fs.readFileSync(
+    path.join(raiz, "frontend", "dashboard.html"),
+    "utf8",
+  );
+  const dashboardScript = fs.readFileSync(
+    path.join(raiz, "frontend", "dashboard.js"),
+    "utf8",
+  );
+
+  assert.match(authScript, /leon\.boasVindasPluggy/);
+  assert.match(
+    authScript,
+    /sessionStorage\.setItem\(\s*CHAVE_BOAS_VINDAS,\s*"1"\s*\)/,
+  );
+
+  assert.match(dashboardHtml, /id="dialogoBoasVindas"/);
+  assert.match(dashboardHtml, /id="btnConectarBoasVindas"/);
+  assert.match(dashboardHtml, /id="btnPularBoasVindas"/);
+  assert.match(dashboardHtml, /Agora não/);
+  assert.match(
+    dashboardHtml,
+    /<link rel="stylesheet" href="css\/pluggy\.css" \/>/,
+  );
+  assert.ok(
+    dashboardHtml.indexOf('src="js/pluggy.js"') > 0 &&
+      dashboardHtml.indexOf('src="js/pluggy.js"') <
+        dashboardHtml.indexOf('src="dashboard.js"'),
+    "dashboard.html deve carregar pluggy.js antes de dashboard.js",
+  );
+  assert.match(
+    dashboardHtml,
+    /id="pluggyBoasVindasRegiao"[\s\S]*?aria-live="polite"[\s\S]*?hidden/,
+    "região da telinha deve ser aria-live e começar oculta",
+  );
+  assert.match(dashboardHtml, /janela oficial do Pluggy/);
+  assert.match(dashboardHtml, /Sua senha nunca passa pelo Leon/);
+  assert.match(dashboardHtml, /O Leon apenas lê os dados que você autorizar/);
+
+  assert.match(dashboardScript, /leon\.boasVindasPluggy/);
+  assert.match(dashboardScript, /sessionStorage\.getItem/);
+  assert.match(dashboardScript, /sessionStorage\.removeItem/);
+  assert.match(dashboardScript, /MF\.pluggy\.configurar\(/);
+  assert.match(dashboardScript, /MF\.abrirDialogo\(dialogo/);
+  assert.match(dashboardScript, /MF\.fecharDialogo\(dialogo\)/);
+  assert.ok(
+    !/\biniciarConexao\s*\(/.test(dashboardScript),
+    "a telinha não deve abrir o widget automaticamente",
+  );
+  const semComentarios = dashboardScript
+    .replace(/\/\*[\s\S]*?\*\//g, "")
+    .replace(/^\s*\/\/.*$/gm, "");
+  assert.ok(
+    !/\b(alert|confirm|prompt)\s*\(/.test(semComentarios),
+    "dashboard.js não deve usar alert/confirm/prompt",
+  );
+});
+
 test("pluggy.js e pluggy.css respeitam as restrições da identidade Leon", () => {
   const script = fs.readFileSync(
     path.join(raiz, "frontend", "js", "pluggy.js"),

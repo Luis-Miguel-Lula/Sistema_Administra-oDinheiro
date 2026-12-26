@@ -11,6 +11,9 @@
     return;
   }
 
+  const CHAVE_BOAS_VINDAS =
+    "leon.boasVindasPluggy";
+
   const REQUISICAO =
     (window.MF && window.MF.requisicao) ||
     (typeof MF !== "undefined" && MF.requisicao) ||
@@ -423,6 +426,11 @@
     try {
       await postar("/api/auth/cadastro", { nome, email, senha });
       anunciarStatus(statusCadastro, "Conta criada. Abrindo seu painel...");
+      try {
+        window.sessionStorage.setItem(CHAVE_BOAS_VINDAS, "1");
+      } catch (erroArmazenamento) {
+        /* sem sessionStorage a telinha de boas-vindas apenas não abre */
+      }
       window.location.href = "/dashboard.html";
     } catch (erro) {
       mostrarErroFormulario(

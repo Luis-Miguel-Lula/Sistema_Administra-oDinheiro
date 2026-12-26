@@ -960,6 +960,58 @@ function criarPoolFalso({ falhar = false, linhas = [] } = {}) {
   };
 }
 
+function criarPoolTransacional({ falharImportacao = false } = {}) {
+  const execucoes = [];
+  const eventos = [];
+
+  const conexao = {
+    async beginTransaction() {
+      eventos.push("begin");
+    },
+    async commit() {
+      eventos.push("commit");
+    },
+    async rollback() {
+      eventos.push("rollback");
+    },
+    release() {
+      eventos.push("release");
+    },
+    async execute(sql) {
+      eventos.push("execute");
+
+      if (falharImportacao) {
+        throw new Error("falha ao importar");
+      }
+
+      if (/^\s*select/i.test(sql)) {
+        return [[], []];
+      }
+
+      if (/insert\s+into\s+contas/i.test(sql)) {
+        return [{ insertId: 1, affectedRows: 1 }, []];
+      }
+
+      return [{ affectedRows: 1 }, []];
+    },
+  };
+
+  return {
+    eventos,
+    pool: {
+      execucoes,
+      async getConnection() {
+        eventos.push("getConnection");
+        return conexao;
+      },
+      async execute(sql, parametros) {
+        execucoes.push({ sql, parametros });
+        return [{ affectedRows: 1 }, []];
+      },
+    },
+  };
+}
+
 async function iniciarApp(servico, poolBanco = criarPoolFalso()) {
   const app = express();
   app.use(express.json({ limit: "10kb" }));
@@ -1275,6 +1327,136 @@ test("POST /sincronizar registra metadados em pluggy_itens e devolve o resumo no
       "SUCCESS",
     ]);
   } finally {
+    await app.fechar();
+  }
+});
+
+test("POST /sincronizar importa os dados brutos em transação e devolve só as contagens", async () => {
+  const resultado = {
+    ...criarResultadoPronto(),
+    dadosImportacao: {
+      contas: [
+        {
+          conta: {
+            id: CONTA_BANCO_ID,
+            type: "BANK",
+            subtype: "CHECKING_ACCOUNT",
+            name: "Conta Principal",
+            balance: 0,
+          },
+          transacoes: [
+            {
+              id: "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaa1",
+              amount: -10,
+              description: "Descricao bruta que nao deve sair",
+              date: "2026-12-01T10:00:00.000Z",
+              status: "POSTED",
+            },
+          ],
+        },
+      ],
+    },
+  };
+  const { servico } = criarServicoFalso({
+    sincronizarItem: async () => resultado,
+  });
+  const banco = criarPoolTransacional();
+  const app = await iniciarApp(servico, banco.pool);
+
+  try {
+    const resposta = await chamar(app.url, "/api/pluggy/sincronizar", {
+      metodo: "POST",
+      cookie: criarCookie(),
+      corpo: { itemId: ITEM_ID },
+    });
+
+    assert.equal(resposta.status, 200);
+    assert.equal(resposta.dados.situacao, "pronto");
+    assert.deepEqual(resposta.dados.importacao, {
+      contasImportadas: 1,
+      contasCriadas: 1,
+      cartoesImportados: 0,
+      cartoesCriados: 0,
+      lancamentosImportados: 1,
+      lancamentosCriados: 1,
+      comprasImportadas: 0,
+      comprasCriadas: 0,
+      ignorados: 0,
+    });
+    assert.ok(
+      !JSON.stringify(resposta.dados).includes("dadosImportacao"),
+      "dados brutos não devem sair na resposta",
+    );
+    assert.ok(
+      !JSON.stringify(resposta.dados).includes(
+        "Descricao bruta que nao deve sair",
+      ),
+    );
+    assert.ok(
+      !JSON.stringify(resposta.dados).includes(
+        "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaa1",
+      ),
+    );
+    assert.equal(banco.eventos[0], "getConnection");
+    assert.equal(banco.eventos[1], "begin");
+    assert.equal(banco.eventos.at(-2), "commit");
+    assert.equal(banco.eventos.at(-1), "release");
+    assert.ok(!banco.eventos.includes("rollback"));
+    assert.equal(banco.pool.execucoes.length, 1);
+    assert.match(banco.pool.execucoes[0].sql, /INSERT INTO pluggy_itens/i);
+  } finally {
+    await app.fechar();
+  }
+});
+
+test("POST /sincronizar faz rollback e responde 500 se a importação falhar", async () => {
+  const resultado = {
+    ...criarResultadoPronto(),
+    dadosImportacao: {
+      contas: [
+        {
+          conta: {
+            id: CONTA_BANCO_ID,
+            type: "BANK",
+            subtype: "CHECKING_ACCOUNT",
+            name: "Conta Principal",
+            balance: 0,
+          },
+          transacoes: [],
+        },
+      ],
+    },
+  };
+  const { servico } = criarServicoFalso({
+    sincronizarItem: async () => resultado,
+  });
+  const banco = criarPoolTransacional({ falharImportacao: true });
+  const app = await iniciarApp(servico, banco.pool);
+  const errosRegistrados = [];
+  const erroOriginal = console.error;
+  console.error = (...args) => errosRegistrados.push(args);
+
+  try {
+    const resposta = await chamar(app.url, "/api/pluggy/sincronizar", {
+      metodo: "POST",
+      cookie: criarCookie(),
+      corpo: { itemId: ITEM_ID },
+    });
+
+    assert.equal(resposta.status, 500);
+    assert.deepEqual(resposta.dados, {
+      erro: "Erro interno do servidor.",
+    });
+    assert.equal(banco.eventos[0], "getConnection");
+    assert.equal(banco.eventos[1], "begin");
+    assert.equal(banco.eventos.at(-2), "rollback");
+    assert.equal(banco.eventos.at(-1), "release");
+    assert.ok(!banco.eventos.includes("commit"));
+    assert.equal(banco.pool.execucoes.length, 0);
+    assert.equal(errosRegistrados.length, 1);
+    assert.ok(!JSON.stringify(errosRegistrados).includes("apiKey"));
+  } finally {
+    console.error = erroOriginal;
     await app.fechar();
   }
 });
