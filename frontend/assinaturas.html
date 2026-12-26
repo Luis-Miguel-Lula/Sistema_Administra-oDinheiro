@@ -14,71 +14,97 @@
     <link rel="stylesheet" href="css/layout.css" />
   </head>
 
-  <body>
+  <body class="pagina-assinaturas">
     <a class="pular-link" href="#conteudo">Pular para o conteúdo</a>
-    <div class="layout">
-      <div id="shell" data-pagina="assinaturas" data-sobretitulo="Organização financeira" data-titulo="Assinaturas" data-subtitulo="Controle seus serviços e cobranças recorrentes." data-usuario="1"></div>
-<main class="conteudo" id="conteudo">
-      <div class="acoes-pagina">
-        <button id="btnNovaAssinatura" class="btn-principal" type="button">
-          Nova assinatura
-        </button>
-      </div>
 
-<section class="secao-resumo-assinaturas">
-          <div class="secao-cabecalho">
-            <div>
-              <span class="sobretitulo">ACOMPANHAMENTO</span>
-              <h2>Visão geral das assinaturas</h2>
-            </div>
+    <div class="layout">
+      <div
+        id="shell"
+        data-pagina="assinaturas"
+        data-sobretitulo="Organização financeira"
+        data-titulo="Assinaturas"
+        data-subtitulo="Controle seus serviços e cobranças recorrentes."
+        data-usuario="1"
+      ></div>
+
+      <main class="conteudo" id="conteudo">
+        <div id="alertaPagina" class="alerta alerta-erro" role="alert" hidden></div>
+        <div
+          id="statusPagina"
+          class="status-pagina"
+          role="status"
+          aria-live="polite"
+          hidden
+        ></div>
+
+        <!-- RESUMO -->
+        <section class="ass-resumo" aria-labelledby="tituloResumoAssinaturas">
+          <div class="ass-cabecalho-secao">
+            <h2 id="tituloResumoAssinaturas">Visão geral das assinaturas</h2>
           </div>
 
-          <div class="resumo-assinaturas">
-            <article class="resumo-assinatura-card">
-              <div class="resumo-card-topo">
+          <div class="ass-resumo-cartoes">
+            <article class="ass-resumo-card">
+              <div class="ass-resumo-topo">
                 <span>Assinaturas ativas</span>
-                <span class="resumo-card-icone">✓</span>
+                <span class="ass-resumo-selo ass-selo-ativa" aria-hidden="true"></span>
               </div>
-
-              <h2 id="totalAtivas">0</h2>
-              <small>Serviços em funcionamento</small>
+              <strong class="ass-resumo-numero" id="totalAtivas" aria-busy="true">
+                <span class="skeleton skeleton-linha" aria-hidden="true"></span>
+              </strong>
+              <p>Serviços em funcionamento</p>
             </article>
 
-            <article class="resumo-assinatura-card">
-              <div class="resumo-card-topo">
+            <article class="ass-resumo-card">
+              <div class="ass-resumo-topo">
                 <span>Assinaturas pausadas</span>
-                <span class="resumo-card-icone">Ⅱ</span>
+                <span class="ass-resumo-selo ass-selo-pausada" aria-hidden="true"></span>
               </div>
-
-              <h2 id="totalPausadas">0</h2>
-              <small>Temporariamente suspensas</small>
+              <strong class="ass-resumo-numero" id="totalPausadas" aria-busy="true">
+                <span class="skeleton skeleton-linha" aria-hidden="true"></span>
+              </strong>
+              <p>Temporariamente suspensas</p>
             </article>
 
-            <article class="resumo-assinatura-card destaque">
-              <div class="resumo-card-topo">
+            <article class="ass-resumo-card ass-resumo-destaque">
+              <div class="ass-resumo-topo">
                 <span>Compromisso mensal</span>
-                <span class="resumo-card-icone">R$</span>
+                <span class="ass-resumo-selo ass-selo-mensal" aria-hidden="true"></span>
               </div>
-
-              <h2 id="totalMensal">R$ 0,00</h2>
-              <small>Equivalente mensal das assinaturas ativas</small>
+              <strong class="ass-resumo-numero" id="totalMensal" aria-busy="true">
+                <span class="skeleton skeleton-linha" aria-hidden="true"></span>
+              </strong>
+              <p>Equivalente mensal das assinaturas ativas</p>
             </article>
           </div>
         </section>
 
-        <section class="secao-assinaturas">
-          <div class="titulo-secao">
+        <!-- LISTA -->
+        <section class="ass-secao" aria-labelledby="tituloMinhasAssinaturas">
+          <div class="ass-cabecalho-lista">
             <div>
-              <span class="sobretitulo">SEUS SERVIÇOS</span>
-              <h2>Minhas assinaturas</h2>
+              <h2 id="tituloMinhasAssinaturas" tabindex="-1">Minhas assinaturas</h2>
               <p>Consulte e gerencie seus serviços recorrentes.</p>
             </div>
 
-            <span id="quantidadeAssinaturas">0 assinaturas</span>
+            <div class="ass-lista-acoes">
+              <span id="quantidadeAssinaturas" class="ass-contagem" hidden></span>
+              <button id="btnNovaAssinatura" class="btn btn-primario" type="button">
+                <span class="icone-adicionar" aria-hidden="true"></span>
+                Nova assinatura
+              </button>
+            </div>
           </div>
 
-          <div id="listaAssinaturas" class="lista-assinaturas">
-            <p class="carregando">Carregando assinaturas...</p>
+          <div id="estadoAssinaturas" class="ass-estado" hidden></div>
+
+          <div id="listaAssinaturas" class="ass-lista" aria-busy="true">
+            <div class="skeleton-grupo" role="status" aria-live="polite">
+              <span class="sr-only">Carregando assinaturas</span>
+              <span class="skeleton skeleton-linha" aria-hidden="true"></span>
+              <span class="skeleton skeleton-linha" aria-hidden="true"></span>
+              <span class="skeleton skeleton-linha" aria-hidden="true"></span>
+            </div>
           </div>
         </section>
 
@@ -89,55 +115,62 @@
       </main>
     </div>
 
-    <!-- MODAL DE CADASTRO E EDIÇÃO -->
-    <div id="modalAssinatura" class="modal">
-      <div class="modal-conteudo">
-        <div class="modal-topo">
+    <!-- DIÁLOGO DE CADASTRO E EDIÇÃO -->
+    <dialog
+      id="modalAssinatura"
+      class="dialogo dialogo-assinatura"
+      aria-labelledby="tituloModalAssinatura"
+    >
+      <form id="formAssinatura" class="dialogo-conteudo" novalidate>
+        <input type="hidden" id="idAssinatura" />
+
+        <div class="dialogo-cabecalho">
           <div>
-            <span class="sobretitulo">DADOS DO SERVIÇO</span>
-            <h2 id="tituloModalAssinatura">Nova assinatura</h2>
-            <p>Informe os dados do serviço recorrente.</p>
+            <span class="sobretitulo">Dados do serviço</span>
+            <h2 id="tituloModalAssinatura" class="dialogo-titulo">Nova assinatura</h2>
           </div>
 
           <button
             type="button"
             id="btnFecharModal"
-            class="btn-fechar"
-            aria-label="Fechar"
+            class="dialogo-fechar"
+            aria-label="Fechar janela"
           >
-            ×
+            &times;
           </button>
         </div>
 
-        <form id="formAssinatura">
-          <input type="hidden" id="idAssinatura" />
+        <div class="campo">
+          <label for="nomeAssinatura">Nome do serviço</label>
+          <input
+            type="text"
+            id="nomeAssinatura"
+            maxlength="150"
+            placeholder="Ex: Netflix, Spotify..."
+            autocomplete="off"
+            aria-describedby="erroNomeAssinatura"
+          />
+          <p class="campo-erro" id="erroNomeAssinatura" hidden></p>
+        </div>
 
-          <div class="campo">
-            <label for="nomeAssinatura">Nome do serviço</label>
-            <input
-              type="text"
-              id="nomeAssinatura"
-              maxlength="150"
-              placeholder="Ex: Netflix, Spotify..."
-              required
-            />
-          </div>
+        <div class="campo">
+          <label for="descricaoAssinatura">Descrição (opcional)</label>
+          <input
+            type="text"
+            id="descricaoAssinatura"
+            maxlength="255"
+            placeholder="Ex: Plano individual"
+            autocomplete="off"
+          />
+        </div>
 
-          <div class="campo">
-            <label for="descricaoAssinatura">Descrição (opcional)</label>
-            <input
-              type="text"
-              id="descricaoAssinatura"
-              maxlength="255"
-              placeholder="Ex: Plano individual"
-            />
-          </div>
-
+        <div class="ass-form-dupla">
           <div class="campo">
             <label for="cartaoAssinatura">Cartão de crédito</label>
-            <select id="cartaoAssinatura" required>
+            <select id="cartaoAssinatura" aria-describedby="erroCartaoAssinatura">
               <option value="">Selecione um cartão</option>
             </select>
+            <p class="campo-erro" id="erroCartaoAssinatura" hidden></p>
           </div>
 
           <div class="campo">
@@ -146,7 +179,9 @@
               <option value="">Sem categoria</option>
             </select>
           </div>
+        </div>
 
+        <div class="ass-form-dupla">
           <div class="campo">
             <label for="valorAssinatura">Valor da assinatura</label>
             <input
@@ -155,116 +190,120 @@
               inputmode="numeric"
               autocomplete="off"
               placeholder="R$ 0,00"
-              required
+              aria-describedby="erroValorAssinatura"
             />
+            <p class="campo-erro" id="erroValorAssinatura" hidden></p>
           </div>
 
           <div class="campo">
             <label for="periodicidadeAssinatura">Periodicidade</label>
-            <select id="periodicidadeAssinatura" required>
+            <select id="periodicidadeAssinatura" aria-describedby="erroPeriodicidadeAssinatura">
               <option value="mensal">Mensal</option>
               <option value="anual">Anual</option>
             </select>
+            <p class="campo-erro" id="erroPeriodicidadeAssinatura" hidden></p>
           </div>
+        </div>
 
-          <div class="campo">
-            <label for="dataPrimeiraCobranca">Data da primeira cobrança</label>
-            <input type="date" id="dataPrimeiraCobranca" required />
-          </div>
+        <div class="campo">
+          <label for="dataPrimeiraCobranca">Data da primeira cobrança</label>
+          <input
+            type="date"
+            id="dataPrimeiraCobranca"
+            aria-describedby="erroDataAssinatura"
+          />
+          <p class="campo-erro" id="erroDataAssinatura" hidden></p>
+        </div>
 
-          <div class="aviso-assinatura">
-            As cobranças serão registradas automaticamente no sistema. Nenhum
-            débito real será realizado no cartão.
-          </div>
+        <p class="alerta alerta-info ass-aviso">
+          As cobranças são registradas automaticamente no sistema. Nenhum
+          débito real será feito no cartão.
+        </p>
 
-          <div id="mensagemAssinatura" class="mensagem"></div>
+        <p id="mensagemAssinatura" class="alerta alerta-erro" role="alert" hidden></p>
 
-          <div class="modal-acoes">
-            <button
-              type="button"
-              id="btnCancelarAssinatura"
-              class="btn-secundario"
-            >
-              Cancelar
-            </button>
+        <div class="dialogo-acoes">
+          <button type="button" id="btnCancelarAssinatura" class="btn btn-secundario">
+            Cancelar
+          </button>
+          <button type="submit" id="btnSalvarAssinatura" class="btn btn-primario">
+            Salvar assinatura
+          </button>
+        </div>
+      </form>
+    </dialog>
 
-            <button
-              type="submit"
-              id="btnSalvarAssinatura"
-              class="btn-principal"
-            >
-              Salvar assinatura
-            </button>
-          </div>
-        </form>
-      </div>
-    </div>
-
-    <!-- MODAL DE HISTÓRICO -->
-    <div id="modalHistorico" class="modal">
-      <div class="modal-conteudo modal-historico-conteudo">
-        <div class="modal-topo">
+    <!-- DIÁLOGO DE HISTÓRICO -->
+    <dialog
+      id="modalHistorico"
+      class="dialogo dialogo-historico"
+      aria-labelledby="tituloHistorico"
+    >
+      <div class="dialogo-conteudo">
+        <div class="dialogo-cabecalho">
           <div>
-            <span class="sobretitulo">REGISTROS</span>
-            <h2 id="tituloHistorico">Histórico de cobranças</h2>
-            <p>Confira as cobranças registradas para esta assinatura.</p>
+            <span class="sobretitulo">Registros</span>
+            <h2 id="tituloHistorico" class="dialogo-titulo">Histórico de cobranças</h2>
           </div>
 
           <button
             type="button"
             id="btnFecharHistorico"
-            class="btn-fechar"
-            aria-label="Fechar"
+            class="dialogo-fechar"
+            aria-label="Fechar histórico"
           >
-            ×
+            &times;
           </button>
         </div>
 
-        <div id="listaHistorico" class="lista-historico">
-          <p class="carregando">Carregando histórico...</p>
-        </div>
-      </div>
-    </div>
-
-    <!-- MODAL DE SAÍDA -->
-    <div id="modalSaida" class="modal-saida-fundo oculto">
-      <div
-        class="modal-saida-caixa"
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="tituloModalSaida"
-      >
-        <div class="modal-saida-icone">↗</div>
-
-        <h2 id="tituloModalSaida">Sair da conta?</h2>
-
-        <p>
-          Tem certeza de que deseja encerrar sua sessão? Você precisará entrar
-          novamente para acessar seus dados.
+        <p class="dialogo-descricao">
+          Confira as cobranças registradas para esta assinatura.
         </p>
 
-        <div class="modal-saida-botoes">
-          <button
-            type="button"
-            id="btnCancelarSaida"
-            class="botao-cancelar-saida"
-          >
+        <div id="listaHistorico" class="ass-historico"></div>
+      </div>
+    </dialog>
+
+    <!-- DIÁLOGO DE SAÍDA -->
+    <dialog
+      id="modalSair"
+      class="dialogo dialogo-confirmacao"
+      aria-labelledby="tituloSaida"
+    >
+      <div class="dialogo-conteudo">
+        <img
+          class="dialogo-ilustracao"
+          src="assets/mascote/leon-logo.svg"
+          alt=""
+          aria-hidden="true"
+          width="52"
+          height="52"
+        />
+
+        <h2 id="tituloSaida" class="dialogo-titulo">Sair da sua conta?</h2>
+
+        <p class="dialogo-descricao">
+          Tem certeza de que deseja encerrar sua sessão? Você precisará entrar
+          novamente para acessar suas informações.
+        </p>
+
+        <p id="erroSair" class="alerta alerta-erro" role="alert" hidden></p>
+
+        <div class="dialogo-acoes">
+          <button type="button" id="btnCancelarSaida" class="btn btn-secundario">
             Cancelar
           </button>
-
-          <button
-            type="button"
-            id="btnConfirmarSaida"
-            class="botao-confirmar-saida"
-          >
+          <button type="button" id="btnConfirmarSaida" class="btn btn-perigo">
             Sim, sair
           </button>
         </div>
       </div>
-    </div>
+    </dialog>
 
     <script src="js/formatacao.js"></script>
     <script src="js/api.js"></script>
+    <script src="js/estados.js"></script>
+    <script src="js/dialogos.js"></script>
     <script src="js/shell.js"></script>
     <script src="assinaturas.js"></script>
   </body>

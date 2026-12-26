@@ -1,28 +1,74 @@
+/* =========================================================
+   Leon — Assinaturas
+   Usa MF.requisicao, MF.moedaBRL, MF.dataBR, MF.estados e MF.dialogos.
+   Sem alert()/confirm()/prompt(): validação inline e diálogos nativos.
+   ========================================================= */
+
 const API_ASSINATURAS = "/api/assinaturas";
 const API_CARTOES = "/api/cartoes";
 const API_CATEGORIAS = "/api/lancamentos/categorias";
 
 const listaAssinaturas = document.getElementById("listaAssinaturas");
+const estadoAssinaturas = document.getElementById("estadoAssinaturas");
+const alertaPagina = document.getElementById("alertaPagina");
+const statusPagina = document.getElementById("statusPagina");
+const quantidadeAssinaturas = document.getElementById("quantidadeAssinaturas");
+const totalAtivas = document.getElementById("totalAtivas");
+const totalPausadas = document.getElementById("totalPausadas");
+const totalMensal = document.getElementById("totalMensal");
+const btnNovaAssinatura = document.getElementById("btnNovaAssinatura");
+const tituloMinhasAssinaturas = document.getElementById("tituloMinhasAssinaturas");
 
 const modalAssinatura = document.getElementById("modalAssinatura");
-const modalHistorico = document.getElementById("modalHistorico");
+const formAssinatura = document.getElementById("formAssinatura");
+const tituloModalAssinatura = document.getElementById("tituloModalAssinatura");
+const btnSalvarAssinatura = document.getElementById("btnSalvarAssinatura");
+const btnFecharModal = document.getElementById("btnFecharModal");
+const btnCancelarAssinatura = document.getElementById("btnCancelarAssinatura");
+const mensagemAssinatura = document.getElementById("mensagemAssinatura");
+const campoId = document.getElementById("idAssinatura");
 
-const formularioAssinatura = document.getElementById("formAssinatura");
+const campoNome = document.getElementById("nomeAssinatura");
+const campoDescricao = document.getElementById("descricaoAssinatura");
+const campoCartao = document.getElementById("cartaoAssinatura");
+const campoCategoria = document.getElementById("categoriaAssinatura");
+const campoValor = document.getElementById("valorAssinatura");
+const campoPeriodicidade = document.getElementById("periodicidadeAssinatura");
+const campoDataPrimeira = document.getElementById("dataPrimeiraCobranca");
+
+const erroNome = document.getElementById("erroNomeAssinatura");
+const erroCartao = document.getElementById("erroCartaoAssinatura");
+const erroValor = document.getElementById("erroValorAssinatura");
+const erroPeriodicidade = document.getElementById("erroPeriodicidadeAssinatura");
+const erroData = document.getElementById("erroDataAssinatura");
+
+const modalHistorico = document.getElementById("modalHistorico");
+const tituloHistorico = document.getElementById("tituloHistorico");
+const listaHistorico = document.getElementById("listaHistorico");
+const btnFecharHistorico = document.getElementById("btnFecharHistorico");
+
+const modalSair = document.getElementById("modalSair");
+const btnSair = document.getElementById("btnSair");
+const btnCancelarSaida = document.getElementById("btnCancelarSaida");
+const btnConfirmarSaida = document.getElementById("btnConfirmarSaida");
+const erroSair = document.getElementById("erroSair");
+
+const SKELETON_INLINE =
+  '<span class="skeleton skeleton-linha" aria-hidden="true"></span>';
+const VALOR_MAXIMO = 999999999999.99;
+const PERIODICIDADES = ["mensal", "anual"];
 
 let assinaturas = [];
 let cartoes = [];
 let categorias = [];
+let carregandoAssinaturas = false;
+let carregandoCartoes = false;
+let cartoesCarregados = false;
+let assinaturaHistoricoAtual = null;
 
 // =====================================================
-// FUNÇÕES GERAIS
+// MÁSCARA MONETÁRIA E DATAS
 // =====================================================
-
-function formatarMoeda(valor) {
-  return Number(valor || 0).toLocaleString("pt-BR", {
-    style: "currency",
-    currency: "BRL",
-  });
-}
 
 function formatarEntradaMoeda(valor) {
   const digitos = String(valor).replace(/\D/g, "").slice(0, 14);
@@ -31,579 +77,645 @@ function formatarEntradaMoeda(valor) {
     return "";
   }
 
-  return formatarMoeda(Number(digitos) / 100);
+  return MF.moedaBRL(Number(digitos) / 100);
 }
 
 function converterMoedaParaNumero(valor) {
   const digitos = String(valor).replace(/\D/g, "");
 
   if (!digitos) {
-    return 0;
+    return NaN;
   }
 
   return Number(digitos) / 100;
 }
 
 function formatarValorExistente(valor) {
-  if (valor === null || valor === undefined || valor === "") {
-    return "";
-  }
-
   const numero = Number(valor);
 
   if (!Number.isFinite(numero)) {
     return "";
   }
 
-  return formatarMoeda(numero);
-}
-
-function escaparHTML(valor) {
-  return String(valor || "").replace(
-    /[&<>"']/g,
-    (caractere) =>
-      ({
-        "&": "&amp;",
-        "<": "&lt;",
-        ">": "&gt;",
-        '"': "&quot;",
-        "'": "&#039;",
-      })[caractere],
-  );
-}
-
-function formatarData(data) {
-  if (!data) {
-    return "-";
-  }
-
-  const partes = String(data).slice(0, 10).split("-");
-
-  if (partes.length !== 3) {
-    return "-";
-  }
-
-  return `${partes[2]}/${partes[1]}/${partes[0]}`;
+  const centavos = Math.round(numero * 100);
+  return formatarEntradaMoeda(String(centavos));
 }
 
 function dataLocalHoje() {
   const hoje = new Date();
-
   const ano = hoje.getFullYear();
   const mes = String(hoje.getMonth() + 1).padStart(2, "0");
   const dia = String(hoje.getDate()).padStart(2, "0");
-
   return `${ano}-${mes}-${dia}`;
 }
 
-async function requisicao(url, opcoes = {}) {
-  const resposta = await fetch(url, {
-    credentials: "include",
-    ...opcoes,
-    headers: {
-      ...(opcoes.body ? { "Content-Type": "application/json" } : {}),
-      ...(opcoes.headers || {}),
-    },
-  });
-
-  const dados = await resposta.json().catch(() => ({}));
-
-  if (!resposta.ok) {
-    throw new Error(
-      dados.mensagem || dados.erro || "Não foi possível realizar a operação.",
-    );
-  }
-
-  return dados;
+function formatarData(valor) {
+  return MF.dataBR(valor) || "—";
 }
-
-// =====================================================
-// MÁSCARA MONETÁRIA
-// =====================================================
-
-const campoValor = document.getElementById("valorAssinatura");
 
 campoValor.addEventListener("input", () => {
   campoValor.value = formatarEntradaMoeda(campoValor.value);
+  limparErroCampo(campoValor, erroValor);
 });
 
 // =====================================================
-// CARREGAMENTO DOS DADOS
+// FEEDBACK DA PÁGINA
 // =====================================================
 
-async function carregarAssinaturas() {
-  try {
-    const resposta = await requisicao(API_ASSINATURAS);
+function mostrarStatus(mensagem) {
+  if (!statusPagina) {
+    return;
+  }
 
-    if (!Array.isArray(resposta)) {
-      throw new Error("Resposta inválida ao carregar assinaturas.");
-    }
+  statusPagina.textContent = mensagem;
+  statusPagina.hidden = false;
+}
 
-    assinaturas = resposta;
+function limparAlerta() {
+  if (!alertaPagina) {
+    return;
+  }
 
-    renderizarAssinaturas();
-    atualizarResumo();
-  } catch (erro) {
-    listaAssinaturas.innerHTML = `
-      <p class="vazio">${escaparHTML(erro.message)}</p>
-    `;
+  alertaPagina.replaceChildren();
+  alertaPagina.hidden = true;
+}
+
+function mostrarAlerta(mensagem, opcoes = {}) {
+  if (!alertaPagina) {
+    return;
+  }
+
+  alertaPagina.replaceChildren();
+
+  const texto = document.createElement("span");
+  texto.textContent = mensagem;
+  alertaPagina.appendChild(texto);
+
+  if (opcoes.href && opcoes.rotulo) {
+    const link = document.createElement("a");
+    link.href = opcoes.href;
+    link.textContent = opcoes.rotulo;
+    link.className = "alerta-link";
+    alertaPagina.appendChild(link);
+  }
+
+  alertaPagina.hidden = false;
+}
+
+// =====================================================
+// VALIDAÇÃO INLINE
+// =====================================================
+
+function definirErroCampo(campo, elementoErro, mensagem) {
+  if (!campo || !elementoErro) {
+    return;
+  }
+
+  if (mensagem) {
+    campo.setAttribute("aria-invalid", "true");
+    elementoErro.textContent = mensagem;
+    elementoErro.hidden = false;
+    return;
+  }
+
+  campo.removeAttribute("aria-invalid");
+  elementoErro.textContent = "";
+  elementoErro.hidden = true;
+}
+
+function limparErroCampo(campo, elementoErro) {
+  definirErroCampo(campo, elementoErro, "");
+}
+
+function limparErrosFormulario() {
+  limparErroCampo(campoNome, erroNome);
+  limparErroCampo(campoCartao, erroCartao);
+  limparErroCampo(campoValor, erroValor);
+  limparErroCampo(campoPeriodicidade, erroPeriodicidade);
+  limparErroCampo(campoDataPrimeira, erroData);
+
+  if (mensagemAssinatura) {
+    mensagemAssinatura.textContent = "";
+    mensagemAssinatura.hidden = true;
   }
 }
 
-async function carregarCartoes() {
-  const seletor = document.getElementById("cartaoAssinatura");
+// =====================================================
+// CARREGAMENTO DE DADOS
+// =====================================================
+
+function mostrarCarregandoAssinaturas() {
+  limparAlerta();
+
+  if (estadoAssinaturas) {
+    estadoAssinaturas.hidden = true;
+    estadoAssinaturas.replaceChildren();
+  }
+
+  if (listaAssinaturas) {
+    listaAssinaturas.hidden = false;
+    listaAssinaturas.setAttribute("aria-busy", "true");
+    listaAssinaturas.innerHTML = MF.skeleton({
+      linhas: 4,
+      rotulo: "Carregando assinaturas",
+    });
+  }
+
+  [totalAtivas, totalPausadas, totalMensal].forEach((elemento) => {
+    if (elemento) {
+      elemento.innerHTML = SKELETON_INLINE;
+      elemento.setAttribute("aria-busy", "true");
+    }
+  });
+
+  if (quantidadeAssinaturas) {
+    quantidadeAssinaturas.hidden = true;
+  }
+}
+
+function mostrarErroAssinaturas() {
+  if (listaAssinaturas) {
+    listaAssinaturas.hidden = true;
+    listaAssinaturas.removeAttribute("aria-busy");
+  }
+
+  [totalAtivas, totalPausadas, totalMensal].forEach((elemento) => {
+    if (elemento) {
+      elemento.textContent = "—";
+      elemento.removeAttribute("aria-busy");
+    }
+  });
+
+  if (quantidadeAssinaturas) {
+    quantidadeAssinaturas.hidden = true;
+  }
+
+  if (!estadoAssinaturas) {
+    return;
+  }
+
+  estadoAssinaturas.hidden = false;
+  estadoAssinaturas.innerHTML = MF.estadoErro({
+    titulo: "Não consegui carregar suas assinaturas agora.",
+    descricao: "Verifique sua conexão — seus dados continuam em segurança.",
+    aoTentarNovamente: () => carregarAssinaturas(),
+  });
+}
+
+async function carregarCartoes(recarregar = false) {
+  if (carregandoCartoes) {
+    return;
+  }
+
+  if (cartoesCarregados && !recarregar) {
+    return;
+  }
+
+  carregandoCartoes = true;
 
   try {
-    const resposta = await requisicao(API_CARTOES);
-
+    const resposta = await MF.requisicao(API_CARTOES);
     cartoes = Array.isArray(resposta) ? resposta : [];
-
-    atualizarSelecaoCartoes();
+    cartoesCarregados = true;
   } catch (erro) {
-    console.error("Erro ao carregar cartões:", erro);
-
+    if (erro && erro.status === 401) {
+      return;
+    }
     cartoes = [];
-
-    seletor.innerHTML = '<option value="">Erro ao carregar cartões</option>';
+  } finally {
+    carregandoCartoes = false;
+    atualizarSelecaoCartoes();
   }
 }
 
 async function carregarCategorias() {
-  const seletor = document.getElementById("categoriaAssinatura");
+  try {
+    const resposta = await MF.requisicao(API_CATEGORIAS);
+    categorias = Array.isArray(resposta)
+      ? resposta
+      : resposta && Array.isArray(resposta.categorias)
+        ? resposta.categorias
+        : [];
+  } catch (erro) {
+    categorias = [];
+  }
+
+  atualizarSelecaoCategorias();
+}
+
+async function carregarAssinaturas() {
+  if (carregandoAssinaturas) {
+    return;
+  }
+
+  carregandoAssinaturas = true;
+  mostrarCarregandoAssinaturas();
 
   try {
-    const resposta = await requisicao(API_CATEGORIAS);
+    const resposta = await MF.requisicao(API_ASSINATURAS);
 
-    categorias = Array.isArray(resposta) ? resposta : resposta.categorias || [];
+    if (!Array.isArray(resposta)) {
+      throw new MF.ErroApi("Resposta inválida ao carregar assinaturas.", 500, null);
+    }
 
-    atualizarSelecaoCategorias();
+    assinaturas = resposta;
+    renderizarAssinaturas();
+    atualizarResumo();
   } catch (erro) {
-    console.error("Erro ao carregar categorias:", erro);
+    if (erro && erro.status === 401) {
+      return;
+    }
 
-    categorias = [];
-
-    seletor.innerHTML = '<option value="">Sem categoria</option>';
+    mostrarErroAssinaturas();
+  } finally {
+    carregandoAssinaturas = false;
   }
 }
 
-async function carregarPagina() {
-  await Promise.all([
-    carregarCartoes(),
-    carregarCategorias(),
-    carregarAssinaturas(),
-  ]);
-}
-
-// =====================================================
-// SELETORES DE CARTÃO E CATEGORIA
-// =====================================================
-
 function atualizarSelecaoCartoes() {
-  const seletor = document.getElementById("cartaoAssinatura");
+  const valorAnterior = campoCartao.value;
+  campoCartao.replaceChildren();
 
-  const valorAnterior = seletor.value;
+  const vazio = document.createElement("option");
+  vazio.value = "";
+  vazio.textContent = cartoes.length
+    ? "Selecione um cartão"
+    : "Nenhum cartão cadastrado";
+  campoCartao.appendChild(vazio);
 
-  const ativos = cartoes.filter((cartao) => cartao.status === "ativo");
+  cartoes
+    .filter((cartao) => cartao.status === "ativo")
+    .forEach((cartao) => {
+      const opcao = document.createElement("option");
+      opcao.value = cartao.id_cartao;
+      opcao.textContent =
+        `${cartao.nome} - ${cartao.banco_emissor || "Banco não informado"} ` +
+        `- ${cartao.bandeira || "Cartão"}`;
+      campoCartao.appendChild(opcao);
+    });
 
-  seletor.innerHTML = '<option value="">Selecione um cartão</option>';
-
-  ativos.forEach((cartao) => {
-    const opcao = document.createElement("option");
-
-    opcao.value = cartao.id_cartao;
-
-    opcao.textContent =
-      `${cartao.nome} - ${cartao.banco_emissor || "Banco não informado"} ` +
-      `- ${cartao.bandeira || "Cartão"}`;
-
-    seletor.appendChild(opcao);
-  });
-
-  if (ativos.some((cartao) => String(cartao.id_cartao) === valorAnterior)) {
-    seletor.value = valorAnterior;
+  if (
+    Array.from(campoCartao.options).some((opcao) => opcao.value === valorAnterior)
+  ) {
+    campoCartao.value = valorAnterior;
   }
 }
 
 function atualizarSelecaoCategorias() {
-  const seletor = document.getElementById("categoriaAssinatura");
+  const valorAnterior = campoCategoria.value;
+  campoCategoria.replaceChildren();
 
-  const valorAnterior = seletor.value;
-
-  seletor.innerHTML = '<option value="">Sem categoria</option>';
+  const vazio = document.createElement("option");
+  vazio.value = "";
+  vazio.textContent = "Sem categoria";
+  campoCategoria.appendChild(vazio);
 
   categorias
     .filter((categoria) => categoria.tipo === "despesa")
     .forEach((categoria) => {
       const opcao = document.createElement("option");
-
       opcao.value = categoria.id_categoria;
       opcao.textContent = categoria.nome;
-
-      seletor.appendChild(opcao);
+      campoCategoria.appendChild(opcao);
     });
 
   if (
-    categorias.some(
-      (categoria) =>
-        categoria.tipo === "despesa" &&
-        String(categoria.id_categoria) === valorAnterior,
+    Array.from(campoCategoria.options).some(
+      (opcao) => opcao.value === valorAnterior,
     )
   ) {
-    seletor.value = valorAnterior;
+    campoCategoria.value = valorAnterior;
   }
 }
 
 // =====================================================
-// RESUMO FINANCEIRO
+// RESUMO
 // =====================================================
 
 function atualizarResumo() {
-  const ativas = assinaturas.filter(
-    (assinatura) => assinatura.status === "ativa",
-  );
+  const ativas = assinaturas.filter((item) => item.status === "ativa");
+  const pausadas = assinaturas.filter((item) => item.status === "pausada");
 
-  const pausadas = assinaturas.filter(
-    (assinatura) => assinatura.status === "pausada",
-  );
-
-  const totalMensal = ativas.reduce((soma, assinatura) => {
-    const valor = Number(assinatura.valor || 0);
-
-    if (assinatura.periodicidade === "anual") {
-      return soma + valor / 12;
-    }
-
-    return soma + valor;
+  const mensal = ativas.reduce((soma, item) => {
+    const valor = Number(item.valor || 0);
+    return soma + (item.periodicidade === "anual" ? valor / 12 : valor);
   }, 0);
 
-  document.getElementById("totalAtivas").textContent = ativas.length;
-
-  document.getElementById("totalPausadas").textContent = pausadas.length;
-
-  document.getElementById("totalMensal").textContent =
-    formatarMoeda(totalMensal);
-
-  document.getElementById("quantidadeAssinaturas").textContent =
-    `${assinaturas.length} ${
+  if (totalAtivas) {
+    totalAtivas.textContent = String(ativas.length);
+    totalAtivas.removeAttribute("aria-busy");
+  }
+  if (totalPausadas) {
+    totalPausadas.textContent = String(pausadas.length);
+    totalPausadas.removeAttribute("aria-busy");
+  }
+  if (totalMensal) {
+    totalMensal.textContent = MF.moedaBRL(mensal);
+    totalMensal.removeAttribute("aria-busy");
+  }
+  if (quantidadeAssinaturas) {
+    quantidadeAssinaturas.textContent = `${assinaturas.length} ${
       assinaturas.length === 1 ? "assinatura" : "assinaturas"
     }`;
+    quantidadeAssinaturas.hidden = false;
+  }
 }
 
 // =====================================================
-// RENDERIZAR ASSINATURAS
+// RENDERIZAÇÃO DA LISTA
 // =====================================================
 
 function obterTextoPeriodicidade(periodicidade) {
   return periodicidade === "anual" ? "Anual" : "Mensal";
 }
 
-function obterTextoStatus(status) {
-  const textos = {
-    ativa: "Ativa",
-    pausada: "Pausada",
-    cancelada: "Cancelada",
-  };
+function obterBadgeStatus(status) {
+  const badge = document.createElement("span");
+  badge.className = "badge";
 
-  return textos[status] || "Desconhecido";
-}
-
-function obterIconeAssinatura(nome) {
-  const texto = String(nome || "").trim();
-
-  if (!texto) {
-    return "A";
+  if (status === "ativa") {
+    badge.classList.add("badge-sucesso");
+    badge.textContent = "Ativa";
+  } else if (status === "pausada") {
+    badge.classList.add("badge-aviso");
+    badge.textContent = "Pausada";
+  } else if (status === "cancelada") {
+    badge.classList.add("badge-neutro");
+    badge.textContent = "Cancelada";
+  } else {
+    badge.classList.add("badge-neutro");
+    badge.textContent = status || "Desconhecido";
   }
 
-  return escaparHTML(texto.charAt(0).toUpperCase());
+  return badge;
+}
+
+function criarInfo(rotulo, valor) {
+  const bloco = document.createElement("div");
+  bloco.className = "ass-info";
+
+  const termo = document.createElement("span");
+  termo.textContent = rotulo;
+
+  const descricao = document.createElement("strong");
+  descricao.textContent = valor || "—";
+
+  bloco.append(termo, descricao);
+  return bloco;
+}
+
+function criarBotaoAcao(rotulo, acao, id, classe) {
+  const botao = document.createElement("button");
+  botao.type = "button";
+  botao.className = `btn btn-pequeno ${classe || "btn-secundario"}`;
+  botao.dataset.acao = acao;
+  botao.dataset.id = String(id);
+  botao.textContent = rotulo;
+  return botao;
+}
+
+function criarCartaoAssinatura(assinatura) {
+  const status = String(assinatura.status || "").toLowerCase();
+  const cancelada = status === "cancelada";
+  const pausada = status === "pausada";
+  const valor = Number(assinatura.valor || 0);
+  const valorMensal =
+    assinatura.periodicidade === "anual" ? valor / 12 : valor;
+
+  const cartao = document.createElement("article");
+  cartao.className = "ass-card";
+  if (cancelada) {
+    cartao.classList.add("ass-card-cancelada");
+  } else if (pausada) {
+    cartao.classList.add("ass-card-pausada");
+  }
+  cartao.dataset.id = String(assinatura.id_assinatura);
+  cartao.setAttribute("aria-labelledby", `titulo-assinatura-${assinatura.id_assinatura}`);
+
+  const topo = document.createElement("div");
+  topo.className = "ass-card-topo";
+
+  const identificacao = document.createElement("div");
+  identificacao.className = "ass-identificacao";
+
+  const icone = document.createElement("span");
+  icone.className = "ass-icone";
+  icone.setAttribute("aria-hidden", "true");
+  icone.textContent = String(assinatura.nome || "A").trim().charAt(0).toUpperCase() || "A";
+
+  const titulos = document.createElement("div");
+  const nome = document.createElement("h3");
+  nome.id = `titulo-assinatura-${assinatura.id_assinatura}`;
+  nome.textContent = assinatura.nome || "Assinatura";
+  const descricao = document.createElement("p");
+  descricao.className = "ass-descricao";
+  descricao.textContent = assinatura.descricao || "Assinatura recorrente";
+  titulos.append(nome, descricao);
+
+  identificacao.append(icone, titulos);
+  topo.append(identificacao, obterBadgeStatus(status));
+  cartao.appendChild(topo);
+
+  if (assinatura.ultimo_erro) {
+    const alerta = document.createElement("div");
+    alerta.className = "alerta alerta-aviso ass-alerta-erro";
+    alerta.setAttribute("role", "note");
+
+    const texto = document.createElement("div");
+    const titulo = document.createElement("strong");
+    titulo.textContent = "Última cobrança falhou";
+    const detalhe = document.createElement("p");
+    detalhe.textContent = String(assinatura.ultimo_erro);
+    const orientacao = document.createElement("p");
+    orientacao.className = "ass-alerta-orientacao";
+    orientacao.textContent =
+      "Reative ou edite a assinatura e confira o cartão para voltar a cobrar.";
+    texto.append(titulo, detalhe, orientacao);
+
+    alerta.appendChild(texto);
+    cartao.appendChild(alerta);
+  }
+
+  const valorBloco = document.createElement("div");
+  valorBloco.className = "ass-valor";
+  const valorRotulo = document.createElement("span");
+  valorRotulo.textContent = "Valor da cobrança";
+  const valorForte = document.createElement("strong");
+  valorForte.textContent = MF.moedaBRL(valor);
+  const valorDetalhe = document.createElement("small");
+  valorDetalhe.textContent =
+    `Cobrança ${obterTextoPeriodicidade(assinatura.periodicidade).toLowerCase()} — ` +
+    `equivalente a ${MF.moedaBRL(valorMensal)}/mês`;
+  valorBloco.append(valorRotulo, valorForte, valorDetalhe);
+  cartao.appendChild(valorBloco);
+
+  const informacoes = document.createElement("div");
+  informacoes.className = "ass-informacoes";
+  const cartaoTexto = assinatura.ultimos_quatro_digitos
+    ? `${assinatura.nome_cartao || "Cartão"} •••• ${assinatura.ultimos_quatro_digitos}`
+    : assinatura.nome_cartao || "Cartão não informado";
+
+  informacoes.append(
+    criarInfo("Cartão", cartaoTexto),
+    criarInfo("Categoria", assinatura.nome_categoria || "Sem categoria"),
+    criarInfo("Periodicidade", obterTextoPeriodicidade(assinatura.periodicidade)),
+    criarInfo("Cobranças registradas", String(Number(assinatura.total_cobrancas || 0))),
+    criarInfo("Primeira cobrança", formatarData(assinatura.data_primeira_cobranca)),
+  );
+  cartao.appendChild(informacoes);
+
+  const proxima = document.createElement("div");
+  proxima.className = "ass-proxima";
+  const proximaRotulo = document.createElement("span");
+  proximaRotulo.textContent = cancelada
+    ? "Situação"
+    : pausada
+      ? "Próxima cobrança prevista"
+      : "Próxima cobrança";
+  const proximaValor = document.createElement("strong");
+  proximaValor.textContent = cancelada
+    ? "Assinatura encerrada"
+    : formatarData(assinatura.proxima_cobranca);
+  proxima.append(proximaRotulo, proximaValor);
+  cartao.appendChild(proxima);
+
+  const acoes = document.createElement("div");
+  acoes.className = "ass-acoes";
+  acoes.appendChild(criarBotaoAcao("Histórico", "historico", assinatura.id_assinatura));
+
+  if (!cancelada) {
+    acoes.appendChild(criarBotaoAcao("Editar", "editar", assinatura.id_assinatura));
+
+    if (pausada) {
+      acoes.appendChild(
+        criarBotaoAcao("Reativar", "reativar", assinatura.id_assinatura, "btn-secundario ass-btn-reativar"),
+      );
+    } else {
+      acoes.appendChild(
+        criarBotaoAcao("Pausar", "pausar", assinatura.id_assinatura, "btn-secundario ass-btn-pausar"),
+      );
+    }
+
+    acoes.appendChild(
+      criarBotaoAcao(
+        "Cancelar assinatura",
+        "cancelar",
+        assinatura.id_assinatura,
+        "btn-secundario ass-btn-cancelar",
+      ),
+    );
+  }
+
+  cartao.appendChild(acoes);
+  return cartao;
 }
 
 function renderizarAssinaturas() {
-  if (assinaturas.length === 0) {
-    listaAssinaturas.innerHTML = `
-      <p class="vazio">
-        Você ainda não possui assinaturas cadastradas.
-        Clique em "Nova assinatura" para começar.
-      </p>
-    `;
-
+  if (!listaAssinaturas || !estadoAssinaturas) {
     return;
   }
 
-  listaAssinaturas.innerHTML = assinaturas
-    .map((assinatura) => {
-      const status = String(assinatura.status || "").toLowerCase();
+  listaAssinaturas.replaceChildren();
+  listaAssinaturas.removeAttribute("aria-busy");
+  estadoAssinaturas.replaceChildren();
 
-      const valor = Number(assinatura.valor || 0);
+  if (assinaturas.length === 0) {
+    listaAssinaturas.hidden = true;
+    estadoAssinaturas.hidden = false;
+    estadoAssinaturas.innerHTML = MF.estadoVazio({
+      titulo: "Nenhuma assinatura por aqui ainda.",
+      descricao:
+        "Cadastre seus serviços recorrentes e eu mostro quanto pesam no mês.",
+      acao: {
+        rotulo: "Criar assinatura",
+        aoClicar: () => abrirNovaAssinatura(),
+      },
+    });
+    return;
+  }
 
-      const periodicidade = assinatura.periodicidade;
+  estadoAssinaturas.hidden = true;
+  listaAssinaturas.hidden = false;
 
-      const valorMensal = periodicidade === "anual" ? valor / 12 : valor;
-
-      const textoPeriodicidade = obterTextoPeriodicidade(periodicidade);
-
-      const proximaCobranca = formatarData(assinatura.proxima_cobranca);
-
-      const cancelada = status === "cancelada";
-
-      const pausada = status === "pausada";
-
-      const classeStatus =
-        status === "ativa"
-          ? "ativa"
-          : status === "pausada"
-            ? "pausada"
-            : "cancelada";
-
-      const classeCard = cancelada
-        ? "status-cancelada"
-        : pausada
-          ? "status-pausada"
-          : "";
-
-      const botoesControle = cancelada
-        ? ""
-        : `
-          <button
-            type="button"
-            class="btn-assinatura-editar"
-            data-acao="editar"
-            data-id="${assinatura.id_assinatura}">
-            Editar
-          </button>
-
-          ${
-            pausada
-              ? `
-                <button
-                  type="button"
-                  class="btn-assinatura-reativar"
-                  data-acao="reativar"
-                  data-id="${assinatura.id_assinatura}">
-                  Reativar
-                </button>
-              `
-              : `
-                <button
-                  type="button"
-                  class="btn-assinatura-pausar"
-                  data-acao="pausar"
-                  data-id="${assinatura.id_assinatura}">
-                  Pausar
-                </button>
-              `
-          }
-
-          <button
-            type="button"
-            class="btn-assinatura-cancelar"
-            data-acao="cancelar"
-            data-id="${assinatura.id_assinatura}">
-            Cancelar assinatura
-          </button>
-        `;
-
-      return `
-        <article class="assinatura-card ${classeCard}">
-
-          <div class="assinatura-card-topo">
-            <div class="assinatura-identificacao">
-
-              <div class="assinatura-icone">
-                ${obterIconeAssinatura(assinatura.nome)}
-              </div>
-
-              <div>
-                <h3>${escaparHTML(assinatura.nome)}</h3>
-
-                <p>
-                  ${escaparHTML(
-                    assinatura.descricao || "Assinatura recorrente",
-                  )}
-                </p>
-              </div>
-
-            </div>
-
-            <span class="status-assinatura ${classeStatus}">
-              ${obterTextoStatus(status)}
-            </span>
-          </div>
-
-          ${
-            assinatura.ultimo_erro
-              ? `<p class="assinatura-erro">Última cobrança falhou: ${escaparHTML(assinatura.ultimo_erro)}</p>`
-              : ""
-          }
-
-          <div class="assinatura-valor">
-            <span>Valor da cobrança</span>
-
-            <strong>${formatarMoeda(valor)}</strong>
-
-            <small>
-              Cobrança ${textoPeriodicidade.toLowerCase()} —
-              equivalente a ${formatarMoeda(valorMensal)}/mês
-            </small>
-          </div>
-
-          <div class="assinatura-informacoes">
-
-            <div class="assinatura-info">
-              <span>Cartão</span>
-
-              <strong>
-                ${escaparHTML(assinatura.nome_cartao)}
-                ${
-                  assinatura.ultimos_quatro_digitos
-                    ? `•••• ${escaparHTML(assinatura.ultimos_quatro_digitos)}`
-                    : ""
-                }
-              </strong>
-            </div>
-
-            <div class="assinatura-info">
-              <span>Categoria</span>
-
-              <strong>
-                ${escaparHTML(assinatura.nome_categoria || "Sem categoria")}
-              </strong>
-            </div>
-
-            <div class="assinatura-info">
-              <span>Periodicidade</span>
-
-              <strong>${textoPeriodicidade}</strong>
-            </div>
-
-            <div class="assinatura-info">
-              <span>Cobranças registradas</span>
-
-              <strong>${Number(assinatura.total_cobrancas || 0)}</strong>
-            </div>
-
-            <div class="assinatura-info">
-              <span>Primeira cobrança</span>
-
-              <strong>
-                ${formatarData(assinatura.data_primeira_cobranca)}
-              </strong>
-            </div>
-
-          </div>
-
-          <div class="proxima-cobranca ${
-            cancelada ? "sem-proxima-cobranca" : ""
-          }">
-
-            <span>
-              ${
-                cancelada
-                  ? "Situação"
-                  : pausada
-                    ? "Próxima cobrança prevista"
-                    : "Próxima cobrança"
-              }
-            </span>
-
-            <strong>
-              ${cancelada ? "Assinatura encerrada" : proximaCobranca}
-            </strong>
-
-          </div>
-
-          <div class="acoes-assinatura">
-
-            <button
-              type="button"
-              class="btn-assinatura-historico"
-              data-acao="historico"
-              data-id="${assinatura.id_assinatura}">
-              Histórico
-            </button>
-
-            ${botoesControle}
-
-          </div>
-
-        </article>
-      `;
-    })
-    .join("");
+  assinaturas.forEach((assinatura) => {
+    listaAssinaturas.appendChild(criarCartaoAssinatura(assinatura));
+  });
 }
 
 // =====================================================
-// ABRIR E FECHAR MODAL DE ASSINATURA
+// DIÁLOGO DE CADASTRO E EDIÇÃO
 // =====================================================
 
-function abrirModalAssinatura(assinatura = null) {
-  formularioAssinatura.reset();
+function abrirNovaAssinatura() {
+  limparAlerta();
+  formAssinatura.reset();
+  limparErrosFormulario();
+  campoId.value = "";
+  tituloModalAssinatura.textContent = "Nova assinatura";
+  btnSalvarAssinatura.textContent = "Salvar assinatura";
+  campoDataPrimeira.value = dataLocalHoje();
+  atualizarSelecaoCartoes();
+  atualizarSelecaoCategorias();
 
-  document.getElementById("mensagemAssinatura").textContent = "";
+  MF.abrirDialogo(modalAssinatura, { focoInicial: "#nomeAssinatura" });
+}
 
-  document.getElementById("mensagemAssinatura").className = "mensagem";
+function abrirEdicaoAssinatura(assinatura) {
+  limparAlerta();
+  formAssinatura.reset();
+  limparErrosFormulario();
 
-  document.getElementById("tituloModalAssinatura").textContent = assinatura
-    ? "Editar assinatura"
-    : "Nova assinatura";
+  campoId.value = String(assinatura.id_assinatura);
+  tituloModalAssinatura.textContent = "Editar assinatura";
+  btnSalvarAssinatura.textContent = "Salvar alterações";
 
-  document.getElementById("btnSalvarAssinatura").textContent = assinatura
-    ? "Salvar alterações"
-    : "Salvar assinatura";
-
-  document.getElementById("idAssinatura").value = assinatura
-    ? assinatura.id_assinatura
-    : "";
-
-  if (assinatura) {
-    document.getElementById("nomeAssinatura").value = assinatura.nome || "";
-
-    document.getElementById("descricaoAssinatura").value =
-      assinatura.descricao || "";
-
-    document.getElementById("cartaoAssinatura").value = assinatura.id_cartao;
-
-    document.getElementById("categoriaAssinatura").value =
-      assinatura.id_categoria || "";
-
-    document.getElementById("valorAssinatura").value = formatarValorExistente(
-      assinatura.valor,
-    );
-
-    document.getElementById("periodicidadeAssinatura").value =
-      assinatura.periodicidade;
-
-    document.getElementById("dataPrimeiraCobranca").value = String(
-      assinatura.data_primeira_cobranca,
-    ).slice(0, 10);
-  } else {
-    document.getElementById("dataPrimeiraCobranca").value = dataLocalHoje();
+  campoNome.value = assinatura.nome || "";
+  campoDescricao.value = assinatura.descricao || "";
+  atualizarSelecaoCartoes();
+  if (assinatura.id_cartao) {
+    campoCartao.value = String(assinatura.id_cartao);
   }
+  atualizarSelecaoCategorias();
+  campoCategoria.value = assinatura.id_categoria
+    ? String(assinatura.id_categoria)
+    : "";
+  campoValor.value = formatarValorExistente(assinatura.valor);
+  campoPeriodicidade.value =
+    assinatura.periodicidade === "anual" ? "anual" : "mensal";
+  campoDataPrimeira.value = String(assinatura.data_primeira_cobranca || "").slice(
+    0,
+    10,
+  );
 
-  modalAssinatura.classList.add("aberto");
+  MF.abrirDialogo(modalAssinatura, { focoInicial: "#nomeAssinatura" });
 }
 
 function fecharModalAssinatura() {
-  modalAssinatura.classList.remove("aberto");
+  MF.fecharDialogo(modalAssinatura);
 }
 
-document.getElementById("btnNovaAssinatura").addEventListener("click", () => {
-  const cartoesAtivos = cartoes.filter((cartao) => cartao.status === "ativo");
+btnNovaAssinatura.addEventListener("click", async () => {
+  limparAlerta();
 
-  if (cartoesAtivos.length === 0) {
-    alert("Cadastre um cartão ativo antes de criar uma assinatura.");
+  if (!cartoesCarregados) {
+    await carregarCartoes();
+  }
+
+  const ativos = cartoes.filter((cartao) => cartao.status === "ativo");
+
+  if (ativos.length === 0) {
+    mostrarAlerta(
+      "Cadastre um cartão ativo antes de criar uma assinatura.",
+      { href: "cartoes.html", rotulo: "Ir para Cartões" },
+    );
     return;
   }
 
-  abrirModalAssinatura();
+  abrirNovaAssinatura();
 });
 
-document
-  .getElementById("btnFecharModal")
-  .addEventListener("click", fecharModalAssinatura);
-
-document
-  .getElementById("btnCancelarAssinatura")
-  .addEventListener("click", fecharModalAssinatura);
+btnFecharModal.addEventListener("click", fecharModalAssinatura);
+btnCancelarAssinatura.addEventListener("click", fecharModalAssinatura);
 
 modalAssinatura.addEventListener("click", (evento) => {
   if (evento.target === modalAssinatura) {
@@ -611,99 +723,333 @@ modalAssinatura.addEventListener("click", (evento) => {
   }
 });
 
-// =====================================================
-// CADASTRAR E EDITAR ASSINATURA
-// =====================================================
+modalAssinatura.addEventListener("close", () => {
+  formAssinatura.reset();
+  limparErrosFormulario();
+});
 
-formularioAssinatura.addEventListener("submit", async (evento) => {
+[
+  [campoNome, erroNome],
+  [campoCartao, erroCartao],
+  [campoValor, erroValor],
+  [campoPeriodicidade, erroPeriodicidade],
+  [campoDataPrimeira, erroData],
+].forEach(([campo, erro]) => {
+  campo.addEventListener("input", () => limparErroCampo(campo, erro));
+  campo.addEventListener("change", () => limparErroCampo(campo, erro));
+});
+
+// SALVAR (CRIAR OU EDITAR)
+
+formAssinatura.addEventListener("submit", async (evento) => {
   evento.preventDefault();
+  limparErrosFormulario();
 
-  const botao = document.getElementById("btnSalvarAssinatura");
-
-  const mensagem = document.getElementById("mensagemAssinatura");
-
-  const id = document.getElementById("idAssinatura").value;
-
-  const valor = converterMoedaParaNumero(
-    document.getElementById("valorAssinatura").value,
-  );
-
-  if (!Number.isFinite(valor) || valor <= 0) {
-    mensagem.textContent = "Informe um valor de assinatura válido.";
-    mensagem.className = "mensagem erro";
-    return;
-  }
-
-  const dataPrimeira = document.getElementById("dataPrimeiraCobranca").value;
-
-  if (!dataPrimeira) {
-    mensagem.textContent = "Informe a data da primeira cobrança.";
-    mensagem.className = "mensagem erro";
-    return;
-  }
-
+  const id = campoId.value;
   const dados = {
-    nome: document.getElementById("nomeAssinatura").value.trim(),
-
-    descricao: document.getElementById("descricaoAssinatura").value.trim(),
-
-    id_cartao: Number(document.getElementById("cartaoAssinatura").value),
-
-    id_categoria: document.getElementById("categoriaAssinatura").value || null,
-
-    valor: valor,
-
-    periodicidade: document.getElementById("periodicidadeAssinatura").value,
-
-    data_primeira_cobranca: dataPrimeira,
+    nome: campoNome.value.trim(),
+    descricao: campoDescricao.value.trim(),
+    id_cartao: Number(campoCartao.value),
+    id_categoria: campoCategoria.value || null,
+    valor: converterMoedaParaNumero(campoValor.value),
+    periodicidade: campoPeriodicidade.value,
+    data_primeira_cobranca: campoDataPrimeira.value,
   };
 
-  if (!dados.nome || !dados.id_cartao) {
-    mensagem.textContent =
-      "Informe o nome da assinatura e selecione um cartão.";
-    mensagem.className = "mensagem erro";
+  let primeiroInvalido = null;
+
+  if (!dados.nome) {
+    definirErroCampo(campoNome, erroNome, "Informe o nome do serviço.");
+    primeiroInvalido = primeiroInvalido || campoNome;
+  } else if (dados.nome.length > 150) {
+    definirErroCampo(campoNome, erroNome, "Use no máximo 150 caracteres.");
+    primeiroInvalido = primeiroInvalido || campoNome;
+  }
+
+  if (!dados.id_cartao || !Number.isFinite(dados.id_cartao)) {
+    definirErroCampo(campoCartao, erroCartao, "Selecione um cartão ativo.");
+    primeiroInvalido = primeiroInvalido || campoCartao;
+  }
+
+  if (!Number.isFinite(dados.valor) || dados.valor <= 0) {
+    definirErroCampo(campoValor, erroValor, "Informe um valor maior que zero.");
+    primeiroInvalido = primeiroInvalido || campoValor;
+  } else if (dados.valor > VALOR_MAXIMO) {
+    definirErroCampo(campoValor, erroValor, "O valor máximo é R$ 999.999.999.999,99.");
+    primeiroInvalido = primeiroInvalido || campoValor;
+  }
+
+  if (!PERIODICIDADES.includes(dados.periodicidade)) {
+    definirErroCampo(
+      campoPeriodicidade,
+      erroPeriodicidade,
+      "Escolha entre mensal e anual.",
+    );
+    primeiroInvalido = primeiroInvalido || campoPeriodicidade;
+  }
+
+  if (!dados.data_primeira_cobranca) {
+    definirErroCampo(
+      campoDataPrimeira,
+      erroData,
+      "Informe a data da primeira cobrança.",
+    );
+    primeiroInvalido = primeiroInvalido || campoDataPrimeira;
+  }
+
+  if (primeiroInvalido) {
+    primeiroInvalido.focus();
     return;
   }
 
+  btnSalvarAssinatura.disabled = true;
+  btnSalvarAssinatura.setAttribute("aria-busy", "true");
+  btnSalvarAssinatura.textContent = "Salvando...";
+
   try {
-    botao.disabled = true;
-    botao.textContent = "Salvando...";
+    await MF.requisicao(id ? `${API_ASSINATURAS}/${id}` : API_ASSINATURAS, {
+      method: id ? "PUT" : "POST",
+      body: dados,
+    });
 
-    if (id) {
-      await requisicao(`${API_ASSINATURAS}/${id}`, {
-        method: "PUT",
-        body: JSON.stringify(dados),
-      });
-    } else {
-      await requisicao(API_ASSINATURAS, {
-        method: "POST",
-        body: JSON.stringify(dados),
-      });
-    }
+    const mensagem = id
+      ? "Assinatura atualizada com sucesso."
+      : "Assinatura cadastrada com sucesso.";
 
-    mensagem.textContent = id
-      ? "Assinatura atualizada com sucesso!"
-      : "Assinatura cadastrada com sucesso!";
-
-    mensagem.className = "mensagem sucesso";
-
+    fecharModalAssinatura();
+    mostrarStatus(mensagem);
     await carregarAssinaturas();
 
-    setTimeout(fecharModalAssinatura, 700);
-  } catch (erro) {
-    mensagem.textContent = erro.message;
-    mensagem.className = "mensagem erro";
-  } finally {
-    botao.disabled = false;
+    if (id) {
+      const botaoEditar = listaAssinaturas.querySelector(
+        `button[data-acao="editar"][data-id="${id}"]`,
+      );
+      if (botaoEditar) {
+        botaoEditar.focus();
+        return;
+      }
+    }
 
-    botao.textContent = id ? "Salvar alterações" : "Salvar assinatura";
+    if (tituloMinhasAssinaturas) {
+      tituloMinhasAssinaturas.focus();
+    }
+  } catch (erro) {
+    if (erro && erro.status === 401) {
+      return;
+    }
+
+    const mensagem =
+      erro && erro.status && erro.status < 500 && erro.message
+        ? erro.message
+        : "Não consegui salvar sua assinatura agora. Seus dados continuam aqui — tente novamente.";
+
+    mensagemAssinatura.textContent = mensagem;
+    mensagemAssinatura.hidden = false;
+  } finally {
+    btnSalvarAssinatura.disabled = false;
+    btnSalvarAssinatura.removeAttribute("aria-busy");
+    btnSalvarAssinatura.textContent = id
+      ? "Salvar alterações"
+      : "Salvar assinatura";
   }
 });
 
 // =====================================================
-// AÇÕES: EDITAR, PAUSAR, REATIVAR E CANCELAR
+// PAUSAR, REATIVAR, CANCELAR E HISTÓRICO
 // =====================================================
 
+const ACOES_STATUS = {
+  pausar: {
+    novoStatus: "pausada",
+    titulo: "Pausar esta assinatura?",
+    rotuloConfirmar: "Sim, pausar",
+    mensagem: "Assinatura pausada com sucesso.",
+    descricao: (nome) =>
+      `A cobrança de "${nome}" fica suspensa até você reativar.`,
+    foco: "reativar",
+  },
+  reativar: {
+    novoStatus: "ativa",
+    titulo: "Reativar esta assinatura?",
+    rotuloConfirmar: "Sim, reativar",
+    mensagem: "Assinatura reativada com sucesso.",
+    descricao: (nome) =>
+      `A cobrança de "${nome}" volta a ser registrada na próxima data prevista.`,
+    foco: "pausar",
+  },
+  cancelar: {
+    novoStatus: "cancelada",
+    titulo: "Cancelar esta assinatura?",
+    rotuloConfirmar: "Sim, cancelar assinatura",
+    mensagem: "Assinatura cancelada com sucesso.",
+    descricao: (nome) =>
+      `"${nome}" será encerrada permanentemente. Essa ação não pode ser desfeita.`,
+    foco: null,
+  },
+};
+
+async function alterarStatusAssinatura(assinatura, acao) {
+  const config = ACOES_STATUS[acao];
+
+  if (!config) {
+    return;
+  }
+
+  limparAlerta();
+
+  const confirmado = await MF.confirmarAcao({
+    titulo: config.titulo,
+    descricao: config.descricao(assinatura.nome || "Assinatura"),
+    rotuloConfirmar: config.rotuloConfirmar,
+    rotuloCancelar: "Cancelar",
+  });
+
+  if (!confirmado) {
+    return;
+  }
+
+  const botao = listaAssinaturas.querySelector(
+    `button[data-acao="${acao}"][data-id="${assinatura.id_assinatura}"]`,
+  );
+
+  if (botao) {
+    botao.disabled = true;
+    botao.setAttribute("aria-busy", "true");
+  }
+
+  try {
+    await MF.requisicao(
+      `${API_ASSINATURAS}/${assinatura.id_assinatura}/status`,
+      { method: "PATCH", body: { status: config.novoStatus } },
+    );
+
+    mostrarStatus(config.mensagem);
+    await carregarAssinaturas();
+
+    const seletorFoco = config.foco
+      ? `button[data-acao="${config.foco}"][data-id="${assinatura.id_assinatura}"]`
+      : "";
+    const alvoFoco = seletorFoco
+      ? listaAssinaturas.querySelector(seletorFoco)
+      : null;
+
+    if (alvoFoco) {
+      alvoFoco.focus();
+    } else if (tituloMinhasAssinaturas) {
+      tituloMinhasAssinaturas.focus();
+    }
+  } catch (erro) {
+    if (erro && erro.status === 401) {
+      return;
+    }
+
+    if (botao) {
+      botao.disabled = false;
+      botao.removeAttribute("aria-busy");
+    }
+
+    mostrarAlerta(
+      "Não consegui atualizar essa assinatura agora. Tente novamente em instantes.",
+    );
+  }
+}
+
+function abrirDialogoHistorico(origem) {
+  MF.abrirDialogo(modalHistorico, {
+    origem,
+    focoInicial: "#btnFecharHistorico",
+  });
+}
+
+async function carregarHistorico(assinatura) {
+  if (!listaHistorico) {
+    return;
+  }
+
+  listaHistorico.innerHTML = MF.skeleton({
+    linhas: 4,
+    rotulo: "Carregando histórico de cobranças",
+  });
+
+  try {
+    const cobrancas = await MF.requisicao(
+      `${API_ASSINATURAS}/${assinatura.id_assinatura}/cobrancas`,
+    );
+
+    if (!Array.isArray(cobrancas) || cobrancas.length === 0) {
+      listaHistorico.innerHTML = MF.estadoVazio({
+        titulo: "Nenhuma cobrança registrada.",
+        descricao: "Quando essa assinatura for cobrada, o registro aparece aqui.",
+        ilustracao: "assets/mascote/leon-vazio.svg",
+      });
+      return;
+    }
+
+    listaHistorico.replaceChildren();
+
+    cobrancas.forEach((cobranca) => {
+      const item = document.createElement("article");
+      item.className = "ass-historico-item";
+
+      const info = document.createElement("div");
+      info.className = "ass-historico-info";
+
+      const titulo = document.createElement("strong");
+      titulo.textContent = cobranca.descricao || assinatura.nome || "Cobrança";
+
+      const data = document.createElement("span");
+      data.textContent = `Data da cobrança: ${formatarData(cobranca.data_cobranca)}`;
+
+      const nota = document.createElement("span");
+      nota.textContent = "Registro interno do sistema";
+
+      info.append(titulo, data, nota);
+
+      const valor = document.createElement("strong");
+      valor.className = "ass-historico-valor";
+      valor.textContent = MF.moedaBRL(cobranca.valor);
+
+      item.append(info, valor);
+      listaHistorico.appendChild(item);
+    });
+  } catch (erro) {
+    if (erro && erro.status === 401) {
+      return;
+    }
+
+    listaHistorico.innerHTML = MF.estadoErro({
+      titulo: "Não consegui carregar o histórico agora.",
+      descricao: "Verifique sua conexão e tente novamente.",
+      aoTentarNovamente: () => carregarHistorico(assinatura),
+    });
+  }
+}
+
+async function abrirHistorico(assinatura, origem) {
+  assinaturaHistoricoAtual = assinatura;
+  tituloHistorico.textContent = `Histórico — ${assinatura.nome || "Assinatura"}`;
+  abrirDialogoHistorico(origem);
+  await carregarHistorico(assinatura);
+}
+
+btnFecharHistorico.addEventListener("click", () => {
+  MF.fecharDialogo(modalHistorico);
+});
+
+modalHistorico.addEventListener("click", (evento) => {
+  if (evento.target === modalHistorico) {
+    MF.fecharDialogo(modalHistorico);
+  }
+});
+
+modalHistorico.addEventListener("close", () => {
+  assinaturaHistoricoAtual = null;
+  if (listaHistorico) {
+    listaHistorico.replaceChildren();
+  }
+});
+
+// Delegação de ações da lista
 listaAssinaturas.addEventListener("click", async (evento) => {
   const botao = evento.target.closest("button[data-acao]");
 
@@ -712,9 +1058,7 @@ listaAssinaturas.addEventListener("click", async (evento) => {
   }
 
   const id = Number(botao.dataset.id);
-
   const acao = botao.dataset.acao;
-
   const assinatura = assinaturas.find(
     (item) => Number(item.id_assinatura) === id,
   );
@@ -724,227 +1068,72 @@ listaAssinaturas.addEventListener("click", async (evento) => {
   }
 
   if (acao === "editar") {
-    abrirModalAssinatura(assinatura);
+    abrirEdicaoAssinatura(assinatura);
     return;
   }
 
   if (acao === "historico") {
-    await abrirHistorico(assinatura);
+    await abrirHistorico(assinatura, botao);
     return;
   }
 
-  let novoStatus = "";
-
-  if (acao === "pausar") {
-    novoStatus = "pausada";
-
-    const confirmar = confirm(
-      `Deseja pausar a assinatura "${assinatura.nome}"?`,
-    );
-
-    if (!confirmar) {
-      return;
-    }
-  }
-
-  if (acao === "reativar") {
-    novoStatus = "ativa";
-
-    const confirmar = confirm(
-      `Deseja reativar a assinatura "${assinatura.nome}"?`,
-    );
-
-    if (!confirmar) {
-      return;
-    }
-  }
-
-  if (acao === "cancelar") {
-    novoStatus = "cancelada";
-
-    const confirmar = confirm(
-      `Deseja realmente cancelar a assinatura "${assinatura.nome}"?\n\nEssa ação é permanente e não poderá ser desfeita.`,
-    );
-
-    if (!confirmar) {
-      return;
-    }
-  }
-
-  if (!novoStatus) {
-    return;
-  }
-
-  try {
-    botao.disabled = true;
-
-    await requisicao(`${API_ASSINATURAS}/${id}/status`, {
-      method: "PATCH",
-      body: JSON.stringify({
-        status: novoStatus,
-      }),
-    });
-
-    await carregarAssinaturas();
-
-    const mensagens = {
-      pausada: "Assinatura pausada com sucesso!",
-      ativa: "Assinatura reativada com sucesso!",
-      cancelada: "Assinatura cancelada com sucesso!",
-    };
-
-    alert(mensagens[novoStatus]);
-  } catch (erro) {
-    alert(erro.message);
-    botao.disabled = false;
+  if (ACOES_STATUS[acao]) {
+    await alterarStatusAssinatura(assinatura, acao);
   }
 });
 
 // =====================================================
-// HISTÓRICO DE COBRANÇAS
+// SAÍDA
 // =====================================================
 
-async function abrirHistorico(assinatura) {
-  const lista = document.getElementById("listaHistorico");
-
-  document.getElementById("tituloHistorico").textContent =
-    `Histórico — ${assinatura.nome}`;
-
-  lista.innerHTML = `
-    <p class="carregando">Carregando histórico...</p>
-  `;
-
-  modalHistorico.classList.add("aberto");
-
-  try {
-    const cobrancas = await requisicao(
-      `${API_ASSINATURAS}/${assinatura.id_assinatura}/cobrancas`,
-    );
-
-    if (!Array.isArray(cobrancas) || cobrancas.length === 0) {
-      lista.innerHTML = `
-        <div class="historico-vazio">
-          Nenhuma cobrança foi registrada para esta assinatura.
-        </div>
-      `;
-
-      return;
-    }
-
-    lista.innerHTML = cobrancas
-      .map(
-        (cobranca) => `
-          <article class="historico-item">
-
-            <div class="historico-item-info">
-              <strong>
-                ${escaparHTML(cobranca.descricao || assinatura.nome)}
-              </strong>
-
-              <span>
-                Data da cobrança:
-                ${formatarData(cobranca.data_cobranca)}
-              </span>
-
-              <span>
-                Registro interno do sistema
-              </span>
-            </div>
-
-            <strong class="historico-item-valor">
-              ${formatarMoeda(cobranca.valor)}
-            </strong>
-
-          </article>
-        `,
-      )
-      .join("");
-  } catch (erro) {
-    lista.innerHTML = `
-      <div class="historico-vazio">
-        ${escaparHTML(erro.message)}
-      </div>
-    `;
-  }
-}
-
-function fecharModalHistorico() {
-  modalHistorico.classList.remove("aberto");
-}
-
-document
-  .getElementById("btnFecharHistorico")
-  .addEventListener("click", fecharModalHistorico);
-
-modalHistorico.addEventListener("click", (evento) => {
-  if (evento.target === modalHistorico) {
-    fecharModalHistorico();
-  }
-});
-
-// =====================================================
-// SAÍDA SEGURA DO SISTEMA
-// =====================================================
-
-const modalSaida = document.getElementById("modalSaida");
-
-const btnCancelarSaida = document.getElementById("btnCancelarSaida");
-
-const btnConfirmarSaida = document.getElementById("btnConfirmarSaida");
-
-function abrirModalSaida() {
-  modalSaida.classList.remove("oculto");
-}
-
-function fecharModalSaida() {
-  modalSaida.classList.add("oculto");
-}
-
-document.getElementById("btnSair").addEventListener("click", abrirModalSaida);
-
-btnCancelarSaida.addEventListener("click", fecharModalSaida);
-
-modalSaida.addEventListener("click", (evento) => {
-  if (evento.target === modalSaida) {
-    fecharModalSaida();
-  }
-});
-
-document.addEventListener("keydown", (evento) => {
-  if (evento.key === "Escape") {
-    fecharModalAssinatura();
-    fecharModalHistorico();
-
-    if (!modalSaida.classList.contains("oculto")) {
-      fecharModalSaida();
-    }
-  }
-});
-
-btnConfirmarSaida.addEventListener("click", async () => {
-  btnConfirmarSaida.disabled = true;
-
-  btnConfirmarSaida.textContent = "Saindo...";
-
-  try {
-    await requisicao("/api/auth/logout", {
-      method: "POST",
-    });
-
-    window.location.replace("/");
-  } catch (erro) {
-    alert("Não foi possível encerrar a sessão. Tente novamente.");
-
-    console.error("Erro ao sair:", erro);
-
+if (btnSair && modalSair) {
+  btnSair.addEventListener("click", () => {
+    erroSair.textContent = "";
+    erroSair.hidden = true;
     btnConfirmarSaida.disabled = false;
-
     btnConfirmarSaida.textContent = "Sim, sair";
-  }
-});
+    btnConfirmarSaida.removeAttribute("aria-busy");
+    MF.abrirDialogo(modalSair, { focoInicial: "#btnCancelarSaida" });
+  });
+
+  btnCancelarSaida.addEventListener("click", () => MF.fecharDialogo(modalSair));
+
+  modalSair.addEventListener("click", (evento) => {
+    if (evento.target === modalSair) {
+      MF.fecharDialogo(modalSair);
+    }
+  });
+
+  btnConfirmarSaida.addEventListener("click", async () => {
+    btnConfirmarSaida.disabled = true;
+    btnConfirmarSaida.setAttribute("aria-busy", "true");
+    btnConfirmarSaida.textContent = "Saindo...";
+    erroSair.hidden = true;
+
+    try {
+      await MF.requisicao("/api/auth/logout", { method: "POST" });
+      window.location.replace("/entrar.html");
+    } catch (erro) {
+      if (erro && erro.status === 401) {
+        return;
+      }
+
+      erroSair.textContent =
+        "Não foi possível encerrar a sessão. Tente novamente.";
+      erroSair.hidden = false;
+      btnConfirmarSaida.disabled = false;
+      btnConfirmarSaida.removeAttribute("aria-busy");
+      btnConfirmarSaida.textContent = "Sim, sair";
+    }
+  });
+}
 
 // =====================================================
 // INICIALIZAÇÃO
 // =====================================================
+
+async function carregarPagina() {
+  await Promise.all([carregarCartoes(), carregarCategorias(), carregarAssinaturas()]);
+}
 
 carregarPagina();
