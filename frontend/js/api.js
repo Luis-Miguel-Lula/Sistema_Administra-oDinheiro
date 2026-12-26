@@ -1,7 +1,7 @@
 /* =========================================================
    Leon — Cliente HTTP padronizado
    - Sempre envia credenciais same-origin.
-   - Em 401, redireciona para a tela de login ("/") e lança ErroApi.
+   - Em 401, redireciona para a tela de login ("/entrar.html") e lança ErroApi.
    - Lança ErroApi com a mensagem de erro devolvida pela API.
    Exposto em globalThis.MF no navegador e module.exports no Node.
    ========================================================= */
@@ -28,11 +28,21 @@
     }
   }
 
+  function estaNaTelaDeLogin() {
+    const janela = raiz.window || raiz;
+    const caminho =
+      janela && janela.location && typeof janela.location.pathname === "string"
+        ? janela.location.pathname
+        : "";
+
+    return caminho.endsWith("/entrar.html");
+  }
+
   function redirecionarParaLogin() {
     const janela = raiz.window || raiz;
 
     if (janela && janela.location && typeof janela.location.replace === "function") {
-      janela.location.replace("/");
+      janela.location.replace("/entrar.html");
     }
   }
 
@@ -95,7 +105,10 @@
       );
     }
 
-    if (resposta.status === 401) {
+    // 401 fora da tela de login = sessão expirada: volta para entrar.
+    // Na própria tela de login, o 401 é credencial inválida e segue para
+    // a leitura normal da mensagem devolvida pela API.
+    if (resposta.status === 401 && !estaNaTelaDeLogin()) {
       redirecionarParaLogin();
       throw new ErroApi(
         "Sua sessão expirou. Entre novamente para continuar.",

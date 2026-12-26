@@ -3,55 +3,141 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Nova senha | Leon · Finanças pessoais</title>
+    <meta name="theme-color" content="#2F2524" />
+    <meta
+      name="description"
+      content="Crie uma nova senha para acessar sua conta Leon."
+    />
+    <title>Nova senha | Leon</title>
+    <link rel="icon" type="image/svg+xml" href="assets/logo/leon-favicon.svg" />
+    <link rel="stylesheet" href="css/tokens.css" />
+    <link rel="stylesheet" href="css/base.css" />
+    <link rel="stylesheet" href="css/components.css" />
     <link rel="stylesheet" href="style.css" />
   </head>
 
-  <body>
-    <main class="container">
-      <section class="card">
-        <div class="logo"><span>MF</span></div>
+  <body class="pagina-auth pagina-auth-redefinir">
+    <a class="pular-link" href="#conteudoAuth">Pular para o formulário</a>
 
-        <h1>Crie uma nova senha</h1>
-
-        <p class="subtitulo">Escolha uma senha nova para acessar sua conta.</p>
-
-        <form id="formRedefinir">
-          <label for="novaSenha">Nova senha</label>
-          <input
-            type="password"
-            id="novaSenha"
-            placeholder="Mínimo de 8 caracteres"
-            minlength="8"
-            maxlength="72"
-            autocomplete="new-password"
-            required
+    <div class="auth">
+      <aside class="auth-hero" aria-label="Sobre o Leon">
+        <a class="auth-hero-marca" href="index.html" aria-label="Leon — página inicial">
+          <img
+            class="auth-hero-simbolo"
+            src="assets/mascote/leon-logo.svg"
+            alt=""
+            width="48"
+            height="48"
           />
-
-          <label for="confirmarSenha">Confirmar nova senha</label>
-          <input
-            type="password"
-            id="confirmarSenha"
-            placeholder="Digite novamente sua senha"
-            minlength="8"
-            maxlength="72"
-            autocomplete="new-password"
-            required
+          <img
+            class="auth-hero-wordmark"
+            src="assets/logo/leon-wordmark-claro.svg"
+            alt="Leon"
+            width="112"
+            height="40"
           />
+        </a>
 
-          <button type="submit" class="botao-principal" id="btnRedefinir">
-            Salvar nova senha
-          </button>
-        </form>
+        <div class="auth-hero-conteudo">
+          <h2 class="auth-hero-slogan">Instinto e método para o seu dinheiro.</h2>
+          <p class="auth-hero-texto">
+            Escolha uma senha nova, de preferência bem diferente da anterior,
+            e volte para o seu painel.
+          </p>
 
-        <p id="mensagem" role="status" aria-live="polite"></p>
-
-        <div class="recuperar-link">
-          <a href="/index.html">Voltar para o login</a>
+          <figure class="auth-hero-palco">
+            <div class="auth-hero-folha" aria-hidden="true"></div>
+            <img
+              class="auth-hero-mascote"
+              src="assets/mascote/leon-sucesso.svg"
+              alt=""
+              aria-hidden="true"
+              width="230"
+              height="324"
+            />
+            <figcaption class="auth-hero-balao">
+              Pronto: conta recuperada e terno alinhado.
+            </figcaption>
+          </figure>
         </div>
-      </section>
-    </main>
+      </aside>
 
+      <main class="auth-painel auth-painel-simples" id="conteudoAuth">
+        <div class="auth-painel-interno">
+          <a class="auth-marca-mobile" href="index.html" aria-label="Leon — página inicial">
+            <img src="assets/mascote/leon-logo.svg" alt="" width="42" height="42" />
+            <img src="assets/logo/leon-wordmark.svg" alt="Leon" width="104" height="37" />
+          </a>
+
+          <header class="auth-cabecalho">
+            <h1>Crie uma nova senha</h1>
+            <p>Escolha uma senha nova para acessar sua conta.</p>
+          </header>
+
+          <section
+            class="auth-painel-form"
+            role="tabpanel"
+            aria-label="Definir nova senha"
+          >
+            <form id="formRedefinir" class="auth-form" novalidate>
+              <p id="mensagem" class="alerta alerta-erro" role="alert" hidden></p>
+              <p id="statusRedefinir" class="sr-only" role="status" aria-live="polite"></p>
+
+              <div class="campo">
+                <label for="novaSenha">Nova senha</label>
+                <input
+                  type="password"
+                  id="novaSenha"
+                  name="novaSenha"
+                  placeholder="Mínimo de 8 caracteres"
+                  minlength="8"
+                  maxlength="72"
+                  autocomplete="new-password"
+                  aria-describedby="dicaNovaSenha erroNovaSenha"
+                  required
+                />
+                <p class="campo-dica" id="dicaNovaSenha">
+                  Use entre 8 e 72 caracteres.
+                </p>
+                <p class="campo-erro" id="erroNovaSenha" hidden></p>
+              </div>
+
+              <div class="campo">
+                <label for="confirmarSenha">Confirmar nova senha</label>
+                <input
+                  type="password"
+                  id="confirmarSenha"
+                  name="confirmarSenha"
+                  placeholder="Digite novamente sua senha"
+                  minlength="8"
+                  maxlength="72"
+                  autocomplete="new-password"
+                  aria-describedby="erroConfirmarSenha"
+                  required
+                />
+                <p class="campo-erro" id="erroConfirmarSenha" hidden></p>
+              </div>
+
+              <button type="submit" class="btn btn-primario auth-btn-enviar" id="btnRedefinir">
+                Salvar nova senha
+              </button>
+            </form>
+
+            <p id="confirmacaoRedefinir" class="auth-sucesso" role="status" hidden></p>
+
+            <p class="auth-troca">
+              <a class="auth-link" href="entrar.html">Voltar para o login</a>
+            </p>
+          </section>
+
+          <p class="auth-rodape">
+            <a class="auth-link" href="index.html">Voltar para a página inicial</a>
+          </p>
+        </div>
+      </main>
+    </div>
+
+    <script src="js/api.js"></script>
     <script src="redefinir-senha.js"></script>
   </body>
 </html>

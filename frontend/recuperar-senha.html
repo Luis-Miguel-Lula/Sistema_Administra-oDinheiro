@@ -3,45 +3,126 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Recuperar senha | Leon · Finanças pessoais</title>
+    <meta name="theme-color" content="#2F2524" />
+    <meta
+      name="description"
+      content="Recupere a senha da sua conta Leon e volte a organizar suas finanças."
+    />
+    <title>Recuperar senha | Leon</title>
+    <link rel="icon" type="image/svg+xml" href="assets/logo/leon-favicon.svg" />
+    <link rel="stylesheet" href="css/tokens.css" />
+    <link rel="stylesheet" href="css/base.css" />
+    <link rel="stylesheet" href="css/components.css" />
     <link rel="stylesheet" href="style.css" />
   </head>
 
-  <body>
-    <main class="container">
-      <section class="card">
-        <div class="logo"><span>MF</span></div>
+  <body class="pagina-auth pagina-auth-recuperar">
+    <a class="pular-link" href="#conteudoAuth">Pular para o formulário</a>
 
-        <h1>Recuperar senha</h1>
-
-        <p class="subtitulo">
-          Informe seu e-mail para receber o link de recuperação.
-        </p>
-
-        <form id="formRecuperar">
-          <label for="emailRecuperar">E-mail cadastrado</label>
-          <input
-            type="email"
-            id="emailRecuperar"
-            placeholder="Seu e-mail"
-            autocomplete="email"
-            maxlength="150"
-            required
+    <div class="auth">
+      <aside class="auth-hero" aria-label="Sobre o Leon">
+        <a class="auth-hero-marca" href="index.html" aria-label="Leon — página inicial">
+          <img
+            class="auth-hero-simbolo"
+            src="assets/mascote/leon-logo.svg"
+            alt=""
+            width="48"
+            height="48"
           />
+          <img
+            class="auth-hero-wordmark"
+            src="assets/logo/leon-wordmark-claro.svg"
+            alt="Leon"
+            width="112"
+            height="40"
+          />
+        </a>
 
-          <button type="submit" class="botao-principal" id="btnRecuperar">
-            Enviar link de recuperação
-          </button>
-        </form>
+        <div class="auth-hero-conteudo">
+          <h2 class="auth-hero-slogan">Instinto e método para o seu dinheiro.</h2>
+          <p class="auth-hero-texto">
+            Esqueceu a senha? Acontece com todo mundo. Em poucos passos você
+            volta para o seu caderno.
+          </p>
 
-        <p id="mensagem" role="status" aria-live="polite"></p>
-
-        <div class="recuperar-link">
-          <a href="/index.html">Voltar para o login</a>
+          <figure class="auth-hero-palco">
+            <div class="auth-hero-folha" aria-hidden="true"></div>
+            <img
+              class="auth-hero-mascote"
+              src="assets/mascote/leon-dica.svg"
+              alt=""
+              aria-hidden="true"
+              width="230"
+              height="324"
+            />
+            <figcaption class="auth-hero-balao">
+              Sem pânico: a gente resolve isso juntos.
+            </figcaption>
+          </figure>
         </div>
-      </section>
-    </main>
+      </aside>
 
+      <main class="auth-painel auth-painel-simples" id="conteudoAuth">
+        <div class="auth-painel-interno">
+          <a class="auth-marca-mobile" href="index.html" aria-label="Leon — página inicial">
+            <img src="assets/mascote/leon-logo.svg" alt="" width="42" height="42" />
+            <img src="assets/logo/leon-wordmark.svg" alt="Leon" width="104" height="37" />
+          </a>
+
+          <header class="auth-cabecalho">
+            <h1>Recuperar senha</h1>
+            <p>
+              Informe o e-mail cadastrado. Se ele existir por aqui, você
+              receberá um link para criar uma nova senha.
+            </p>
+          </header>
+
+          <section
+            class="auth-painel-form"
+            role="tabpanel"
+            aria-label="Recuperação de senha"
+          >
+            <form id="formRecuperar" class="auth-form" novalidate>
+              <p id="mensagem" class="alerta alerta-erro" role="alert" hidden></p>
+              <p id="statusRecuperar" class="sr-only" role="status" aria-live="polite"></p>
+
+              <div class="campo">
+                <label for="emailRecuperar">E-mail cadastrado</label>
+                <input
+                  type="email"
+                  id="emailRecuperar"
+                  name="email"
+                  placeholder="voce@exemplo.com"
+                  autocomplete="email"
+                  inputmode="email"
+                  maxlength="150"
+                  aria-describedby="erroEmailRecuperar"
+                  required
+                />
+                <p class="campo-erro" id="erroEmailRecuperar" hidden></p>
+              </div>
+
+              <button type="submit" class="btn btn-primario auth-btn-enviar" id="btnRecuperar">
+                Enviar link de recuperação
+              </button>
+            </form>
+
+            <p id="confirmacaoRecuperar" class="auth-sucesso" role="status" hidden></p>
+
+            <p class="auth-troca">
+              Lembrou a senha?
+              <a class="auth-link" href="entrar.html">Voltar para o login</a>
+            </p>
+          </section>
+
+          <p class="auth-rodape">
+            <a class="auth-link" href="index.html">Voltar para a página inicial</a>
+          </p>
+        </div>
+      </main>
+    </div>
+
+    <script src="js/api.js"></script>
     <script src="recuperar-senha.js"></script>
   </body>
 </html>

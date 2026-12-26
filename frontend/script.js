@@ -1,91 +1,451 @@
-const abaLogin = document.getElementById("abaLogin");
-const abaCadastro = document.getElementById("abaCadastro");
+/* =========================================================
+   Leon — Autenticação (entrar / criar conta)
+   Abas acessíveis, validação inline e chamadas via MF.requisicao.
+   Sem alert()/confirm()/prompt().
+   ========================================================= */
 
-const formLogin = document.getElementById("formLogin");
-const formCadastro = document.getElementById("formCadastro");
+(function () {
+  "use strict";
 
-const mensagem = document.getElementById("mensagem");
+  if (typeof document === "undefined") {
+    return;
+  }
 
-abaLogin.addEventListener("click", () => {
-  formLogin.classList.remove("oculto");
-  formCadastro.classList.add("oculto");
+  const REQUISICAO =
+    (window.MF && window.MF.requisicao) ||
+    (typeof MF !== "undefined" && MF.requisicao) ||
+    null;
 
-  abaLogin.classList.add("ativa");
-  abaCadastro.classList.remove("ativa");
+  const abaLogin = document.getElementById("abaLogin");
+  const abaCadastro = document.getElementById("abaCadastro");
+  const painelLogin = document.getElementById("painelLogin");
+  const painelCadastro = document.getElementById("painelCadastro");
 
-  mensagem.textContent = "";
-});
+  if (!abaLogin || !abaCadastro || !painelLogin || !painelCadastro) {
+    return;
+  }
 
-abaCadastro.addEventListener("click", () => {
-  formCadastro.classList.remove("oculto");
-  formLogin.classList.add("oculto");
+  const tituloAuth = document.getElementById("tituloAuth");
+  const subtituloAuth = document.getElementById("subtituloAuth");
 
-  abaCadastro.classList.add("ativa");
-  abaLogin.classList.remove("ativa");
-
-  mensagem.textContent = "";
-});
-
-async function requisicao(url, dados) {
-  const resposta = await fetch(url, {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json",
+  const TEXTOS_ABA = {
+    login: {
+      titulo: "Que bom te ver por aqui",
+      subtitulo:
+        "Entre na sua conta ou crie uma nova em poucos segundos.",
     },
-    credentials: "same-origin",
-    body: JSON.stringify(dados),
+    cadastro: {
+      titulo: "Vamos começar pelo começo",
+      subtitulo:
+        "Crie sua conta gratuita e organize seu dinheiro com o Leon.",
+    },
+  };
+
+  const EMAIL_VALIDO = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+
+  // ---------- Abas (role=tab) ----------
+
+  let abaAtual = "login";
+
+  function definirAba(nome, opcoes) {
+    const alvo = nome === "cadastro" ? "cadastro" : "login";
+    abaAtual = alvo;
+
+    const ehLogin = alvo === "login";
+
+    abaLogin.setAttribute("aria-selected", String(ehLogin));
+    abaLogin.tabIndex = ehLogin ? 0 : -1;
+    abaCadastro.setAttribute("aria-selected", String(!ehLogin));
+    abaCadastro.tabIndex = ehLogin ? -1 : 0;
+
+    painelLogin.hidden = !ehLogin;
+    painelCadastro.hidden = ehLogin;
+
+    if (tituloAuth) {
+      tituloAuth.textContent = TEXTOS_ABA[alvo].titulo;
+    }
+    if (subtituloAuth) {
+      subtituloAuth.textContent = TEXTOS_ABA[alvo].subtitulo;
+    }
+
+    limparMensagens();
+
+    if (opcoes && opcoes.atualizarUrl !== false) {
+      const url = new URL(window.location.href);
+      if (alvo === "cadastro") {
+        url.searchParams.set("aba", "cadastro");
+      } else {
+        url.searchParams.delete("aba");
+      }
+      window.history.replaceState({}, "", url.toString());
+    }
+
+    if (opcoes && opcoes.focar) {
+      (ehLogin ? abaLogin : abaCadastro).focus();
+    }
+  }
+
+  function ativarPelaTecla(evento, indice) {
+    const abas = [abaLogin, abaCadastro];
+    let proximo = indice;
+
+    if (evento.key === "ArrowRight" || evento.key === "ArrowDown") {
+      proximo = (indice + 1) % abas.length;
+    } else if (evento.key === "ArrowLeft" || evento.key === "ArrowUp") {
+      proximo = (indice - 1 + abas.length) % abas.length;
+    } else if (evento.key === "Home") {
+      proximo = 0;
+    } else if (evento.key === "End") {
+      proximo = abas.length - 1;
+    } else {
+      return;
+    }
+
+    evento.preventDefault();
+    definirAba(abas[proximo].id === "abaCadastro" ? "cadastro" : "login", {
+      focar: true,
+    });
+  }
+
+  abaLogin.addEventListener("click", () => definirAba("login"));
+  abaCadastro.addEventListener("click", () => definirAba("cadastro"));
+
+  [abaLogin, abaCadastro].forEach((aba, indice) => {
+    aba.addEventListener("keydown", (evento) => ativarPelaTecla(evento, indice));
   });
 
-  const resultado = await resposta.json();
+  document.querySelectorAll("[data-ir-para]").forEach((botao) => {
+    botao.addEventListener("click", () => {
+      const destino = botao.getAttribute("data-ir-para") === "cadastro" ? "cadastro" : "login";
+      definirAba(destino, { focar: false });
+      const primeiroCampo = destino === "cadastro" ? "nomeCadastro" : "emailLogin";
+      const campo = document.getElementById(primeiroCampo);
+      if (campo) {
+        campo.focus();
+      }
+    });
+  });
 
-  if (!resposta.ok) {
-    throw new Error(resultado.erro || "Erro na operação.");
+  // ---------- Mensagens ----------
+
+  const mensagemLogin = document.getElementById("mensagemLogin");
+  const mensagemCadastro = document.getElementById("mensagemCadastro");
+  const statusLogin = document.getElementById("statusLogin");
+  const statusCadastro = document.getElementById("statusCadastro");
+
+  function limparMensagens() {
+    [mensagemLogin, mensagemCadastro].forEach((el) => {
+      if (el) {
+        el.hidden = true;
+        el.textContent = "";
+      }
+    });
+    [statusLogin, statusCadastro].forEach((el) => {
+      if (el) {
+        el.textContent = "";
+      }
+    });
   }
 
-  return resultado;
-}
+  function mostrarErroFormulario(el, texto) {
+    if (!el) {
+      return;
+    }
+    el.textContent = texto;
+    el.hidden = false;
+  }
 
-// LOGIN
-formLogin.addEventListener("submit", async (event) => {
-  event.preventDefault();
+  function anunciarStatus(el, texto) {
+    if (el) {
+      el.textContent = texto;
+    }
+  }
 
-  mensagem.className = "";
-  mensagem.textContent = "Verificando acesso...";
+  // ---------- Validação inline ----------
 
-  try {
-    const resultado = await requisicao("/api/auth/login", {
-      email: document.getElementById("emailLogin").value,
-      senha: document.getElementById("senhaLogin").value,
+  function campo(id) {
+    return document.getElementById(id);
+  }
+
+  function mostrarErroCampo(campoEl, erroEl, texto) {
+    if (!campoEl || !erroEl) {
+      return;
+    }
+    campoEl.setAttribute("aria-invalid", "true");
+    erroEl.textContent = texto;
+    erroEl.hidden = false;
+  }
+
+  function limparErroCampo(campoEl, erroEl) {
+    if (!campoEl || !erroEl) {
+      return;
+    }
+    campoEl.removeAttribute("aria-invalid");
+    erroEl.textContent = "";
+    erroEl.hidden = true;
+  }
+
+  function validarEmail(valor, obrigatorio) {
+    const texto = valor.trim();
+    if (!texto) {
+      return obrigatorio ? "Informe seu e-mail." : "";
+    }
+    if (texto.length > 150) {
+      return "O e-mail deve ter no máximo 150 caracteres.";
+    }
+    if (!EMAIL_VALIDO.test(texto)) {
+      return "Digite um e-mail válido, como voce@exemplo.com.";
+    }
+    return "";
+  }
+
+  function validarSenha(valor) {
+    if (!valor) {
+      return "Informe sua senha.";
+    }
+    if (valor.length < 8) {
+      return "A senha deve ter pelo menos 8 caracteres.";
+    }
+    if (valor.length > 72) {
+      return "A senha deve ter no máximo 72 caracteres.";
+    }
+    return "";
+  }
+
+  function validarNome(valor) {
+    const texto = valor.trim();
+    if (!texto) {
+      return "Informe seu nome.";
+    }
+    if (texto.length > 100) {
+      return "O nome deve ter no máximo 100 caracteres.";
+    }
+    return "";
+  }
+
+  // Campos e validadores de cada formulário
+  const CAMPOS_LOGIN = [
+    {
+      campo: campo("emailLogin"),
+      erro: campo("erroEmailLogin"),
+      validar: (valor) => validarEmail(valor, true),
+    },
+    {
+      campo: campo("senhaLogin"),
+      erro: campo("erroSenhaLogin"),
+      validar: validarSenha,
+    },
+  ];
+
+  const CAMPOS_CADASTRO = [
+    {
+      campo: campo("nomeCadastro"),
+      erro: campo("erroNomeCadastro"),
+      validar: validarNome,
+    },
+    {
+      campo: campo("emailCadastro"),
+      erro: campo("erroEmailCadastro"),
+      validar: (valor) => validarEmail(valor, true),
+    },
+    {
+      campo: campo("senhaCadastro"),
+      erro: campo("erroSenhaCadastro"),
+      validar: validarSenha,
+    },
+  ];
+
+  function validarCampo(definicao) {
+    const mensagemErro = definicao.validar(definicao.campo.value);
+
+    if (mensagemErro) {
+      mostrarErroCampo(definicao.campo, definicao.erro, mensagemErro);
+      return false;
+    }
+
+    limparErroCampo(definicao.campo, definicao.erro);
+    return true;
+  }
+
+  function validarFormulario(definicoes) {
+    let primeiroInvalido = null;
+
+    definicoes.forEach((definicao) => {
+      if (!validarCampo(definicao) && !primeiroInvalido) {
+        primeiroInvalido = definicao.campo;
+      }
     });
 
-    mensagem.textContent = resultado.mensagem;
+    if (primeiroInvalido) {
+      primeiroInvalido.focus();
+      return false;
+    }
 
-    window.location.href = "/dashboard.html";
-  } catch (erro) {
-    mensagem.className = "erro";
-    mensagem.textContent = erro.message;
+    return true;
   }
-});
 
-// CADASTRO
-formCadastro.addEventListener("submit", async (event) => {
-  event.preventDefault();
+  function conectarValidacaoAoVivo(definicoes) {
+    definicoes.forEach((definicao) => {
+      definicao.campo.addEventListener("blur", () => {
+        if (definicao.campo.value !== "") {
+          validarCampo(definicao);
+        }
+      });
 
-  mensagem.className = "";
-  mensagem.textContent = "Criando sua conta...";
+      definicao.campo.addEventListener("input", () => {
+        if (definicao.campo.getAttribute("aria-invalid") === "true") {
+          validarCampo(definicao);
+        }
+      });
+    });
+  }
 
-  try {
-    const resultado = await requisicao("/api/auth/cadastro", {
-      nome: document.getElementById("nomeCadastro").value,
-      email: document.getElementById("emailCadastro").value,
-      senha: document.getElementById("senhaCadastro").value,
+  conectarValidacaoAoVivo(CAMPOS_LOGIN);
+  conectarValidacaoAoVivo(CAMPOS_CADASTRO);
+
+  // ---------- Requisição ----------
+
+  async function postar(caminho, corpo) {
+    if (REQUISICAO) {
+      return REQUISICAO(caminho, { method: "POST", body: corpo });
+    }
+
+    const resposta = await fetch(caminho, {
+      method: "POST",
+      credentials: "same-origin",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(corpo),
     });
 
-    mensagem.textContent = resultado.mensagem;
+    let dados = null;
+    try {
+      dados = await resposta.json();
+    } catch (erro) {
+      dados = null;
+    }
 
-    window.location.href = "/dashboard.html";
-  } catch (erro) {
-    mensagem.className = "erro";
-    mensagem.textContent = erro.message;
+    if (!resposta.ok) {
+      const mensagem =
+        (dados && (dados.erro || dados.mensagem)) ||
+        "Não foi possível concluir a operação.";
+      const falha = new Error(mensagem);
+      falha.status = resposta.status;
+      throw falha;
+    }
+
+    return dados;
   }
-});
+
+  function mensagemDeErro(erro, padrao) {
+    if (erro && erro.status && erro.status < 500 && erro.message) {
+      return erro.message;
+    }
+    if (erro && !erro.status && erro.message) {
+      return erro.message;
+    }
+    return padrao;
+  }
+
+  async function definirCarregando(botao, carregando, textoOriginal, textoNovo) {
+    botao.disabled = carregando;
+
+    if (carregando) {
+      botao.setAttribute("aria-busy", "true");
+      botao.textContent = textoNovo;
+    } else {
+      botao.removeAttribute("aria-busy");
+      botao.textContent = textoOriginal;
+    }
+  }
+
+  // ---------- Login ----------
+
+  const formLogin = document.getElementById("formLogin");
+  const btnEntrar = document.getElementById("btnEntrar");
+
+  formLogin.addEventListener("submit", async (evento) => {
+    evento.preventDefault();
+    limparMensagens();
+
+    if (!validarFormulario(CAMPOS_LOGIN)) {
+      return;
+    }
+
+    const email = campo("emailLogin").value.trim();
+    const senha = campo("senhaLogin").value;
+
+    await definirCarregando(btnEntrar, true, "Entrar na minha conta", "Entrando...");
+    anunciarStatus(statusLogin, "Verificando seu acesso...");
+
+    try {
+      await postar("/api/auth/login", { email, senha });
+      anunciarStatus(statusLogin, "Acesso liberado. Abrindo seu painel...");
+      window.location.href = "/dashboard.html";
+    } catch (erro) {
+      mostrarErroFormulario(
+        mensagemLogin,
+        mensagemDeErro(
+          erro,
+          "Não consegui entrar agora. Verifique sua conexão e tente novamente.",
+        ),
+      );
+      anunciarStatus(statusLogin, "");
+    } finally {
+      await definirCarregando(btnEntrar, false, "Entrar na minha conta", "Entrando...");
+    }
+  });
+
+  // ---------- Cadastro ----------
+
+  const formCadastro = document.getElementById("formCadastro");
+  const btnCadastrar = document.getElementById("btnCadastrar");
+
+  formCadastro.addEventListener("submit", async (evento) => {
+    evento.preventDefault();
+    limparMensagens();
+
+    if (!validarFormulario(CAMPOS_CADASTRO)) {
+      return;
+    }
+
+    const nome = campo("nomeCadastro").value.trim();
+    const email = campo("emailCadastro").value.trim();
+    const senha = campo("senhaCadastro").value;
+
+    await definirCarregando(
+      btnCadastrar,
+      true,
+      "Criar minha conta grátis",
+      "Criando sua conta...",
+    );
+    anunciarStatus(statusCadastro, "Criando sua conta...");
+
+    try {
+      await postar("/api/auth/cadastro", { nome, email, senha });
+      anunciarStatus(statusCadastro, "Conta criada. Abrindo seu painel...");
+      window.location.href = "/dashboard.html";
+    } catch (erro) {
+      mostrarErroFormulario(
+        mensagemCadastro,
+        mensagemDeErro(
+          erro,
+          "Não consegui criar sua conta agora. Seus dados continuam aqui — tente novamente.",
+        ),
+      );
+      anunciarStatus(statusCadastro, "");
+    } finally {
+      await definirCarregando(
+        btnCadastrar,
+        false,
+        "Criar minha conta grátis",
+        "Criando sua conta...",
+      );
+    }
+  });
+
+  // ---------- Estado inicial (aba pela URL) ----------
+
+  const parametros = new URLSearchParams(window.location.search);
+  const abaInicial = parametros.get("aba") === "cadastro" ? "cadastro" : "login";
+  definirAba(abaInicial, { atualizarUrl: false });
+})();

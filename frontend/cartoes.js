@@ -1754,7 +1754,7 @@ if (btnSair && modalSair) {
 
     try {
       await MF.requisicao("/api/auth/logout", { method: "POST" });
-      window.location.replace("/");
+      window.location.replace("/entrar.html");
     } catch (erro) {
       if (erro && erro.status === 401) {
         return;

@@ -1,71 +1,267 @@
-const formRedefinir = document.getElementById("formRedefinir");
-const mensagem = document.getElementById("mensagem");
-const btnRedefinir = document.getElementById("btnRedefinir");
+/* =========================================================
+   Leon — Redefinir senha
+   Valida o token, valida os campos inline e envia via MF.requisicao.
+   ========================================================= */
 
-const parametros = new URLSearchParams(window.location.search);
-const token = parametros.get("token");
+(function () {
+  "use strict";
 
-if (!token || !/^[a-f0-9]{64}$/.test(token)) {
-  mensagem.className = "erro";
-  mensagem.textContent =
-    "Link inválido. Solicite uma nova recuperação de senha.";
+  const formRedefinir = document.getElementById("formRedefinir");
+  const campoNovaSenha = document.getElementById("novaSenha");
+  const campoConfirmar = document.getElementById("confirmarSenha");
+  const erroNovaSenha = document.getElementById("erroNovaSenha");
+  const erroConfirmar = document.getElementById("erroConfirmarSenha");
+  const mensagem = document.getElementById("mensagem");
+  const statusRegiao = document.getElementById("statusRedefinir");
+  const confirmacao = document.getElementById("confirmacaoRedefinir");
+  const btnRedefinir = document.getElementById("btnRedefinir");
 
-  btnRedefinir.disabled = true;
-}
-
-formRedefinir.addEventListener("submit", async (event) => {
-  event.preventDefault();
-
-  const senha = document.getElementById("novaSenha").value;
-  const confirmarSenha = document.getElementById("confirmarSenha").value;
-
-  if (senha !== confirmarSenha) {
-    mensagem.className = "erro";
-    mensagem.textContent = "As senhas não coincidem.";
+  if (!formRedefinir || !campoNovaSenha || !campoConfirmar) {
     return;
   }
 
-  if (senha.length < 8 || senha.length > 72) {
-    mensagem.className = "erro";
-    mensagem.textContent = "A senha deve ter entre 8 e 72 caracteres.";
-    return;
+  const REQUISICAO =
+    (window.MF && window.MF.requisicao) ||
+    (typeof MF !== "undefined" && MF.requisicao) ||
+    null;
+
+  const TEXTO_BOTAO = "Salvar nova senha";
+  const parametros = new URLSearchParams(window.location.search);
+  const token = parametros.get("token") || "";
+  const tokenValido = /^[a-f0-9]{64}$/.test(token);
+
+  function mostrarErroFormulario(texto) {
+    if (mensagem) {
+      mensagem.textContent = texto;
+      mensagem.hidden = false;
+    }
   }
 
-  mensagem.className = "";
-  mensagem.textContent = "Salvando nova senha...";
-  btnRedefinir.disabled = true;
+  function limparErroFormulario() {
+    if (mensagem) {
+      mensagem.hidden = true;
+      mensagem.textContent = "";
+    }
+  }
 
-  try {
-    const resposta = await fetch("/api/auth/redefinir-senha", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-      },
-      credentials: "same-origin",
-      body: JSON.stringify({
-        token: token,
-        senha: senha,
-      }),
-    });
+  function mostrarErroCampo(campo, erroEl, texto) {
+    campo.setAttribute("aria-invalid", "true");
+    if (erroEl) {
+      erroEl.textContent = texto;
+      erroEl.hidden = false;
+    }
+  }
 
-    const resultado = await resposta.json();
+  function limparErroCampo(campo, erroEl) {
+    campo.removeAttribute("aria-invalid");
+    if (erroEl) {
+      erroEl.textContent = "";
+      erroEl.hidden = true;
+    }
+  }
 
-    if (!resposta.ok) {
-      throw new Error(resultado.erro || "Não foi possível redefinir.");
+  function validarNovaSenha() {
+    const senha = campoNovaSenha.value;
+
+    if (!senha) {
+      mostrarErroCampo(campoNovaSenha, erroNovaSenha, "Informe sua nova senha.");
+      return false;
     }
 
-    mensagem.textContent = resultado.mensagem;
-    formRedefinir.reset();
+    if (senha.length < 8 || senha.length > 72) {
+      mostrarErroCampo(
+        campoNovaSenha,
+        erroNovaSenha,
+        "A senha deve ter entre 8 e 72 caracteres.",
+      );
+      return false;
+    }
 
-    // Remove o token da barra de endereço.
-    window.history.replaceState({}, document.title, window.location.pathname);
-
-    setTimeout(() => {
-      window.location.href = "/index.html";
-    }, 2500);
-  } catch (erro) {
-    mensagem.className = "erro";
-    mensagem.textContent = erro.message;
-    btnRedefinir.disabled = false;
+    limparErroCampo(campoNovaSenha, erroNovaSenha);
+    return true;
   }
-});
+
+  function validarConfirmacao() {
+    const senha = campoNovaSenha.value;
+    const confirmar = campoConfirmar.value;
+
+    if (!confirmar) {
+      mostrarErroCampo(campoConfirmar, erroConfirmar, "Confirme sua nova senha.");
+      return false;
+    }
+
+    if (senha !== confirmar) {
+      mostrarErroCampo(
+        campoConfirmar,
+        erroConfirmar,
+        "As senhas não coincidem. Digite a mesma senha nos dois campos.",
+      );
+      return false;
+    }
+
+    limparErroCampo(campoConfirmar, erroConfirmar);
+    return true;
+  }
+
+  function validarFormulario() {
+    const senhaOk = validarNovaSenha();
+    const confirmarOk = validarConfirmacao();
+
+    if (!senhaOk) {
+      campoNovaSenha.focus();
+      return false;
+    }
+
+    if (!confirmarOk) {
+      campoConfirmar.focus();
+      return false;
+    }
+
+    return true;
+  }
+
+  campoNovaSenha.addEventListener("blur", () => {
+    if (campoNovaSenha.value !== "") {
+      validarNovaSenha();
+    }
+  });
+
+  campoConfirmar.addEventListener("blur", () => {
+    if (campoConfirmar.value !== "") {
+      validarConfirmacao();
+    }
+  });
+
+  campoNovaSenha.addEventListener("input", () => {
+    if (campoNovaSenha.getAttribute("aria-invalid") === "true") {
+      validarNovaSenha();
+    }
+    if (
+      campoConfirmar.value !== "" &&
+      campoConfirmar.getAttribute("aria-invalid") === "true"
+    ) {
+      validarConfirmacao();
+    }
+  });
+
+  campoConfirmar.addEventListener("input", () => {
+    if (campoConfirmar.getAttribute("aria-invalid") === "true") {
+      validarConfirmacao();
+    }
+  });
+
+  function desabilitarFormulario() {
+    if (btnRedefinir) {
+      btnRedefinir.disabled = true;
+    }
+    campoNovaSenha.disabled = true;
+    campoConfirmar.disabled = true;
+  }
+
+  if (!tokenValido) {
+    mostrarErroFormulario(
+      "Link inválido ou expirado. Solicite uma nova recuperação de senha.",
+    );
+    desabilitarFormulario();
+  }
+
+  async function postar(corpo) {
+    if (REQUISICAO) {
+      return REQUISICAO("/api/auth/redefinir-senha", {
+        method: "POST",
+        body: corpo,
+      });
+    }
+
+    const resposta = await fetch("/api/auth/redefinir-senha", {
+      method: "POST",
+      credentials: "same-origin",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(corpo),
+    });
+
+    let dados = null;
+    try {
+      dados = await resposta.json();
+    } catch (erro) {
+      dados = null;
+    }
+
+    if (!resposta.ok) {
+      const falha = new Error(
+        (dados && (dados.erro || dados.mensagem)) ||
+          "Não foi possível redefinir.",
+      );
+      falha.status = resposta.status;
+      throw falha;
+    }
+
+    return dados;
+  }
+
+  formRedefinir.addEventListener("submit", async (evento) => {
+    evento.preventDefault();
+
+    if (!tokenValido) {
+      return;
+    }
+
+    limparErroFormulario();
+
+    if (!validarFormulario()) {
+      return;
+    }
+
+    const senha = campoNovaSenha.value;
+
+    btnRedefinir.disabled = true;
+    btnRedefinir.setAttribute("aria-busy", "true");
+    btnRedefinir.textContent = "Salvando...";
+    if (statusRegiao) {
+      statusRegiao.textContent = "Salvando nova senha...";
+    }
+
+    try {
+      const resultado = await postar({ token, senha });
+      const texto =
+        (resultado && resultado.mensagem) ||
+        "Senha redefinida com sucesso. Você já pode entrar.";
+
+      formRedefinir.reset();
+      limparErroCampo(campoNovaSenha, erroNovaSenha);
+      limparErroCampo(campoConfirmar, erroConfirmar);
+      campoNovaSenha.disabled = true;
+      campoConfirmar.disabled = true;
+
+      if (confirmacao) {
+        confirmacao.textContent = `${texto} Redirecionando para o login...`;
+        confirmacao.hidden = false;
+      }
+      if (statusRegiao) {
+        statusRegiao.textContent = texto;
+      }
+
+      // Remove o token da barra de endereço.
+      window.history.replaceState({}, document.title, window.location.pathname);
+
+      window.setTimeout(() => {
+        window.location.replace("/entrar.html");
+      }, 2500);
+    } catch (erro) {
+      const texto =
+        erro && erro.status && erro.status < 500 && erro.message
+          ? erro.message
+          : erro && !erro.status && erro.message
+            ? erro.message
+            : "Não consegui redefinir sua senha agora. Tente novamente em instantes.";
+
+      mostrarErroFormulario(texto);
+      if (statusRegiao) {
+        statusRegiao.textContent = "";
+      }
+      btnRedefinir.disabled = false;
+      btnRedefinir.removeAttribute("aria-busy");
+      btnRedefinir.textContent = TEXTO_BOTAO;
+    }
+  });
+})();

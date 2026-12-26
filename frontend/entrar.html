@@ -1,0 +1,291 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#2F2524" />
+    <meta
+      name="description"
+      content="Entre ou crie sua conta no Leon e organize suas finanças pessoais com instinto e método."
+    />
+    <title>Entrar | Leon</title>
+    <link rel="icon" type="image/svg+xml" href="assets/logo/leon-favicon.svg" />
+    <link rel="stylesheet" href="css/tokens.css" />
+    <link rel="stylesheet" href="css/base.css" />
+    <link rel="stylesheet" href="css/components.css" />
+    <link rel="stylesheet" href="style.css" />
+  </head>
+
+  <body class="pagina-auth">
+    <a class="pular-link" href="#conteudoAuth">Pular para o formulário</a>
+
+    <div class="auth">
+      <aside class="auth-hero" aria-label="Sobre o Leon">
+        <a class="auth-hero-marca" href="index.html" aria-label="Leon — página inicial">
+          <img
+            class="auth-hero-simbolo"
+            src="assets/mascote/leon-logo.svg"
+            alt=""
+            width="48"
+            height="48"
+          />
+          <img
+            class="auth-hero-wordmark"
+            src="assets/logo/leon-wordmark-claro.svg"
+            alt="Leon"
+            width="112"
+            height="40"
+          />
+        </a>
+
+        <div class="auth-hero-conteudo">
+          <h2 class="auth-hero-slogan">Instinto e método para o seu dinheiro.</h2>
+          <p class="auth-hero-texto">
+            Contas, cartões, assinaturas, metas e investimentos no mesmo
+            caderno — com o Leon lembrando o próximo passo.
+          </p>
+
+          <figure class="auth-hero-palco">
+            <div class="auth-hero-folha" aria-hidden="true"></div>
+            <img
+              class="auth-hero-mascote"
+              src="assets/mascote/leon-hero.svg"
+              alt=""
+              aria-hidden="true"
+              width="230"
+              height="324"
+            />
+            <figcaption class="auth-hero-balao">
+              Seu dinheiro em boas mãos — e de terno.
+            </figcaption>
+          </figure>
+        </div>
+
+        <ul class="auth-hero-lista">
+          <li>Registre em segundos</li>
+          <li>Enxergue o mês fechar</li>
+          <li>Sem julgamento e sem planilha</li>
+        </ul>
+      </aside>
+
+      <main class="auth-painel" id="conteudoAuth">
+        <div class="auth-painel-interno">
+          <a class="auth-marca-mobile" href="index.html" aria-label="Leon — página inicial">
+            <img
+              src="assets/mascote/leon-logo.svg"
+              alt=""
+              width="42"
+              height="42"
+            />
+            <img
+              src="assets/logo/leon-wordmark.svg"
+              alt="Leon"
+              width="104"
+              height="37"
+            />
+          </a>
+
+          <header class="auth-cabecalho">
+            <h1 id="tituloAuth">Que bom te ver por aqui</h1>
+            <p id="subtituloAuth">
+              Entre na sua conta ou crie uma nova em poucos segundos.
+            </p>
+          </header>
+
+          <div
+            class="auth-abas"
+            role="tablist"
+            aria-label="Entrar ou criar conta"
+          >
+            <button
+              type="button"
+              class="auth-aba"
+              id="abaLogin"
+              role="tab"
+              aria-selected="true"
+              aria-controls="painelLogin"
+              tabindex="0"
+            >
+              Entrar
+            </button>
+            <button
+              type="button"
+              class="auth-aba"
+              id="abaCadastro"
+              role="tab"
+              aria-selected="false"
+              aria-controls="painelCadastro"
+              tabindex="-1"
+            >
+              Criar conta
+            </button>
+          </div>
+
+          <!-- LOGIN -->
+          <section
+            class="auth-painel-form"
+            id="painelLogin"
+            role="tabpanel"
+            aria-labelledby="abaLogin"
+          >
+            <form id="formLogin" class="auth-form" novalidate>
+              <p
+                id="mensagemLogin"
+                class="alerta alerta-erro"
+                role="alert"
+                hidden
+              ></p>
+
+              <div class="campo">
+                <label for="emailLogin">E-mail</label>
+                <input
+                  type="email"
+                  id="emailLogin"
+                  name="email"
+                  placeholder="voce@exemplo.com"
+                  autocomplete="email"
+                  inputmode="email"
+                  maxlength="150"
+                  aria-describedby="erroEmailLogin"
+                  required
+                />
+                <p class="campo-erro" id="erroEmailLogin" hidden></p>
+              </div>
+
+              <div class="campo">
+                <div class="auth-campo-topo">
+                  <label for="senhaLogin">Senha</label>
+                  <a class="auth-link" href="recuperar-senha.html">
+                    Esqueci minha senha
+                  </a>
+                </div>
+                <input
+                  type="password"
+                  id="senhaLogin"
+                  name="senha"
+                  placeholder="Sua senha"
+                  autocomplete="current-password"
+                  maxlength="72"
+                  aria-describedby="erroSenhaLogin"
+                  required
+                />
+                <p class="campo-erro" id="erroSenhaLogin" hidden></p>
+              </div>
+
+              <button
+                type="submit"
+                class="btn btn-primario auth-btn-enviar"
+                id="btnEntrar"
+              >
+                Entrar na minha conta
+              </button>
+
+              <p id="statusLogin" class="sr-only" role="status" aria-live="polite"></p>
+            </form>
+
+            <p class="auth-troca">
+              Ainda não tem conta?
+              <button type="button" class="auth-link auth-link-botao" data-ir-para="cadastro">
+                Criar conta grátis
+              </button>
+            </p>
+          </section>
+
+          <!-- CADASTRO -->
+          <section
+            class="auth-painel-form"
+            id="painelCadastro"
+            role="tabpanel"
+            aria-labelledby="abaCadastro"
+            hidden
+          >
+            <form id="formCadastro" class="auth-form" novalidate>
+              <p
+                id="mensagemCadastro"
+                class="alerta alerta-erro"
+                role="alert"
+                hidden
+              ></p>
+
+              <div class="campo">
+                <label for="nomeCadastro">Nome completo</label>
+                <input
+                  type="text"
+                  id="nomeCadastro"
+                  name="nome"
+                  placeholder="Como você quer ser chamado"
+                  autocomplete="name"
+                  maxlength="100"
+                  aria-describedby="erroNomeCadastro"
+                  required
+                />
+                <p class="campo-erro" id="erroNomeCadastro" hidden></p>
+              </div>
+
+              <div class="campo">
+                <label for="emailCadastro">E-mail</label>
+                <input
+                  type="email"
+                  id="emailCadastro"
+                  name="email"
+                  placeholder="voce@exemplo.com"
+                  autocomplete="email"
+                  inputmode="email"
+                  maxlength="150"
+                  aria-describedby="erroEmailCadastro"
+                  required
+                />
+                <p class="campo-erro" id="erroEmailCadastro" hidden></p>
+              </div>
+
+              <div class="campo">
+                <label for="senhaCadastro">Senha</label>
+                <input
+                  type="password"
+                  id="senhaCadastro"
+                  name="senha"
+                  placeholder="Mínimo de 8 caracteres"
+                  autocomplete="new-password"
+                  minlength="8"
+                  maxlength="72"
+                  aria-describedby="dicaSenhaCadastro erroSenhaCadastro"
+                  required
+                />
+                <p class="campo-dica" id="dicaSenhaCadastro">
+                  Use entre 8 e 72 caracteres.
+                </p>
+                <p class="campo-erro" id="erroSenhaCadastro" hidden></p>
+              </div>
+
+              <button
+                type="submit"
+                class="btn btn-primario auth-btn-enviar"
+                id="btnCadastrar"
+              >
+                Criar minha conta grátis
+              </button>
+
+              <p id="statusCadastro" class="sr-only" role="status" aria-live="polite"></p>
+            </form>
+
+            <p class="auth-troca">
+              Já tem uma conta?
+              <button type="button" class="auth-link auth-link-botao" data-ir-para="login">
+                Entrar
+              </button>
+            </p>
+          </section>
+
+          <p class="auth-rodape">
+            Ao continuar, você concorda em manter seus dados financeiros
+            organizados com o Leon.
+            <a class="auth-link" href="index.html">Voltar para a página inicial</a>
+          </p>
+        </div>
+      </main>
+    </div>
+
+    <script src="js/api.js"></script>
+    <script src="script.js"></script>
+  </body>
+</html>

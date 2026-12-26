@@ -3,94 +3,428 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#2F2524" />
+    <meta
+      name="description"
+      content="Leon — finanças pessoais com instinto e método. Organize contas, cartões, assinaturas, metas e investimentos em um só caderno."
+    />
     <title>Leon · Finanças pessoais</title>
-    <link rel="stylesheet" href="style.css" />
+    <link rel="icon" type="image/svg+xml" href="assets/logo/leon-favicon.svg" />
+    <link rel="preload" href="assets/fonts/fraunces-600.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="assets/fonts/instrument-sans-400.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="css/tokens.css" />
+    <link rel="stylesheet" href="css/base.css" />
+    <link rel="stylesheet" href="css/components.css" />
+    <link rel="stylesheet" href="landing.css" />
   </head>
 
-  <body>
-    <main class="container">
-      <section class="card">
-        <div class="logo"><span>MF</span></div>
+  <body class="pagina-landing pagina-publica">
+    <a class="pular-link" href="#conteudo">Pular para o conteúdo</a>
 
-        <h1>Leon · Finanças pessoais</h1>
-        <p class="subtitulo">Organize seu dinheiro e acompanhe sua evolução.</p>
+    <header class="landing-topo">
+      <div class="landing-topo-interno">
+        <a class="landing-marca" href="index.html" aria-label="Leon — página inicial">
+          <img
+            class="landing-marca-simbolo"
+            src="assets/mascote/leon-logo.svg"
+            alt=""
+            width="44"
+            height="44"
+          />
+          <img
+            class="landing-marca-wordmark"
+            src="assets/logo/leon-wordmark.svg"
+            alt="Leon"
+            width="108"
+            height="39"
+          />
+          <span class="landing-marca-descritor">Finanças pessoais</span>
+        </a>
 
-        <div class="abas">
-          <button type="button" id="abaLogin" class="aba ativa">Entrar</button>
-          <button type="button" id="abaCadastro" class="aba">
-            Criar conta
-          </button>
+        <button
+          id="btnMenuLanding"
+          class="landing-btn-menu"
+          type="button"
+          aria-expanded="false"
+          aria-controls="menuLanding"
+          aria-label="Abrir menu de navegação"
+        >
+          <svg
+            viewBox="0 0 24 24"
+            width="22"
+            height="22"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            aria-hidden="true"
+            focusable="false"
+          >
+            <path d="M4 7h16" />
+            <path d="M4 12h16" />
+            <path d="M4 17h16" />
+          </svg>
+        </button>
+
+        <nav id="menuLanding" class="landing-nav" aria-label="Navegação principal">
+          <a href="#como-funciona">Como funciona</a>
+          <a href="#recursos">Recursos</a>
+          <a href="#dicas">Dicas do Leon</a>
+        </nav>
+
+        <div class="landing-topo-acoes">
+          <a class="btn btn-fantasma" href="entrar.html">Entrar</a>
+          <a class="btn btn-primario" href="entrar.html?aba=cadastro">Começar grátis</a>
         </div>
+      </div>
+    </header>
 
-        <form id="formLogin">
-          <label for="emailLogin">E-mail</label>
-          <input
-            type="email"
-            id="emailLogin"
-            placeholder="Seu e-mail"
-            autocomplete="email"
-            required
-          />
+    <main id="conteudo">
+      <section class="landing-hero" aria-labelledby="tituloHero">
+        <div class="landing-hero-texto">
+          <h1 id="tituloHero">
+            Seu dinheiro em boas mãos —
+            <span class="landing-destaque">e de terno.</span>
+          </h1>
+          <p class="landing-hero-descricao">
+            O Leon reúne contas, cartões, assinaturas, metas e investimentos em
+            um só caderno. Você registra em segundos e enxerga o próximo passo
+            sem planilha e sem sermão.
+          </p>
 
-          <label for="senhaLogin">Senha</label>
-          <input
-            type="password"
-            id="senhaLogin"
-            placeholder="Sua senha"
-            autocomplete="current-password"
-            required
-          />
-
-          <div class="recuperar-link">
-            <a href="/recuperar-senha.html">Esqueceu sua senha?</a>
+          <div class="landing-hero-acoes">
+            <a class="btn btn-primario landing-btn-grande" href="entrar.html?aba=cadastro">
+              Criar minha conta grátis
+            </a>
+            <a class="btn btn-secundario landing-btn-grande" href="#como-funciona">
+              Ver como funciona
+            </a>
           </div>
 
-          <button type="submit" class="botao-principal">
-            Entrar no sistema
-          </button>
-        </form>
+          <ul class="landing-hero-promessas">
+            <li>Grátis para começar</li>
+            <li>Sem cartão de crédito</li>
+            <li>Seus dados protegidos</li>
+          </ul>
+        </div>
 
-        <form id="formCadastro" class="oculto">
-          <label for="nomeCadastro">Nome completo</label>
-          <input
-            type="text"
-            id="nomeCadastro"
-            placeholder="Seu nome"
-            maxlength="100"
-            autocomplete="name"
-            required
-          />
+        <div class="landing-hero-palco">
+          <div class="landing-hero-folha" aria-hidden="true"></div>
 
-          <label for="emailCadastro">E-mail</label>
-          <input
-            type="email"
-            id="emailCadastro"
-            placeholder="Seu e-mail"
-            maxlength="150"
-            autocomplete="email"
-            required
-          />
+          <figure class="landing-hero-mascote">
+            <img
+              src="assets/mascote/leon-hero.svg"
+              alt=""
+              aria-hidden="true"
+              width="280"
+              height="394"
+            />
+          </figure>
 
-          <label for="senhaCadastro">Senha</label>
-          <input
-            type="password"
-            id="senhaCadastro"
-            placeholder="Mínimo de 8 caracteres"
-            minlength="8"
-            maxlength="72"
-            autocomplete="new-password"
-            required
-          />
+          <div class="landing-balao landing-balao-hero" role="note">
+            <span class="landing-balao-autor">Leon</span>
+            <p>Anota aí: dinheiro com método fica mais leve.</p>
+            <svg
+              class="landing-balao-seta"
+              viewBox="0 0 64 48"
+              width="64"
+              height="48"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="3"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+              focusable="false"
+            >
+              <path d="M6 8c18 2 34 10 42 28" />
+              <path d="M38 34l10 4 4-10" />
+            </svg>
+          </div>
 
-          <button type="submit" class="botao-principal">
-            Criar minha conta
-          </button>
-        </form>
+          <div class="landing-hero-selo" aria-hidden="true">
+            <img src="assets/logo/leon-favicon.svg" alt="" width="40" height="40" />
+            <div>
+              <strong>Leon</strong>
+              <span>Finanças pessoais</span>
+            </div>
+          </div>
+        </div>
+      </section>
 
-        <p id="mensagem" role="status" aria-live="polite"></p>
+      <section class="landing-faixa" aria-label="O que você organiza com o Leon">
+        <ul>
+          <li>Contas e saldos</li>
+          <li>Movimentações</li>
+          <li>Cartões e faturas</li>
+          <li>Assinaturas</li>
+          <li>Metas</li>
+          <li>Investimentos</li>
+          <li>Relatórios</li>
+        </ul>
+      </section>
+
+      <section
+        id="como-funciona"
+        class="landing-secao landing-como"
+        aria-labelledby="tituloComo"
+      >
+        <div class="landing-secao-cabecalho">
+          <h2 id="tituloComo">Como o Leon trabalha com você</h2>
+          <p>
+            Três passos simples, do primeiro registro ao mês fechado. Você
+            decide o ritmo; o Leon cuida de organizar e lembrar.
+          </p>
+        </div>
+
+        <div class="landing-passos">
+          <article class="landing-passo">
+            <div class="landing-passo-visual landing-passo-visual-boas">
+              <img
+                src="assets/mascote/leon-boas-vindas.svg"
+                alt=""
+                aria-hidden="true"
+                width="160"
+                height="225"
+              />
+            </div>
+            <div class="landing-passo-texto">
+              <h3>Conte com quem entende</h3>
+              <p>
+                Crie sua conta e cadastre suas contas bancárias. O saldo total
+                aparece em destaque, sem precisar abrir um único aplicativo de
+                banco.
+              </p>
+              <a class="landing-link" href="entrar.html?aba=cadastro">
+                Começar pelo saldo
+                <span aria-hidden="true">→</span>
+              </a>
+            </div>
+          </article>
+
+          <article class="landing-passo landing-passo-invertido">
+            <div class="landing-passo-visual landing-passo-visual-dica">
+              <img
+                src="assets/mascote/leon-dica.svg"
+                alt=""
+                aria-hidden="true"
+                width="160"
+                height="225"
+              />
+            </div>
+            <div class="landing-passo-texto">
+              <h3>Registre em segundos</h3>
+              <p>
+                Anote entradas, despesas, compras no cartão e assinaturas
+                recorrentes. O Leon organiza por categoria e mantém cada fatura
+                no lugar certo.
+              </p>
+              <a class="landing-link" href="#recursos">
+                Ver o que dá para registrar
+                <span aria-hidden="true">→</span>
+              </a>
+            </div>
+          </article>
+
+          <article class="landing-passo">
+            <div class="landing-passo-visual landing-passo-visual-sucesso">
+              <img
+                src="assets/mascote/leon-sucesso.svg"
+                alt=""
+                aria-hidden="true"
+                width="160"
+                height="225"
+              />
+            </div>
+            <div class="landing-passo-texto">
+              <h3>Veja o mês fechar</h3>
+              <p>
+                Acompanhe relatórios, o progresso das suas metas e a evolução
+                dos investimentos. Quando algo pede atenção, o Leon avisa com
+                calma e sem culpa.
+              </p>
+              <a class="landing-link" href="entrar.html?aba=cadastro">
+                Criar minha conta
+                <span aria-hidden="true">→</span>
+              </a>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <section
+        id="recursos"
+        class="landing-secao landing-recursos"
+        aria-labelledby="tituloRecursos"
+      >
+        <div class="landing-secao-cabecalho">
+          <h2 id="tituloRecursos">Um caderno para cada parte do seu dinheiro</h2>
+          <p>
+            Tudo com a mesma linguagem: números claros, próximo passo visível e
+            nada de tela gratuita.
+          </p>
+        </div>
+
+        <div class="landing-recursos-grupos">
+          <article class="landing-grupo">
+            <h3>No dia a dia</h3>
+            <ul class="landing-lista-recursos">
+              <li>
+                <span class="landing-recurso-icone" aria-hidden="true"></span>
+                <div>
+                  <strong>Contas e movimentações</strong>
+                  <p>
+                    Saldos consolidados, receitas, despesas e categorias em uma
+                    visão só.
+                  </p>
+                </div>
+              </li>
+              <li>
+                <span class="landing-recurso-icone icone-cartoes" aria-hidden="true"></span>
+                <div>
+                  <strong>Cartões, compras e faturas</strong>
+                  <p>
+                    Parcelamento sem confusão: cada compra cai na fatura certa e
+                    o limite disponível fica à vista.
+                  </p>
+                </div>
+              </li>
+              <li>
+                <span class="landing-recurso-icone icone-assinaturas" aria-hidden="true"></span>
+                <div>
+                  <strong>Assinaturas recorrentes</strong>
+                  <p>
+                    Veja o compromisso mensal e pause, reative ou cancele com
+                    clareza.
+                  </p>
+                </div>
+              </li>
+            </ul>
+          </article>
+
+          <article class="landing-grupo">
+            <h3>Para ir mais longe</h3>
+            <ul class="landing-lista-recursos">
+              <li>
+                <span class="landing-recurso-icone icone-metas" aria-hidden="true"></span>
+                <div>
+                  <strong>Metas financeiras</strong>
+                  <p>
+                    Objetivos com barra de progresso, contribuições e histórico
+                    de cada conquista.
+                  </p>
+                </div>
+              </li>
+              <li>
+                <span class="landing-recurso-icone icone-investimentos" aria-hidden="true"></span>
+                <div>
+                  <strong>Investimentos</strong>
+                  <p>
+                    Aportes, resgates e rendimentos estimados acompanhados de
+                    perto.
+                  </p>
+                </div>
+              </li>
+              <li>
+                <span class="landing-recurso-icone icone-relatorios" aria-hidden="true"></span>
+                <div>
+                  <strong>Relatórios e notícias</strong>
+                  <p>
+                    Gráficos com leitura acessível, exportação em CSV e o que
+                    importa no mercado.
+                  </p>
+                </div>
+              </li>
+            </ul>
+          </article>
+        </div>
+      </section>
+
+      <section id="dicas" class="landing-dicas" aria-labelledby="tituloDicas">
+        <div class="landing-dicas-interno">
+          <div class="landing-dicas-mascote">
+            <img
+              src="assets/mascote/leon-dica.svg"
+              alt=""
+              aria-hidden="true"
+              width="180"
+              height="253"
+            />
+          </div>
+
+          <div class="landing-dicas-texto">
+            <h2 id="tituloDicas">Dica do Leon</h2>
+            <blockquote class="landing-dica-balao">
+              <p>
+                “Antes de parcelar, some as parcelas do mês e veja se cabem no
+                seu resultado. O resto é conversa.”
+              </p>
+            </blockquote>
+            <p class="landing-dicas-assinatura">Leon · seu guia financeiro</p>
+
+            <ul class="landing-dicas-lista">
+              <li>
+                <strong>Aprender também é uma forma de evoluir.</strong>
+                Cada relatório mostra o que já melhorou e o que ainda pede
+                atenção.
+              </li>
+              <li>
+                <strong>Sem julgamento.</strong>
+                Se um mês apertar, o Leon ajuda a reorganizar o próximo passo.
+              </li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <section class="landing-chamada" aria-labelledby="tituloChamada">
+        <div class="landing-chamada-texto">
+          <h2 id="tituloChamada">
+            Pronto para colocar o seu dinheiro em ordem?
+          </h2>
+          <p>
+            Crie sua conta gratuitamente e comece com o pé direito — ou melhor,
+            com o terno passado.
+          </p>
+        </div>
+        <div class="landing-chamada-acoes">
+          <a class="btn btn-primario landing-btn-grande" href="entrar.html?aba=cadastro">
+            Começar agora
+          </a>
+          <a class="btn btn-secundario landing-btn-grande" href="entrar.html">
+            Já tenho conta
+          </a>
+        </div>
       </section>
     </main>
 
-    <script src="script.js"></script>
+    <footer class="landing-rodape">
+      <div class="landing-rodape-interno">
+        <div class="landing-rodape-marca">
+          <img
+            src="assets/logo/leon-favicon.svg"
+            alt=""
+            aria-hidden="true"
+            width="32"
+            height="32"
+          />
+          <div>
+            <strong>Leon</strong>
+            <span>Instinto e método para o seu dinheiro.</span>
+          </div>
+        </div>
+
+        <nav class="landing-rodape-nav" aria-label="Navegação do rodapé">
+          <a href="#como-funciona">Como funciona</a>
+          <a href="#recursos">Recursos</a>
+          <a href="#dicas">Dicas do Leon</a>
+          <a href="entrar.html">Entrar</a>
+        </nav>
+
+        <p class="landing-rodape-copy">Leon · Finanças pessoais</p>
+      </div>
+    </footer>
+
+    <script src="landing.js"></script>
   </body>
 </html>

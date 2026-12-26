@@ -138,7 +138,7 @@ test("requisicao envia credenciais same-origin e retorna JSON", async () => {
   }
 });
 
-test("requisicao em 401 redireciona para / e lança ErroApi", async () => {
+test("requisicao em 401 redireciona para /entrar.html e lança ErroApi", async () => {
   const fetchOriginal = globalThis.fetch;
   const windowOriginal = globalThis.window;
   const redirecionamentos = [];
@@ -169,7 +169,7 @@ test("requisicao em 401 redireciona para / e lança ErroApi", async () => {
         return true;
       },
     );
-    assert.deepEqual(redirecionamentos, ["/"]);
+    assert.deepEqual(redirecionamentos, ["/entrar.html"]);
   } finally {
     globalThis.fetch = fetchOriginal;
     globalThis.window = windowOriginal;
@@ -200,5 +200,40 @@ test("requisicao propaga a mensagem de erro enviada pela API", async () => {
     );
   } finally {
     globalThis.fetch = fetchOriginal;
+  }
+});
+
+test("requisicao em 401 nao recarrega a pagina quando ja esta em /entrar.html", async () => {
+  const fetchOriginal = globalThis.fetch;
+  const windowOriginal = globalThis.window;
+  const redirecionamentos = [];
+
+  globalThis.window = {
+    location: {
+      pathname: "/entrar.html",
+      replace(destino) {
+        redirecionamentos.push(destino);
+      },
+    },
+  };
+
+  globalThis.fetch = async () => ({
+    status: 401,
+    ok: false,
+    headers: new Headers({ "content-type": "application/json" }),
+    async json() {
+      return { erro: "E-mail ou senha incorretos." };
+    },
+  });
+
+  try {
+    await assert.rejects(
+      () => requisicao("/api/auth/login", { method: "POST", body: {} }),
+      (erro) => erro instanceof ErroApi && erro.status === 401,
+    );
+    assert.deepEqual(redirecionamentos, []);
+  } finally {
+    globalThis.fetch = fetchOriginal;
+    globalThis.window = windowOriginal;
   }
 });
