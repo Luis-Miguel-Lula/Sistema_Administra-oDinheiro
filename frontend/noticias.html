@@ -14,80 +14,141 @@
     <link rel="stylesheet" href="css/layout.css" />
   </head>
 
-  <body>
+  <body class="pagina-noticias">
     <a class="pular-link" href="#conteudo">Pular para o conteúdo</a>
+
     <div class="layout">
-      <div id="shell" data-pagina="noticias" data-sobretitulo="Mercado" data-titulo="Notícias do Mercado" data-subtitulo="Acompanhe as principais notícias do mercado financeiro." data-usuario="1"></div>
-<main class="conteudo" id="conteudo">
-<section class="noticias-introducao">
+      <div
+        id="shell"
+        data-pagina="noticias"
+        data-sobretitulo="Mercado"
+        data-titulo="Notícias do Mercado"
+        data-subtitulo="Acompanhe as principais notícias do mercado financeiro."
+        data-usuario="1"
+      ></div>
+
+      <main class="conteudo" id="conteudo">
+        <div id="alertaPagina" class="alerta alerta-erro" role="alert" hidden></div>
+        <div
+          id="statusPagina"
+          class="status-pagina"
+          role="status"
+          aria-live="polite"
+          hidden
+        ></div>
+
+        <section class="noticias-intro" aria-labelledby="tituloIntroNoticias">
           <div>
-            <h2>Fique por dentro do mercado</h2>
+            <span class="sobretitulo">Resumo do dia</span>
+            <h2 id="tituloIntroNoticias">Fique por dentro do mercado</h2>
             <p>
               Acompanhe informações sobre economia, empresas e mercado
               financeiro em um só lugar.
             </p>
           </div>
 
-          <button type="button" id="btnAtualizarNoticias">
-            Atualizar notícias
-          </button>
+          <div class="noticias-intro-acoes">
+            <img
+              class="noticias-intro-mascote"
+              src="assets/mascote/leon-dica.svg"
+              alt=""
+              aria-hidden="true"
+              width="104"
+              height="124"
+            />
+            <button
+              type="button"
+              id="btnAtualizarNoticias"
+              class="btn btn-primario"
+            >
+              Atualizar notícias
+            </button>
+          </div>
         </section>
 
-        <section class="noticias-conteudo">
+        <section
+          class="painel noticias-conteudo"
+          aria-labelledby="tituloUltimasNoticias"
+        >
           <div class="noticias-cabecalho">
             <div>
-              <h2>Últimas notícias</h2>
-              <p id="statusNoticias">Carregando notícias...</p>
+              <span class="sobretitulo">Radar financeiro</span>
+              <h2 id="tituloUltimasNoticias">Últimas notícias</h2>
+              <p id="statusNoticias" role="status" aria-live="polite">
+                Carregando notícias...
+              </p>
             </div>
           </div>
 
-          <div id="listaNoticias" class="lista-noticias">
-            <p class="noticias-carregando">
-              Buscando notícias do mercado financeiro...
-            </p>
+          <p
+            id="avisoNoticias"
+            class="alerta alerta-info noticias-aviso"
+            role="status"
+            hidden
+          ></p>
+
+          <div id="estadoNoticias" class="noticias-estado" hidden></div>
+
+          <div id="listaNoticias" class="lista-noticias" aria-busy="true">
+            <div class="skeleton-grupo noticias-esqueleto" role="status">
+              <span class="sr-only">Carregando notícias do mercado financeiro</span>
+              <span class="skeleton noticias-esqueleto-cartao" aria-hidden="true"></span>
+              <span class="skeleton noticias-esqueleto-cartao" aria-hidden="true"></span>
+            </div>
           </div>
 
-          <p class="noticias-aviso">
+          <p class="noticias-aviso-legal">
             Conteúdo exclusivamente informativo. As notícias não constituem
             recomendação de investimento.
           </p>
         </section>
+
+        <footer class="rodape">
+          <span>Leon · Finanças pessoais</span>
+          <span>Instinto e método para o seu dinheiro.</span>
+        </footer>
       </main>
     </div>
 
-    <!-- Janela de confirmação de saída -->
-    <div
-      class="modal-fundo"
+    <dialog
       id="modalSair"
-      aria-hidden="true"
-      role="dialog"
-      aria-modal="true"
+      class="dialogo dialogo-confirmacao"
       aria-labelledby="tituloModalSair"
     >
-      <div class="modal">
-        <div class="modal-icone">↗</div>
+      <div class="dialogo-conteudo">
+        <img
+          class="dialogo-ilustracao"
+          src="assets/mascote/leon-logo.svg"
+          alt=""
+          aria-hidden="true"
+          width="52"
+          height="52"
+        />
 
-        <h2 id="tituloModalSair">Sair da sua conta?</h2>
+        <h2 id="tituloModalSair" class="dialogo-titulo">Sair da sua conta?</h2>
 
-        <p>
+        <p class="dialogo-descricao">
           Tem certeza de que deseja encerrar sua sessão? Você precisará entrar
           novamente para acessar suas informações.
         </p>
 
-        <div class="modal-botoes">
-          <button type="button" id="btnCancelarSair" class="botao-cancelar">
+        <p id="erroSair" class="alerta alerta-erro" role="alert" hidden></p>
+
+        <div class="dialogo-acoes">
+          <button type="button" id="btnCancelarSair" class="btn btn-secundario">
             Cancelar
           </button>
-
-          <button type="button" id="btnConfirmarSair" class="botao-confirmar">
+          <button type="button" id="btnConfirmarSair" class="btn btn-perigo">
             Sim, sair
           </button>
         </div>
       </div>
-    </div>
+    </dialog>
 
     <script src="js/formatacao.js"></script>
     <script src="js/api.js"></script>
+    <script src="js/estados.js"></script>
+    <script src="js/dialogos.js"></script>
     <script src="js/shell.js"></script>
     <script src="noticias.js"></script>
   </body>

@@ -14,39 +14,71 @@
     <link rel="stylesheet" href="css/layout.css" />
   </head>
 
-  <body>
+  <body class="pagina-relatorios">
     <a class="pular-link" href="#conteudo">Pular para o conteúdo</a>
+
     <div class="layout">
-      <div id="shell" data-pagina="relatorios" data-sobretitulo="Análises" data-titulo="Relatórios financeiros" data-subtitulo="Analise seus resultados e acompanhe sua evolução financeira." data-usuario="1"></div>
-<main class="conteudo" id="conteudo">
-<section class="relatorio-intro">
+      <div
+        id="shell"
+        data-pagina="relatorios"
+        data-sobretitulo="Análises"
+        data-titulo="Relatórios financeiros"
+        data-subtitulo="Analise seus resultados e acompanhe sua evolução financeira."
+        data-usuario="1"
+      ></div>
+
+      <main class="conteudo" id="conteudo">
+        <div id="alertaPagina" class="alerta alerta-erro" role="alert" hidden></div>
+        <div
+          id="statusPagina"
+          class="status-pagina"
+          role="status"
+          aria-live="polite"
+          hidden
+        ></div>
+
+        <section class="relatorio-intro" aria-labelledby="tituloIntroRelatorio">
           <div>
-            <span class="etiqueta">ANÁLISE FINANCEIRA</span>
-            <h2>Visão geral das suas finanças</h2>
+            <span class="sobretitulo">Análise financeira</span>
+            <h2 id="tituloIntroRelatorio">Visão geral das suas finanças</h2>
             <p>
-              Consulte receitas, despesas, investimentos e compras realizadas no
-              cartão.
+              Consulte receitas, despesas, investimentos e compras realizadas
+              no cartão.
             </p>
           </div>
+
+          <img
+            class="relatorio-intro-mascote"
+            src="assets/mascote/leon-dica.svg"
+            alt=""
+            aria-hidden="true"
+            width="104"
+            height="124"
+          />
         </section>
 
-        <section class="painel filtros">
-          <div class="titulo-secao">
+        <section class="painel relatorio-filtros" aria-labelledby="tituloFiltros">
+          <div class="relatorio-secao-topo">
             <div>
-              <h3>Filtros do relatório</h3>
+              <span class="sobretitulo">Período</span>
+              <h2 id="tituloFiltros">Filtros do relatório</h2>
               <p>Escolha o período e a conta que deseja analisar.</p>
             </div>
           </div>
 
-          <div class="filtros-campos">
+          <div class="relatorio-filtros-campos">
             <div class="campo">
               <label for="dataInicio">Data inicial</label>
-              <input type="date" id="dataInicio" />
+              <input
+                type="date"
+                id="dataInicio"
+                aria-describedby="erroPeriodo"
+              />
             </div>
 
             <div class="campo">
               <label for="dataFim">Data final</label>
-              <input type="date" id="dataFim" />
+              <input type="date" id="dataFim" aria-describedby="erroPeriodo" />
             </div>
 
             <div class="campo">
@@ -56,210 +88,354 @@
               </select>
             </div>
 
-            <div class="acoes-filtro">
-              <button id="btnFiltrar" class="botao-principal">
+            <div class="relatorio-filtros-acoes">
+              <button id="btnFiltrar" class="btn btn-primario" type="button">
                 Aplicar filtros
               </button>
 
-              <button id="btnLimpar" class="botao-secundario">Limpar</button>
+              <button id="btnLimpar" class="btn btn-secundario" type="button">
+                Limpar
+              </button>
             </div>
           </div>
 
-          <p id="mensagemRelatorio" class="mensagem" aria-live="polite"></p>
+          <p id="erroPeriodo" class="campo-erro" role="alert" hidden></p>
         </section>
 
-        <section class="indicadores-relatorio">
-          <article class="indicador-card receita">
-            <div class="indicador-topo">
+        <section
+          class="relatorio-indicadores"
+          aria-labelledby="tituloIndicadoresRelatorio"
+        >
+          <h2 id="tituloIndicadoresRelatorio" class="sr-only">
+            Indicadores do período
+          </h2>
+
+          <article class="relatorio-indicador relatorio-indicador-receita">
+            <div class="relatorio-indicador-topo">
               <span>Receitas pagas</span>
-              <span class="indicador-icone">↗</span>
+              <span
+                class="relatorio-indicador-icone relatorio-icone-receita"
+                aria-hidden="true"
+              ></span>
             </div>
-            <h2 id="totalReceitas">R$ 0,00</h2>
+            <strong class="relatorio-indicador-valor" id="totalReceitas" aria-busy="true">
+              <span class="skeleton skeleton-linha" aria-hidden="true"></span>
+            </strong>
             <p>Entradas no período</p>
           </article>
 
-          <article class="indicador-card despesa">
-            <div class="indicador-topo">
+          <article class="relatorio-indicador relatorio-indicador-despesa">
+            <div class="relatorio-indicador-topo">
               <span>Despesas pagas</span>
-              <span class="indicador-icone">↘</span>
+              <span
+                class="relatorio-indicador-icone relatorio-icone-despesa"
+                aria-hidden="true"
+              ></span>
             </div>
-            <h2 id="totalDespesas">R$ 0,00</h2>
+            <strong class="relatorio-indicador-valor" id="totalDespesas" aria-busy="true">
+              <span class="skeleton skeleton-linha" aria-hidden="true"></span>
+            </strong>
             <p>Saídas no período</p>
           </article>
 
-          <article class="indicador-card saldo-relatorio">
-            <div class="indicador-topo">
+          <article
+            class="relatorio-indicador relatorio-indicador-saldo relatorio-indicador-destaque"
+          >
+            <div class="relatorio-indicador-topo">
               <span>Resultado do período</span>
-              <span class="indicador-icone">＝</span>
+              <span
+                class="relatorio-indicador-icone relatorio-icone-saldo"
+                aria-hidden="true"
+              ></span>
             </div>
-            <h2 id="saldoPeriodo">R$ 0,00</h2>
+            <strong class="relatorio-indicador-valor" id="saldoPeriodo" aria-busy="true">
+              <span class="skeleton skeleton-linha" aria-hidden="true"></span>
+            </strong>
             <p>Receitas menos despesas</p>
           </article>
 
-          <article class="indicador-card compras">
-            <div class="indicador-topo">
+          <article class="relatorio-indicador relatorio-indicador-compras">
+            <div class="relatorio-indicador-topo">
               <span>Compras no cartão</span>
-              <span class="indicador-icone">▣</span>
+              <span
+                class="relatorio-indicador-icone relatorio-icone-compras"
+                aria-hidden="true"
+              ></span>
             </div>
-            <h2 id="totalCompras">R$ 0,00</h2>
+            <strong class="relatorio-indicador-valor" id="totalCompras" aria-busy="true">
+              <span class="skeleton skeleton-linha" aria-hidden="true"></span>
+            </strong>
             <p><span id="quantidadeCompras">0</span> compras registradas</p>
           </article>
         </section>
 
-        <section class="graficos-grid">
-          <article class="painel grafico-painel">
-            <div class="titulo-secao">
+        <div id="estadoRelatorios" class="relatorio-estado" hidden></div>
+
+        <div id="estadoRelatoriosVazio" class="relatorio-estado" hidden></div>
+
+        <div id="conteudoRelatorio">
+          <section class="relatorio-graficos" aria-label="Gráficos do relatório">
+            <article class="painel relatorio-painel-grafico">
+              <div class="relatorio-secao-topo">
+                <div>
+                  <span class="sobretitulo">Comparativo mensal</span>
+                  <h3>Receitas x despesas</h3>
+                  <p>Comparação mensal das movimentações pagas.</p>
+                </div>
+              </div>
+
+              <div id="estadoGraficoEvolucao" class="relatorio-grafico-estado" hidden></div>
+
+              <div id="areaGraficoEvolucao" class="relatorio-grafico-container">
+                <div
+                  id="skeletonGraficoEvolucao"
+                  class="skeleton-grupo relatorio-grafico-esqueleto"
+                  role="status"
+                  aria-live="polite"
+                >
+                  <span class="sr-only">Carregando gráfico de receitas e despesas</span>
+                  <span class="skeleton relatorio-esqueleto-barra" aria-hidden="true"></span>
+                </div>
+
+                <canvas
+                  id="graficoEvolucao"
+                  role="img"
+                  aria-label="Gráfico de barras comparando receitas e despesas por mês"
+                  hidden
+                ></canvas>
+              </div>
+
+              <p
+                id="avisoGraficoEvolucao"
+                class="alerta alerta-aviso relatorio-aviso-grafico"
+                hidden
+              ></p>
+
+              <details id="detalhesEvolucao" class="relatorio-dados-grafico" hidden>
+                <summary>Ver dados do gráfico em tabela</summary>
+                <div class="tabela-rolagem relatorio-tabela-rolagem">
+                  <table class="tabela relatorio-tabela">
+                    <caption class="sr-only">
+                      Receitas e despesas por mês
+                    </caption>
+                    <thead>
+                      <tr>
+                        <th scope="col">Mês</th>
+                        <th scope="col" class="valor">Receitas</th>
+                        <th scope="col" class="valor">Despesas</th>
+                      </tr>
+                    </thead>
+                    <tbody id="tabelaEvolucao"></tbody>
+                  </table>
+                </div>
+              </details>
+            </article>
+
+            <article class="painel relatorio-painel-grafico">
+              <div class="relatorio-secao-topo">
+                <div>
+                  <span class="sobretitulo">Distribuição</span>
+                  <h3>Despesas por categoria</h3>
+                  <p>Distribuição dos seus gastos.</p>
+                </div>
+              </div>
+
+              <div id="estadoGraficoCategorias" class="relatorio-grafico-estado" hidden></div>
+
+              <div id="areaGraficoCategorias" class="relatorio-grafico-container relatorio-grafico-circular">
+                <div
+                  id="skeletonGraficoCategorias"
+                  class="skeleton-grupo relatorio-grafico-esqueleto"
+                  role="status"
+                  aria-live="polite"
+                >
+                  <span class="sr-only">Carregando gráfico de despesas por categoria</span>
+                  <span class="skeleton relatorio-esqueleto-rosca" aria-hidden="true"></span>
+                </div>
+
+                <canvas
+                  id="graficoCategorias"
+                  role="img"
+                  aria-label="Gráfico circular de despesas por categoria"
+                  hidden
+                ></canvas>
+              </div>
+
+              <p
+                id="avisoGraficoCategorias"
+                class="alerta alerta-aviso relatorio-aviso-grafico"
+                hidden
+              ></p>
+
+              <details id="detalhesCategorias" class="relatorio-dados-grafico" hidden>
+                <summary>Ver dados do gráfico em tabela</summary>
+                <div class="tabela-rolagem relatorio-tabela-rolagem">
+                  <table class="tabela relatorio-tabela">
+                    <caption class="sr-only">
+                      Despesas por categoria
+                    </caption>
+                    <thead>
+                      <tr>
+                        <th scope="col">Categoria</th>
+                        <th scope="col" class="valor">Total</th>
+                      </tr>
+                    </thead>
+                    <tbody id="tabelaCategorias"></tbody>
+                  </table>
+                </div>
+              </details>
+            </article>
+          </section>
+
+          <section class="painel relatorio-tabela-painel" aria-labelledby="tituloInvestimentosRelatorio">
+            <div class="relatorio-secao-topo">
               <div>
-                <h3>Receitas x despesas</h3>
-                <p>Comparação mensal das movimentações pagas.</p>
+                <span class="sobretitulo">Carteira</span>
+                <h2 id="tituloInvestimentosRelatorio">Resumo dos investimentos</h2>
+                <p>Movimentações registradas no período.</p>
               </div>
             </div>
 
-            <div class="grafico-container">
-              <canvas id="graficoEvolucao"></canvas>
+            <div class="tabela-rolagem relatorio-tabela-rolagem">
+              <table class="tabela relatorio-tabela">
+                <caption class="sr-only">
+                  Movimentações de investimentos no período
+                </caption>
+                <thead>
+                  <tr>
+                    <th scope="col">Movimentação</th>
+                    <th scope="col" class="valor">Valor</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td data-rotulo="Movimentação">Total aportado</td>
+                    <td data-rotulo="Valor" class="valor" id="totalAportado">R$ 0,00</td>
+                  </tr>
+                  <tr>
+                    <td data-rotulo="Movimentação">Total resgatado</td>
+                    <td data-rotulo="Valor" class="valor" id="totalResgatado">R$ 0,00</td>
+                  </tr>
+                  <tr>
+                    <td data-rotulo="Movimentação">Rendimentos</td>
+                    <td data-rotulo="Valor" class="valor" id="totalRendimentos">R$ 0,00</td>
+                  </tr>
+                  <tr>
+                    <td data-rotulo="Movimentação">Taxas</td>
+                    <td data-rotulo="Valor" class="valor" id="totalTaxas">R$ 0,00</td>
+                  </tr>
+                  <tr class="relatorio-linha-destaque">
+                    <td data-rotulo="Movimentação">Resultado das movimentações</td>
+                    <td data-rotulo="Valor" class="valor" id="resultadoInvestimentos">R$ 0,00</td>
+                  </tr>
+                </tbody>
+              </table>
             </div>
-          </article>
+          </section>
 
-          <article class="painel grafico-painel">
-            <div class="titulo-secao">
+          <section class="painel relatorio-tabela-painel" aria-labelledby="tituloParcelasRelatorio">
+            <div class="relatorio-secao-topo">
               <div>
-                <h3>Despesas por categoria</h3>
-                <p>Distribuição dos seus gastos.</p>
+                <span class="sobretitulo">Cartões</span>
+                <h2 id="tituloParcelasRelatorio">Parcelas dos cartões</h2>
+                <p>Valores separados por situação de pagamento.</p>
               </div>
             </div>
 
-            <div class="grafico-container grafico-circular">
-              <canvas id="graficoCategorias"></canvas>
+            <div class="tabela-rolagem relatorio-tabela-rolagem">
+              <table class="tabela relatorio-tabela">
+                <caption class="sr-only">
+                  Parcelas de cartão agrupadas por situação
+                </caption>
+                <thead>
+                  <tr>
+                    <th scope="col">Status</th>
+                    <th scope="col" class="valor">Quantidade</th>
+                    <th scope="col" class="valor">Valor total</th>
+                  </tr>
+                </thead>
+                <tbody id="tabelaParcelas">
+                  <tr>
+                    <td colspan="3">
+                      <span class="skeleton skeleton-linha" aria-hidden="true"></span>
+                      <span class="sr-only">Carregando parcelas</span>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
             </div>
-          </article>
-        </section>
 
-        <section class="painel tabela-painel">
-          <div class="titulo-secao">
-            <div>
-              <h3>Resumo dos investimentos</h3>
-              <p>Movimentações registradas no período.</p>
-            </div>
-          </div>
+            <p class="relatorio-observacao">
+              As compras no cartão são apresentadas separadamente das despesas
+              pagas para evitar duplicidade nos cálculos do fluxo financeiro.
+            </p>
+          </section>
+        </div>
 
-          <div class="tabela-responsiva">
-            <table>
-              <thead>
-                <tr>
-                  <th>Movimentação</th>
-                  <th>Valor</th>
-                </tr>
-              </thead>
-
-              <tbody>
-                <tr>
-                  <td>Total aportado</td>
-                  <td id="totalAportado">R$ 0,00</td>
-                </tr>
-                <tr>
-                  <td>Total resgatado</td>
-                  <td id="totalResgatado">R$ 0,00</td>
-                </tr>
-                <tr>
-                  <td>Rendimentos</td>
-                  <td id="totalRendimentos">R$ 0,00</td>
-                </tr>
-                <tr>
-                  <td>Taxas</td>
-                  <td id="totalTaxas">R$ 0,00</td>
-                </tr>
-                <tr class="linha-destaque">
-                  <td>Resultado das movimentações</td>
-                  <td id="resultadoInvestimentos">R$ 0,00</td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
-        </section>
-
-        <section class="painel tabela-painel">
-          <div class="titulo-secao">
-            <div>
-              <h3>Parcelas dos cartões</h3>
-              <p>Valores separados por situação de pagamento.</p>
-            </div>
-          </div>
-
-          <div class="tabela-responsiva">
-            <table>
-              <thead>
-                <tr>
-                  <th>Status</th>
-                  <th>Quantidade</th>
-                  <th>Valor total</th>
-                </tr>
-              </thead>
-
-              <tbody id="tabelaParcelas">
-                <tr>
-                  <td colspan="3">Carregando dados...</td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
-
-          <p class="observacao">
-            As compras no cartão são apresentadas separadamente das despesas
-            pagas para evitar duplicidade nos cálculos do fluxo financeiro.
-          </p>
-        </section>
-
-        <section class="painel exportacao">
+        <section class="painel relatorio-exportacao" aria-labelledby="tituloExportacao">
           <div>
-            <h3>Exportar relatório</h3>
+            <span class="sobretitulo">Arquivo</span>
+            <h2 id="tituloExportacao">Exportar relatório</h2>
             <p>Salve os resultados para consultar posteriormente.</p>
           </div>
 
-          <div class="botoes-exportacao">
-            <button id="btnExportarPDF" class="botao-principal">
-              <span>↓</span> Salvar como PDF
+          <div class="relatorio-exportacao-botoes">
+            <button id="btnExportarPDF" class="btn btn-primario" type="button">
+              Salvar como PDF
             </button>
 
-            <button id="btnExportarCSV" class="botao-secundario">
-              <span>↓</span> Exportar CSV
+            <button id="btnExportarCSV" class="btn btn-secundario" type="button">
+              Exportar CSV
             </button>
           </div>
         </section>
+
+        <footer class="rodape">
+          <span>Leon · Finanças pessoais</span>
+          <span>Instinto e método para o seu dinheiro.</span>
+        </footer>
       </main>
     </div>
 
-    <div
-      class="modal-fundo"
+    <dialog
       id="modalSair"
-      aria-hidden="true"
-      role="dialog"
-      aria-modal="true"
+      class="dialogo dialogo-confirmacao"
       aria-labelledby="tituloModalSair"
     >
-      <div class="modal">
-        <div class="modal-icone">↗</div>
+      <div class="dialogo-conteudo">
+        <img
+          class="dialogo-ilustracao"
+          src="assets/mascote/leon-logo.svg"
+          alt=""
+          aria-hidden="true"
+          width="52"
+          height="52"
+        />
 
-        <h2 id="tituloModalSair">Sair da sua conta?</h2>
+        <h2 id="tituloModalSair" class="dialogo-titulo">Sair da sua conta?</h2>
 
-        <p>
+        <p class="dialogo-descricao">
           Tem certeza de que deseja encerrar sua sessão? Você precisará entrar
           novamente para acessar suas informações.
         </p>
 
-        <div class="modal-botoes">
-          <button type="button" id="btnCancelarSair" class="botao-cancelar">
+        <p id="erroSair" class="alerta alerta-erro" role="alert" hidden></p>
+
+        <div class="dialogo-acoes">
+          <button type="button" id="btnCancelarSair" class="btn btn-secundario">
             Cancelar
           </button>
-
-          <button type="button" id="btnConfirmarSair" class="botao-confirmar">
+          <button type="button" id="btnConfirmarSair" class="btn btn-perigo">
             Sim, sair
           </button>
         </div>
       </div>
-    </div>
+    </dialog>
 
     <script src="js/formatacao.js"></script>
     <script src="js/api.js"></script>
+    <script src="js/estados.js"></script>
+    <script src="js/dialogos.js"></script>
     <script src="js/shell.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <script src="relatorios.js"></script>

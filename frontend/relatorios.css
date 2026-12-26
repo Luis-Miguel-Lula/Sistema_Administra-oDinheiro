@@ -1,412 +1,526 @@
-/* ÁREA PRINCIPAL */
+/* =========================================================
+   Leon — Relatórios financeiros
+   Consome tokens.css, base.css, components.css e layout.css.
+   Nenhuma cor hard-coded: apenas tokens (e color-mix deles).
+   ========================================================= */
 
-.relatorio-intro {
-  background: linear-gradient(120deg, #123d2c, #1c6848);
-  color: #ffffff;
-  padding: 30px;
-  border-radius: 16px;
-  margin-bottom: 24px;
+.pagina-relatorios #alertaPagina {
+  margin-bottom: var(--espaco-4);
 }
 
-.etiqueta {
-  display: inline-block;
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 1.5px;
-  color: #b8e5c9;
-  margin-bottom: 10px;
+.pagina-relatorios .rodape {
+  display: flex;
+  justify-content: space-between;
+  gap: 15px;
+  margin-top: var(--espaco-6);
+  padding-top: 18px;
+  border-top: 1px dashed var(--cor-borda);
+  color: var(--cor-tinta-suave);
+  font-family: var(--fonte-ui);
+  font-size: var(--texto-xs);
 }
 
-.relatorio-intro h2 {
-  font-size: 25px;
-  margin-bottom: 8px;
-}
+/* ---------- Introdução ---------- */
 
-.relatorio-intro p {
-  color: #e0f1e7;
-  font-size: 14px;
-}
-
-/* PAINÉIS */
-
-.painel {
-  background: #ffffff;
-  border: 1px solid #e8ece9;
-  border-radius: 14px;
-  padding: 24px;
-  box-shadow: 0 3px 12px rgba(20, 50, 35, 0.04);
-  min-width: 0;
-}
-
-.filtros {
-  margin-bottom: 24px;
-}
-
-.titulo-secao {
+.pagina-relatorios .relatorio-intro {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 15px;
-  margin-bottom: 22px;
+  gap: 24px;
+  margin-bottom: var(--espaco-6);
+  padding: var(--espaco-6);
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--raio-painel);
+  background: var(--cor-papel-profundo);
+  box-shadow: var(--sombra-1);
 }
 
-.titulo-secao h3,
-.exportacao h3 {
-  color: #20352a;
-  font-size: 17px;
-  margin-bottom: 6px;
+.pagina-relatorios .relatorio-intro h2 {
+  margin-top: 6px;
+  max-width: 26ch;
+  color: var(--cor-carvao);
+  font-family: var(--fonte-display);
+  font-size: clamp(1.5rem, 2.8vw, 2.125rem);
+  font-weight: 600;
+  line-height: 1.12;
+  letter-spacing: -0.02em;
 }
 
-.titulo-secao p,
-.exportacao p {
-  color: #7b8980;
-  font-size: 13px;
+.pagina-relatorios .relatorio-intro p {
+  margin-top: 10px;
+  max-width: 56ch;
+  color: var(--cor-tinta-suave);
+  font-size: var(--texto-md);
 }
 
-/* FILTROS */
+.pagina-relatorios .relatorio-intro-mascote {
+  width: 104px;
+  height: auto;
+  flex: none;
+}
 
-.filtros-campos {
+/* ---------- Cabeçalho de seção ---------- */
+
+.pagina-relatorios .relatorio-secao-topo {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: var(--espaco-4);
+}
+
+.pagina-relatorios .relatorio-secao-topo h2,
+.pagina-relatorios .relatorio-secao-topo h3 {
+  margin-top: 4px;
+  color: var(--cor-carvao);
+  font-family: var(--fonte-display);
+  font-size: var(--texto-lg);
+  font-weight: 600;
+  line-height: 1.18;
+}
+
+.pagina-relatorios .relatorio-secao-topo p {
+  margin-top: 6px;
+  color: var(--cor-tinta-suave);
+  font-size: var(--texto-sm);
+}
+
+/* ---------- Filtros ---------- */
+
+.pagina-relatorios .relatorio-filtros {
+  margin-bottom: var(--espaco-6);
+}
+
+.pagina-relatorios .relatorio-filtros-campos {
   display: grid;
-  grid-template-columns: 1fr 1fr 1fr auto;
+  grid-template-columns: repeat(3, minmax(0, 1fr)) auto;
   align-items: end;
-  gap: 15px;
+  gap: 14px;
 }
 
-.campo {
+.pagina-relatorios .relatorio-filtros-acoes {
   display: flex;
-  flex-direction: column;
+  flex-wrap: wrap;
   gap: 8px;
 }
 
-.campo label {
-  font-size: 13px;
-  font-weight: 600;
-  color: #425349;
+.pagina-relatorios .relatorio-filtros-acoes .btn {
+  min-height: 44px;
 }
 
-.campo input,
-.campo select {
-  width: 100%;
-  height: 43px;
-  padding: 0 12px;
-  border: 1px solid #dce4de;
-  border-radius: 8px;
-  background: #ffffff;
-  color: #26382d;
-  font-family: inherit;
-  font-size: 13px;
-  outline: none;
-}
-
-.campo input:focus,
-.campo select:focus {
-  border-color: #278653;
-  box-shadow: 0 0 0 3px rgba(39, 134, 83, 0.1);
-}
-
-.acoes-filtro {
-  display: flex;
-  gap: 8px;
-}
-
-.botao-principal,
-.botao-secundario {
-  min-height: 43px;
-  padding: 0 16px;
-  border-radius: 8px;
-  font-family: inherit;
-  font-size: 13px;
-  font-weight: 600;
-  cursor: pointer;
-  transition: 0.2s;
-}
-
-.botao-principal {
-  background: #176b43;
-  color: #ffffff;
-  border: 1px solid #176b43;
-}
-
-.botao-principal:hover {
-  background: #105735;
-}
-
-.botao-secundario {
-  background: #ffffff;
-  color: #405449;
-  border: 1px solid #dce4de;
-}
-
-.botao-secundario:hover {
-  background: #f3f7f4;
-}
-
-.mensagem {
-  min-height: 18px;
+.pagina-relatorios .relatorio-filtros #erroPeriodo {
   margin-top: 12px;
-  font-size: 13px;
-  color: #b45309;
 }
 
-/* INDICADORES */
+/* ---------- Indicadores ---------- */
 
-.indicadores-relatorio {
+.pagina-relatorios .relatorio-indicadores {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 17px;
-  margin-bottom: 24px;
+  gap: 18px;
+  margin-bottom: var(--espaco-6);
 }
 
-.indicador-card {
-  background: #ffffff;
-  border: 1px solid #e8ece9;
-  border-radius: 13px;
-  padding: 21px;
+.pagina-relatorios .relatorio-indicador {
   min-width: 0;
-  box-shadow: 0 3px 12px rgba(20, 50, 35, 0.04);
+  padding: var(--espaco-5);
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--raio-painel);
+  background: var(--cor-superficie);
+  box-shadow: var(--sombra-1);
 }
 
-.indicador-topo {
+.pagina-relatorios .relatorio-indicador-receita {
+  border-top: 4px solid var(--cor-erva);
+}
+
+.pagina-relatorios .relatorio-indicador-despesa {
+  border-top: 4px solid var(--cor-despesa);
+}
+
+.pagina-relatorios .relatorio-indicador-saldo {
+  border-top: 4px solid var(--cor-tigre);
+}
+
+.pagina-relatorios .relatorio-indicador-compras {
+  border-top: 4px solid var(--cor-oliva);
+}
+
+.pagina-relatorios .relatorio-indicador-destaque {
+  background: var(--cor-papel-profundo);
+}
+
+.pagina-relatorios .relatorio-indicador-topo {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  color: #69786e;
-  font-size: 13px;
+  color: var(--cor-madeira);
+  font-size: var(--texto-sm);
   font-weight: 600;
 }
 
-.indicador-icone {
+.pagina-relatorios .relatorio-indicador-icone {
+  display: inline-block;
+  flex: none;
   width: 32px;
   height: 32px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  border-radius: 9px;
-  font-size: 18px;
-  background: #edf5ef;
-  color: #176b43;
+  border-radius: var(--raio-sm);
+  background-color: var(--cor-superficie);
+  -webkit-mask: center / 18px 18px no-repeat;
+  mask: center / 18px 18px no-repeat;
 }
 
-.indicador-card h2 {
-  font-size: 23px;
-  margin: 18px 0 7px;
-  color: #24372b;
+.pagina-relatorios .relatorio-icone-receita {
+  background-color: var(--cor-erva);
+  -webkit-mask-image: url("assets/icones/seta.svg");
+  mask-image: url("assets/icones/seta.svg");
+  transform: rotate(-45deg);
+}
+
+.pagina-relatorios .relatorio-icone-despesa {
+  background-color: var(--cor-despesa);
+  -webkit-mask-image: url("assets/icones/seta.svg");
+  mask-image: url("assets/icones/seta.svg");
+  transform: rotate(135deg);
+}
+
+.pagina-relatorios .relatorio-icone-saldo {
+  background-color: var(--cor-tigre-escuro);
+  -webkit-mask-image: url("assets/icones/relatorios.svg");
+  mask-image: url("assets/icones/relatorios.svg");
+}
+
+.pagina-relatorios .relatorio-icone-compras {
+  background-color: var(--cor-oliva);
+  -webkit-mask-image: url("assets/icones/cartoes.svg");
+  mask-image: url("assets/icones/cartoes.svg");
+}
+
+.pagina-relatorios .relatorio-indicador-valor {
+  display: block;
+  min-height: 42px;
+  margin-top: 10px;
+  color: var(--cor-carvao);
+  font-family: var(--fonte-display);
+  font-size: clamp(1.5rem, 2.4vw, 2rem);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
   overflow-wrap: anywhere;
 }
 
-.indicador-card p {
-  color: #849087;
-  font-size: 12px;
+.pagina-relatorios .relatorio-indicador-valor .skeleton {
+  width: min(120px, 80%);
+  height: 24px;
+  margin: 8px 0;
 }
 
-.indicador-card.receita {
-  border-top: 3px solid #23965b;
+.pagina-relatorios .relatorio-indicador-valor[data-sinal="positivo"] {
+  color: var(--cor-receita);
 }
 
-.indicador-card.despesa {
-  border-top: 3px solid #d65b5b;
+.pagina-relatorios .relatorio-indicador-valor[data-sinal="negativo"] {
+  color: var(--cor-despesa);
 }
 
-.indicador-card.saldo-relatorio {
-  border-top: 3px solid #3c83bd;
+.pagina-relatorios .relatorio-indicador p {
+  margin-top: 6px;
+  color: var(--cor-tinta-suave);
+  font-size: var(--texto-sm);
 }
 
-.indicador-card.compras {
-  border-top: 3px solid #d29a38;
+/* ---------- Estados gerais ---------- */
+
+.pagina-relatorios .relatorio-estado {
+  margin-bottom: var(--espaco-6);
 }
 
-/* GRÁFICOS */
+/* ---------- Gráficos ---------- */
 
-.graficos-grid {
+.pagina-relatorios .relatorio-graficos {
   display: grid;
-  grid-template-columns: 1.4fr 1fr;
+  grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
   gap: 20px;
-  margin-bottom: 24px;
+  margin-bottom: var(--espaco-6);
 }
 
-.grafico-painel {
-  min-height: 360px;
+.pagina-relatorios .relatorio-painel-grafico {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 380px;
 }
 
-.grafico-container {
+.pagina-relatorios .relatorio-grafico-container {
   position: relative;
   width: 100%;
   height: 270px;
+  min-height: 220px;
 }
 
-.grafico-circular {
+.pagina-relatorios .relatorio-grafico-circular {
   max-width: 340px;
   margin: 0 auto;
 }
 
-/* TABELAS */
-
-.tabela-painel {
-  margin-bottom: 24px;
+.pagina-relatorios .relatorio-grafico-esqueleto {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-around;
+  height: 100%;
+  gap: 12px;
+  padding: 12px;
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--raio-controle);
+  background: var(--cor-papel);
 }
 
-.tabela-responsiva {
-  width: 100%;
-  overflow-x: auto;
+.pagina-relatorios .relatorio-esqueleto-barra {
+  width: 12%;
+  height: 70%;
+  border-radius: var(--raio-sm) var(--raio-sm) 0 0;
 }
 
-.tabela-responsiva table {
-  width: 100%;
-  border-collapse: collapse;
-  min-width: 380px;
+.pagina-relatorios .relatorio-esqueleto-rosca {
+  width: 170px;
+  height: 170px;
+  margin: auto;
+  border-radius: 50%;
 }
 
-.tabela-responsiva th {
-  background: #f5f8f6;
-  color: #65746a;
-  font-size: 12px;
+.pagina-relatorios .relatorio-grafico-estado {
+  margin-bottom: var(--espaco-4);
+}
+
+.pagina-relatorios .relatorio-aviso-grafico {
+  margin-top: var(--espaco-4);
+  font-size: var(--texto-sm);
+}
+
+.pagina-relatorios .relatorio-dados-grafico {
+  margin-top: var(--espaco-4);
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--raio-controle);
+  background: var(--cor-papel);
+}
+
+.pagina-relatorios .relatorio-dados-grafico summary {
+  padding: 12px 14px;
+  color: var(--cor-carvao);
+  font-size: var(--texto-sm);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.pagina-relatorios .relatorio-dados-grafico summary:focus-visible {
+  outline: 3px solid var(--cor-foco);
+  outline-offset: 2px;
+}
+
+.pagina-relatorios .relatorio-dados-grafico summary:hover {
+  color: var(--cor-tigre-escuro);
+}
+
+.pagina-relatorios .relatorio-tabela-rolagem {
+  margin-top: var(--espaco-4);
+  border-radius: var(--raio-controle);
+}
+
+.pagina-relatorios .relatorio-dados-grafico .relatorio-tabela-rolagem {
+  margin-top: 0;
+  border: 0;
+  border-top: 1px solid var(--cor-borda);
+  border-radius: 0 0 var(--raio-controle) var(--raio-controle);
+  background: var(--cor-superficie);
+}
+
+.pagina-relatorios .relatorio-tabela {
+  min-width: 360px;
+}
+
+.pagina-relatorios .relatorio-tabela-vazia {
+  color: var(--cor-tinta-suave);
+  text-align: center;
+}
+
+.pagina-relatorios .relatorio-linha-destaque td {
+  background: var(--cor-receita-fundo);
+  color: var(--cor-receita);
   font-weight: 700;
-  text-align: left;
-  padding: 13px 15px;
 }
 
-.tabela-responsiva td {
-  padding: 15px;
-  border-bottom: 1px solid #edf0ed;
-  color: #435248;
-  font-size: 13px;
+/* ---------- Tabela de investimentos ---------- */
+
+.pagina-relatorios .relatorio-tabela-painel {
+  margin-bottom: var(--espaco-6);
 }
 
-.tabela-responsiva td:last-child,
-.tabela-responsiva th:last-child {
-  text-align: right;
+.pagina-relatorios #resultadoInvestimentos[data-sinal="positivo"] {
+  color: var(--cor-receita);
 }
 
-.linha-destaque td {
-  background: #f4f8f5;
-  color: #176b43;
-  font-weight: 700;
+.pagina-relatorios #resultadoInvestimentos[data-sinal="negativo"] {
+  color: var(--cor-despesa);
 }
 
-.observacao {
-  margin-top: 15px;
-  color: #78857c;
-  font-size: 12px;
+.pagina-relatorios .relatorio-observacao {
+  margin-top: var(--espaco-4);
+  color: var(--cor-tinta-suave);
+  font-size: var(--texto-sm);
   line-height: 1.6;
 }
 
-/* EXPORTAÇÃO */
+/* ---------- Exportação ---------- */
 
-.exportacao {
+.pagina-relatorios .relatorio-exportacao {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 20px;
-  margin-bottom: 25px;
+  margin-bottom: var(--espaco-6);
 }
 
-.botoes-exportacao {
+.pagina-relatorios .relatorio-exportacao-botoes {
   display: flex;
+  flex-wrap: wrap;
   gap: 10px;
 }
 
-.botoes-exportacao button span {
-  margin-right: 5px;
-  font-size: 16px;
-}
-
-/* IMPRESSÃO / PDF */
+/* ---------- Impressão / PDF ---------- */
 
 @media print {
-  body {
-    background: #ffffff !important;
+  .pagina-relatorios {
+    background: var(--cor-superficie) !important;
   }
-  .sidebar,
-  .filtros,
-  .botoes-exportacao,
-  .modal-fundo {
+
+  .pagina-relatorios .shell-sidebar,
+  .pagina-relatorios .shell-topo,
+  .pagina-relatorios .shell-overlay,
+  .pagina-relatorios .relatorio-filtros,
+  .pagina-relatorios .relatorio-exportacao,
+  .pagina-relatorios .pular-link,
+  .pagina-relatorios dialog {
     display: none !important;
   }
-  .layout {
+
+  .pagina-relatorios .layout {
     display: block !important;
   }
-  .conteudo {
+
+  .pagina-relatorios .conteudo {
     width: 100% !important;
-    padding: 10px !important;
     margin: 0 !important;
+    padding: 10px !important;
   }
-  .topo {
-    margin-bottom: 20px;
-  }
-  .relatorio-intro,
-  .painel,
-  .indicador-card {
+
+  .pagina-relatorios .relatorio-intro,
+  .pagina-relatorios .painel,
+  .pagina-relatorios .relatorio-indicador {
     box-shadow: none !important;
     break-inside: avoid;
   }
-  .graficos-grid {
+
+  .pagina-relatorios .relatorio-graficos {
     grid-template-columns: 1.4fr 1fr;
   }
-  .indicadores-relatorio {
+
+  .pagina-relatorios .relatorio-indicadores {
     grid-template-columns: repeat(4, 1fr);
   }
-  .exportacao {
-    display: none !important;
-  }
-  .tabela-responsiva {
+
+  .pagina-relatorios .relatorio-tabela-rolagem {
     overflow: visible;
   }
 }
 
-/* RESPONSIVIDADE */
+/* ---------- Responsividade ---------- */
 
 @media (max-width: 1100px) {
-  .indicadores-relatorio {
+  .pagina-relatorios .relatorio-indicadores {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
-  .filtros-campos {
+
+  .pagina-relatorios .relatorio-filtros-campos {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
-  .graficos-grid {
+
+  .pagina-relatorios .relatorio-filtros-acoes {
+    grid-column: 1 / -1;
+  }
+
+  .pagina-relatorios .relatorio-graficos {
     grid-template-columns: 1fr;
   }
 }
 
 @media (max-width: 650px) {
-  .relatorio-intro {
-    padding: 22px;
+  .pagina-relatorios .relatorio-intro {
+    align-items: flex-start;
+    padding: var(--espaco-5);
   }
-  .relatorio-intro h2 {
-    font-size: 21px;
+
+  .pagina-relatorios .relatorio-intro-mascote {
+    width: 76px;
   }
-  .indicadores-relatorio {
+
+  .pagina-relatorios .relatorio-secao-topo {
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .pagina-relatorios .relatorio-indicadores {
     grid-template-columns: 1fr;
   }
-  .filtros-campos {
+
+  .pagina-relatorios .relatorio-filtros-campos {
     grid-template-columns: 1fr;
   }
-  .acoes-filtro {
+
+  .pagina-relatorios .relatorio-filtros-acoes {
     flex-direction: column;
   }
-  .acoes-filtro button {
+
+  .pagina-relatorios .relatorio-filtros-acoes .btn {
     width: 100%;
   }
-  .exportacao {
+
+  .pagina-relatorios .relatorio-exportacao {
+    flex-direction: column;
     align-items: stretch;
+  }
+
+  .pagina-relatorios .relatorio-exportacao-botoes {
     flex-direction: column;
   }
-  .botoes-exportacao {
-    flex-direction: column;
-  }
-  .botoes-exportacao button {
+
+  .pagina-relatorios .relatorio-exportacao-botoes .btn {
     width: 100%;
   }
-  .painel {
-    padding: 18px;
+
+  .pagina-relatorios .painel,
+  .pagina-relatorios .relatorio-indicador {
+    padding: 19px;
   }
-  .grafico-painel {
+
+  .pagina-relatorios .relatorio-painel-grafico {
     min-height: 320px;
   }
-  .grafico-container {
+
+  .pagina-relatorios .relatorio-grafico-container {
     height: 230px;
   }
-  .topo {
-    gap: 15px;
+
+  .pagina-relatorios .rodape {
+    flex-direction: column;
+    gap: 4px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pagina-relatorios .relatorio-painel-grafico,
+  .pagina-relatorios .relatorio-indicador {
+    transition: none;
   }
 }

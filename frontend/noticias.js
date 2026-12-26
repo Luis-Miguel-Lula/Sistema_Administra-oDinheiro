@@ -1,260 +1,447 @@
-const listaNoticias = document.getElementById("listaNoticias");
-const statusNoticias = document.getElementById("statusNoticias");
-const btnAtualizarNoticias = document.getElementById("btnAtualizarNoticias");
+/* =========================================================
+   Leon — Notícias do mercado
+   Usa MF.requisicao, MF.estados e MF.dialogos.
+   URLs externas são sanitizadas e todo texto entra por DOM API.
+   ========================================================= */
 
-// Formatação da data
-function formatarData(data) {
-  if (!data) {
+const elemento = (id) => document.getElementById(id);
+
+const listaNoticias = elemento("listaNoticias");
+const estadoNoticias = elemento("estadoNoticias");
+const statusNoticias = elemento("statusNoticias");
+const avisoNoticias = elemento("avisoNoticias");
+const btnAtualizarNoticias = elemento("btnAtualizarNoticias");
+const statusPagina = elemento("statusPagina");
+
+let carregandoNoticias = false;
+
+// =====================================================
+// DATAS E URLS
+// =====================================================
+
+function formatarDataNoticia(valor) {
+  if (!valor) {
     return "Data não disponível";
   }
 
-  const dataFormatada = new Date(data);
+  const texto = String(valor).trim();
+  const somenteData = texto.match(/^(\d{4})-(\d{2})-(\d{2})$/);
 
-  if (isNaN(dataFormatada.getTime())) {
-    return "Data não disponível";
+  if (somenteData) {
+    const data = new Date(
+      Number(somenteData[1]),
+      Number(somenteData[2]) - 1,
+      Number(somenteData[3]),
+    );
+    return data.toLocaleDateString("pt-BR", {
+      day: "2-digit",
+      month: "long",
+      year: "numeric",
+    });
   }
 
-  return dataFormatada.toLocaleDateString("pt-BR", {
+  const data = new Date(texto.includes(" ") ? texto.replace(" ", "T") : texto);
+
+  if (Number.isNaN(data.getTime())) {
+    const formatada = MF.dataBR(texto);
+    return formatada || "Data não disponível";
+  }
+
+  return data.toLocaleDateString("pt-BR", {
     day: "2-digit",
     month: "long",
     year: "numeric",
   });
 }
 
-// Criar um card de notícia
+/**
+ * Aceita apenas http(s) (inclusive caminhos relativos resolvidos para o
+ * mesmo esquema). Descarta javascript:, data:, blob:, etc.
+ */
+function sanitizarUrl(valor) {
+  if (typeof valor !== "string" || !valor.trim()) {
+    return "";
+  }
+
+  try {
+    const url = new URL(valor.trim(), window.location.href);
+    if (url.protocol === "http:" || url.protocol === "https:") {
+      return url.href;
+    }
+  } catch (erro) {
+    return "";
+  }
+
+  return "";
+}
+
+// =====================================================
+// FEEDBACK DA PÁGINA
+// =====================================================
+
+function mostrarStatusPagina(mensagem) {
+  if (!statusPagina) {
+    return;
+  }
+  statusPagina.textContent = mensagem;
+  statusPagina.hidden = false;
+}
+
+function limparStatusPagina() {
+  if (!statusPagina) {
+    return;
+  }
+  statusPagina.textContent = "";
+  statusPagina.hidden = true;
+}
+
+function limparAviso() {
+  if (!avisoNoticias) {
+    return;
+  }
+  avisoNoticias.textContent = "";
+  avisoNoticias.hidden = true;
+}
+
+// =====================================================
+// ESTADOS
+// =====================================================
+
+function mostrarEsqueleto() {
+  if (estadoNoticias) {
+    estadoNoticias.hidden = true;
+    estadoNoticias.replaceChildren();
+  }
+
+  if (avisoNoticias) {
+    limparAviso();
+  }
+
+  if (listaNoticias) {
+    listaNoticias.hidden = false;
+    listaNoticias.setAttribute("aria-busy", "true");
+    listaNoticias.innerHTML =
+      '<div class="skeleton-grupo noticias-esqueleto" role="status">' +
+      '<span class="sr-only">Carregando notícias do mercado financeiro</span>' +
+      '<span class="skeleton noticias-esqueleto-cartao" aria-hidden="true"></span>' +
+      '<span class="skeleton noticias-esqueleto-cartao" aria-hidden="true"></span>' +
+      "</div>";
+  }
+
+  if (statusNoticias) {
+    statusNoticias.textContent = "Atualizando notícias...";
+  }
+}
+
+function mostrarEstadoVazio() {
+  if (listaNoticias) {
+    listaNoticias.hidden = true;
+    listaNoticias.replaceChildren();
+    listaNoticias.removeAttribute("aria-busy");
+  }
+
+  if (estadoNoticias) {
+    estadoNoticias.hidden = false;
+    estadoNoticias.innerHTML = MF.estadoVazio({
+      titulo: "Nenhuma notícia por aqui agora.",
+      descricao:
+        "O radar está tranquilo neste momento. Tente atualizar em instantes.",
+      acao: {
+        rotulo: "Atualizar notícias",
+        aoClicar: () => {
+          limparStatusPagina();
+          carregarNoticias();
+        },
+      },
+    });
+  }
+
+  if (statusNoticias) {
+    statusNoticias.textContent = "Nenhuma notícia disponível.";
+  }
+}
+
+function mostrarEstadoErro(mensagem) {
+  if (listaNoticias) {
+    listaNoticias.hidden = true;
+    listaNoticias.replaceChildren();
+    listaNoticias.removeAttribute("aria-busy");
+  }
+
+  if (estadoNoticias) {
+    estadoNoticias.hidden = false;
+    estadoNoticias.innerHTML = MF.estadoErro({
+      titulo: "Não consegui carregar as notícias agora.",
+      descricao:
+        mensagem || "Verifique sua conexão e tente novamente em instantes.",
+      aoTentarNovamente: () => {
+        limparStatusPagina();
+        carregarNoticias();
+      },
+    });
+  }
+
+  if (statusNoticias) {
+    statusNoticias.textContent = "Falha ao consultar as notícias.";
+  }
+}
+
+// =====================================================
+// CARDS
+// =====================================================
+
+function criarFallbackImagem() {
+  const alternativa = document.createElement("div");
+  alternativa.className = "noticia-sem-imagem";
+
+  const ilustracao = document.createElement("img");
+  ilustracao.className = "noticia-sem-imagem-ilustracao";
+  ilustracao.src = "assets/mascote/leon-dica.svg";
+  ilustracao.alt = "";
+  ilustracao.setAttribute("aria-hidden", "true");
+  ilustracao.width = 56;
+  ilustracao.height = 67;
+
+  const rotulo = document.createElement("span");
+  rotulo.textContent = "Imagem não disponível";
+
+  alternativa.append(ilustracao, rotulo);
+  return alternativa;
+}
+
+function anexarImagem(card, noticia) {
+  const url = sanitizarUrl(noticia && noticia.imagem);
+
+  if (!url) {
+    card.appendChild(criarFallbackImagem());
+    return;
+  }
+
+  const imagem = document.createElement("img");
+  imagem.className = "noticia-imagem";
+  imagem.src = url;
+  imagem.alt = "Imagem relacionada à notícia";
+  imagem.loading = "lazy";
+  imagem.decoding = "async";
+  imagem.width = 400;
+  imagem.height = 190;
+
+  imagem.addEventListener("error", () => {
+    imagem.replaceWith(criarFallbackImagem());
+  });
+
+  card.appendChild(imagem);
+}
+
 function criarCardNoticia(noticia) {
+  const registro = noticia && typeof noticia === "object" ? noticia : {};
   const card = document.createElement("article");
   card.className = "noticia-card";
 
-  if (noticia.imagem) {
-    const imagem = document.createElement("img");
-
-    imagem.className = "noticia-imagem";
-    imagem.src = noticia.imagem;
-    imagem.alt = "Imagem relacionada à notícia";
-    imagem.loading = "lazy";
-
-    imagem.onerror = function () {
-      const alternativa = document.createElement("div");
-      alternativa.className = "noticia-sem-imagem";
-      alternativa.textContent = "Imagem não disponível";
-
-      imagem.replaceWith(alternativa);
-    };
-
-    card.appendChild(imagem);
-  } else {
-    const alternativa = document.createElement("div");
-
-    alternativa.className = "noticia-sem-imagem";
-    alternativa.textContent = "Imagem não disponível";
-
-    card.appendChild(alternativa);
-  }
+  anexarImagem(card, registro);
 
   const corpo = document.createElement("div");
   corpo.className = "noticia-corpo";
 
   const fonte = document.createElement("span");
   fonte.className = "noticia-fonte";
-  fonte.textContent = noticia.fonte || "Fonte não identificada";
+  fonte.textContent = String(registro.fonte || "Fonte não identificada");
 
   const titulo = document.createElement("h3");
   titulo.className = "noticia-titulo";
-  titulo.textContent = noticia.titulo || "Sem título";
+  titulo.textContent = String(registro.titulo || "Sem título");
 
   const descricao = document.createElement("p");
   descricao.className = "noticia-descricao";
-  descricao.textContent = noticia.descricao || "Descrição não disponível.";
+  descricao.textContent = String(
+    registro.descricao || "Descrição não disponível.",
+  );
 
   const rodape = document.createElement("div");
   rodape.className = "noticia-rodape";
 
   const data = document.createElement("span");
   data.className = "noticia-data";
-  data.textContent = formatarData(noticia.publicadoEm);
-
+  data.textContent = formatarDataNoticia(registro.publicadoEm);
   rodape.appendChild(data);
 
-  if (noticia.link) {
+  const linkUrl = sanitizarUrl(registro.link);
+  if (linkUrl) {
     const link = document.createElement("a");
-
-    link.className = "noticia-link";
-    link.href = noticia.link;
+    link.className = "btn btn-secundario btn-pequeno noticia-link";
+    link.href = linkUrl;
     link.target = "_blank";
     link.rel = "noopener noreferrer";
     link.textContent = "Ler notícia";
-
     rodape.appendChild(link);
   }
 
-  corpo.appendChild(fonte);
-  corpo.appendChild(titulo);
-  corpo.appendChild(descricao);
-  corpo.appendChild(rodape);
-
+  corpo.append(fonte, titulo, descricao, rodape);
   card.appendChild(corpo);
 
   return card;
 }
 
-// Buscar notícias no backend
+function renderizarNoticias(noticias) {
+  if (!listaNoticias) {
+    return;
+  }
+
+  const fragmento = document.createDocumentFragment();
+  noticias.forEach((noticia) => {
+    fragmento.appendChild(criarCardNoticia(noticia));
+  });
+
+  listaNoticias.replaceChildren(fragmento);
+  listaNoticias.hidden = false;
+  listaNoticias.removeAttribute("aria-busy");
+}
+
+// =====================================================
+// CARREGAMENTO
+// =====================================================
+
 async function carregarNoticias() {
-  listaNoticias.innerHTML = "";
+  if (carregandoNoticias) {
+    return;
+  }
 
-  const carregando = document.createElement("p");
-  carregando.className = "noticias-carregando";
-  carregando.textContent = "Buscando notícias do mercado financeiro...";
+  carregandoNoticias = true;
+  limparStatusPagina();
+  mostrarEsqueleto();
 
-  listaNoticias.appendChild(carregando);
-
-  statusNoticias.textContent = "Atualizando notícias...";
-
-  btnAtualizarNoticias.disabled = true;
-  btnAtualizarNoticias.textContent = "Atualizando...";
+  if (btnAtualizarNoticias) {
+    btnAtualizarNoticias.disabled = true;
+    btnAtualizarNoticias.setAttribute("aria-busy", "true");
+  }
 
   try {
-    const resposta = await fetch("/api/noticias", {
-      method: "GET",
-      credentials: "same-origin",
-    });
+    const dados = await MF.requisicao("/api/noticias");
+    const resposta = dados && typeof dados === "object" ? dados : {};
+    const noticias = Array.isArray(resposta.noticias) ? resposta.noticias : [];
 
-    const dados = await resposta.json();
+    if (resposta.aviso && avisoNoticias) {
+      avisoNoticias.textContent = String(resposta.aviso);
+      avisoNoticias.hidden = false;
+    }
 
-    if (resposta.status === 401 || resposta.status === 403) {
-      window.location.replace("/");
+    if (noticias.length === 0) {
+      mostrarEstadoVazio();
       return;
     }
 
-    if (!resposta.ok) {
-      throw new Error(dados.erro || "Não foi possível carregar as notícias.");
+    renderizarNoticias(noticias);
+
+    const total = Number.isFinite(Number(resposta.total))
+      ? Number(resposta.total)
+      : noticias.length;
+
+    if (statusNoticias) {
+      statusNoticias.textContent =
+        total === 1
+          ? "1 notícia encontrada."
+          : `${total} notícias encontradas.`;
     }
-
-    listaNoticias.innerHTML = "";
-
-    if (!dados.noticias || dados.noticias.length === 0) {
-      const mensagem = document.createElement("p");
-
-      mensagem.className = "noticias-mensagem";
-      mensagem.textContent = "Nenhuma notícia encontrada no momento.";
-
-      listaNoticias.appendChild(mensagem);
-
-      statusNoticias.textContent = "Nenhuma notícia disponível.";
-
-      return;
-    }
-
-    dados.noticias.forEach(function (noticia) {
-      listaNoticias.appendChild(criarCardNoticia(noticia));
-    });
-
-    statusNoticias.textContent = dados.total + " notícias encontradas.";
   } catch (erro) {
-    console.error("Erro ao carregar notícias:", erro);
+    if (erro && erro.status === 401) {
+      return;
+    }
 
-    listaNoticias.innerHTML = "";
-
-    const mensagem = document.createElement("p");
-
-    mensagem.className = "noticias-mensagem";
-    mensagem.textContent =
-      "Não foi possível carregar as notícias. Tente novamente.";
-
-    listaNoticias.appendChild(mensagem);
-
-    statusNoticias.textContent = "Falha ao consultar as notícias.";
+    const mensagem =
+      erro && erro.status >= 400 && erro.status < 500 && erro.message
+        ? erro.message
+        : "Verifique sua conexão e tente novamente.";
+    mostrarEstadoErro(mensagem);
   } finally {
-    btnAtualizarNoticias.disabled = false;
-    btnAtualizarNoticias.textContent = "Atualizar notícias";
+    carregandoNoticias = false;
+    if (btnAtualizarNoticias) {
+      btnAtualizarNoticias.disabled = false;
+      btnAtualizarNoticias.removeAttribute("aria-busy");
+    }
   }
 }
 
-// Atualizar manualmente
-btnAtualizarNoticias.addEventListener("click", carregarNoticias);
+// =====================================================
+// SAÍDA
+// =====================================================
 
-// Sistema de saída segura
-const btnSair = document.getElementById("btnSair");
-const modalSair = document.getElementById("modalSair");
-const btnCancelarSair = document.getElementById("btnCancelarSair");
-const btnConfirmarSair = document.getElementById("btnConfirmarSair");
+function configurarSaida() {
+  const modalSair = elemento("modalSair");
+  const btnSair = elemento("btnSair");
+  const btnCancelarSair = elemento("btnCancelarSair");
+  const btnConfirmarSair = elemento("btnConfirmarSair");
+  const erroSair = elemento("erroSair");
 
-function abrirModalSair() {
-  modalSair.classList.add("ativo");
-  modalSair.setAttribute("aria-hidden", "false");
-}
+  if (!modalSair || !btnSair || !btnCancelarSair || !btnConfirmarSair) {
+    return;
+  }
 
-function fecharModalSair() {
-  modalSair.classList.remove("ativo");
-  modalSair.setAttribute("aria-hidden", "true");
-}
-
-if (btnSair && modalSair && btnCancelarSair && btnConfirmarSair) {
-  btnSair.addEventListener("click", function () {
-    abrirModalSair();
+  btnSair.addEventListener("click", () => {
+    if (erroSair) {
+      erroSair.textContent = "";
+      erroSair.hidden = true;
+    }
+    btnConfirmarSair.disabled = false;
+    btnConfirmarSair.removeAttribute("aria-busy");
+    btnConfirmarSair.textContent = "Sim, sair";
+    MF.abrirDialogo(modalSair, { focoInicial: "#btnCancelarSair" });
   });
 
-  btnCancelarSair.addEventListener("click", function () {
-    fecharModalSair();
+  btnCancelarSair.addEventListener("click", () => {
+    MF.fecharDialogo(modalSair);
   });
 
-  modalSair.addEventListener("click", function (evento) {
+  modalSair.addEventListener("click", (evento) => {
     if (evento.target === modalSair) {
-      fecharModalSair();
+      MF.fecharDialogo(modalSair);
     }
   });
 
-  document.addEventListener("keydown", function (evento) {
-    if (evento.key === "Escape" && modalSair.classList.contains("ativo")) {
-      fecharModalSair();
-    }
-  });
-
-  btnConfirmarSair.addEventListener("click", async function () {
+  btnConfirmarSair.addEventListener("click", async () => {
     btnConfirmarSair.disabled = true;
+    btnConfirmarSair.setAttribute("aria-busy", "true");
     btnConfirmarSair.textContent = "Saindo...";
+    if (erroSair) {
+      erroSair.hidden = true;
+    }
 
     try {
-      const resposta = await fetch("/api/auth/logout", {
-        method: "POST",
-        credentials: "same-origin",
-      });
-
-      if (!resposta.ok) {
-        throw new Error("Não foi possível encerrar a sessão.");
+      await MF.requisicao("/api/auth/logout", { method: "POST" });
+      window.location.replace("/entrar.html");
+    } catch (erro) {
+      if (erro && erro.status === 401) {
+        return;
       }
 
-      window.location.replace("/");
-    } catch (erro) {
-      console.error("Erro ao sair:", erro);
-
-      alert("Erro ao sair da conta. Tente novamente.");
-
+      if (erroSair) {
+        erroSair.textContent =
+          "Não foi possível encerrar a sessão. Tente novamente.";
+        erroSair.hidden = false;
+      }
       btnConfirmarSair.disabled = false;
+      btnConfirmarSair.removeAttribute("aria-busy");
       btnConfirmarSair.textContent = "Sim, sair";
     }
   });
-} else {
-  console.error("Não foi possível localizar os elementos do modal de saída.");
 }
 
-// Verificar sessão e carregar notícias
-async function iniciarPagina() {
-  try {
-    const resposta = await fetch("/api/auth/me", {
-      credentials: "same-origin",
+// =====================================================
+// INICIALIZAÇÃO
+// =====================================================
+
+function iniciar() {
+  configurarSaida();
+
+  if (btnAtualizarNoticias) {
+    btnAtualizarNoticias.addEventListener("click", () => {
+      limparStatusPagina();
+      carregarNoticias();
     });
-
-    if (!resposta.ok) {
-      window.location.replace("/");
-      return;
-    }
-
-    carregarNoticias();
-  } catch (erro) {
-    console.error("Erro ao verificar sessão:", erro);
-    window.location.replace("/");
   }
+
+  // O shell (montado por shell.js) verifica a sessão via /api/auth/me
+  // e redireciona para /entrar.html quando não autenticado.
+  carregarNoticias();
 }
 
-iniciarPagina();
+iniciar();
