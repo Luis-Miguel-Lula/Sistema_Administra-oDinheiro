@@ -14,165 +14,201 @@
     <link rel="stylesheet" href="css/layout.css" />
   </head>
 
-  <body>
+  <body class="pagina-investimentos">
     <a class="pular-link" href="#conteudo">Pular para o conteúdo</a>
-    <div class="layout">
-      <div id="shell" data-pagina="investimentos" data-sobretitulo="Patrimônio e aplicações" data-titulo="Investimentos" data-subtitulo="Acompanhe sua carteira, seus aportes e a evolução do patrimônio." data-usuario="1"></div>
-<main class="conteudo" id="conteudo">
-        <div class="pagina-investimentos">
 
-          <div class="acoes-pagina">
-            <button id="abrirFormulario" class="btn-principal" type="button">
-              Novo investimento
-            </button>
+    <div class="layout">
+      <div
+        id="shell"
+        data-pagina="investimentos"
+        data-sobretitulo="Patrimônio e aplicações"
+        data-titulo="Investimentos"
+        data-subtitulo="Acompanhe sua carteira, seus aportes e a evolução do patrimônio."
+        data-usuario="1"
+      ></div>
+
+      <main class="conteudo" id="conteudo">
+        <div id="alertaPagina" class="alerta alerta-erro" role="alert" hidden></div>
+        <div
+          id="statusPagina"
+          class="status-pagina"
+          role="status"
+          aria-live="polite"
+          hidden
+        ></div>
+
+        <section class="inv-resumo" aria-labelledby="tituloResumoInvestimentos">
+          <div class="inv-cabecalho-secao">
+            <span class="sobretitulo">Sua carteira</span>
+            <h2 id="tituloResumoInvestimentos">Visão geral dos investimentos</h2>
           </div>
-<section class="resumo-investimentos">
-            <article class="card-resumo card-patrimonio">
-              <div class="resumo-card-topo">
-                <span class="resumo-icone">▣</span>
-                <span class="resumo-legenda">PATRIMÔNIO TOTAL</span>
+
+          <div class="inv-resumo-cartoes">
+            <article class="inv-resumo-card inv-resumo-destaque">
+              <div class="inv-resumo-topo">
+                <span>Patrimônio total</span>
+                <span class="inv-resumo-selo inv-selo-patrimonio" aria-hidden="true"></span>
               </div>
-              <h2 id="patrimonioTotal">R$ 0,00</h2>
+              <strong class="inv-resumo-numero" id="patrimonioTotal" aria-busy="true">
+                <span class="skeleton skeleton-linha" aria-hidden="true"></span>
+              </strong>
               <p>Saldo atual da carteira</p>
             </article>
 
-            <article class="card-resumo">
-              <div class="resumo-card-topo">
-                <span class="resumo-icone">↗</span>
-                <span class="resumo-legenda">TOTAL APORTADO</span>
+            <article class="inv-resumo-card">
+              <div class="inv-resumo-topo">
+                <span>Total aportado</span>
+                <span class="inv-resumo-selo inv-selo-aporte" aria-hidden="true"></span>
               </div>
-              <h2 id="totalAportado">R$ 0,00</h2>
+              <strong class="inv-resumo-numero" id="totalAportado" aria-busy="true">
+                <span class="skeleton skeleton-linha" aria-hidden="true"></span>
+              </strong>
               <p>Valor aplicado nos investimentos</p>
             </article>
 
-            <article class="card-resumo">
-              <div class="resumo-card-topo">
-                <span class="resumo-icone">⌁</span>
-                <span class="resumo-legenda">RENDIMENTOS</span>
+            <article class="inv-resumo-card">
+              <div class="inv-resumo-topo">
+                <span>Rendimentos</span>
+                <span class="inv-resumo-selo inv-selo-rendimento" aria-hidden="true"></span>
               </div>
-              <h2 id="totalRendimentos">R$ 0,00</h2>
+              <strong class="inv-resumo-numero" id="totalRendimentos" aria-busy="true">
+                <span class="skeleton skeleton-linha" aria-hidden="true"></span>
+              </strong>
               <p>Resultado acumulado da carteira</p>
             </article>
 
-            <article class="card-resumo">
-              <div class="resumo-card-topo">
-                <span class="resumo-icone">◷</span>
-                <span class="resumo-legenda">INVESTIMENTOS ATIVOS</span>
+            <article class="inv-resumo-card">
+              <div class="inv-resumo-topo">
+                <span>Investimentos ativos</span>
+                <span class="inv-resumo-selo inv-selo-ativos" aria-hidden="true"></span>
               </div>
-              <h2 id="quantidadeInvestimentos">0</h2>
+              <strong class="inv-resumo-numero" id="quantidadeInvestimentos" aria-busy="true">
+                <span class="skeleton skeleton-linha" aria-hidden="true"></span>
+              </strong>
               <p>Aplicações em acompanhamento</p>
             </article>
-          </section>
+          </div>
+        </section>
 
-          <section class="secao-conteudo">
-            <div class="titulo-secao">
-              <div>
-                <span class="sobretitulo">SUA CARTEIRA</span>
-                <h2>Carteira de investimentos</h2>
-                <p>Consulte os valores e gerencie suas aplicações.</p>
-              </div>
+        <section class="inv-secao" aria-labelledby="tituloCarteira">
+          <div class="inv-cabecalho-lista">
+            <div>
+              <h2 id="tituloCarteira" tabindex="-1">Carteira de investimentos</h2>
+              <p>Consulte os valores e gerencie suas aplicações.</p>
             </div>
 
-            <div class="tabela-container">
-              <table>
-                <thead>
-                  <tr>
-                    <th>Investimento</th>
-                    <th>Tipo</th>
-                    <th>Instituição</th>
-                    <th>Valor investido</th>
-                    <th>Rendimentos</th>
-                    <th>Saldo atual</th>
-                    <th>Ações</th>
-                  </tr>
-                </thead>
+            <button id="abrirFormulario" class="btn btn-primario" type="button">
+              <span class="icone-adicionar" aria-hidden="true"></span>
+              Novo investimento
+            </button>
+          </div>
 
-                <tbody id="listaInvestimentos">
-                  <tr>
-                    <td colspan="7" class="mensagem-tabela">
-                      Carregando investimentos...
-                    </td>
-                  </tr>
-                </tbody>
-              </table>
+          <div id="estadoInvestimentos" class="inv-estado" hidden></div>
+
+          <div id="wrapInvestimentos" class="tabela-rolagem inv-tabela-wrap">
+            <table class="tabela inv-tabela">
+              <caption class="sr-only">Investimentos cadastrados e seus saldos</caption>
+              <thead>
+                <tr>
+                  <th scope="col">Investimento</th>
+                  <th scope="col">Tipo</th>
+                  <th scope="col">Instituição</th>
+                  <th scope="col" class="valor">Valor investido</th>
+                  <th scope="col" class="valor">Rendimentos</th>
+                  <th scope="col" class="valor">Saldo atual</th>
+                  <th scope="col">Ações</th>
+                </tr>
+              </thead>
+              <tbody id="listaInvestimentos" aria-busy="true">
+                <tr>
+                  <td colspan="7">
+                    <span class="skeleton skeleton-linha" aria-hidden="true"></span>
+                    <span class="sr-only">Carregando investimentos</span>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <section class="inv-secao" id="secaoMovimentacoes" aria-labelledby="tituloMovimentacoes">
+          <div class="inv-cabecalho-lista">
+            <div>
+              <h2 id="tituloMovimentacoes" tabindex="-1">Histórico de movimentações</h2>
+              <p>Acompanhe aportes, resgates, rendimentos e custos.</p>
             </div>
-          </section>
+          </div>
 
-          <section class="secao-conteudo" id="secaoMovimentacoes">
-            <div class="titulo-secao">
-              <div>
-                <span class="sobretitulo">ACOMPANHAMENTO</span>
-                <h2 id="tituloMovimentacoes">Histórico de movimentações</h2>
-                <p>Acompanhe aportes, resgates, rendimentos e custos.</p>
-              </div>
-            </div>
+          <div class="tabela-rolagem inv-tabela-wrap">
+            <table class="tabela inv-tabela">
+              <caption class="sr-only">Movimentações do investimento selecionado</caption>
+              <thead>
+                <tr>
+                  <th scope="col">Data</th>
+                  <th scope="col">Investimento</th>
+                  <th scope="col">Movimentação</th>
+                  <th scope="col" class="valor">Valor</th>
+                  <th scope="col">Descrição</th>
+                </tr>
+              </thead>
+              <tbody id="listaMovimentacoes">
+                <tr>
+                  <td colspan="5">Selecione um investimento para consultar o histórico.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
 
-            <div class="tabela-container">
-              <table>
-                <thead>
-                  <tr>
-                    <th>Data</th>
-                    <th>Investimento</th>
-                    <th>Movimentação</th>
-                    <th>Valor</th>
-                    <th>Descrição</th>
-                  </tr>
-                </thead>
-
-                <tbody id="listaMovimentacoes">
-                  <tr>
-                    <td colspan="5" class="mensagem-tabela">
-                      Selecione um investimento para consultar.
-                    </td>
-                  </tr>
-                </tbody>
-              </table>
-            </div>
-          </section>
-
-          <footer class="rodape-pagina">
-            <span>Leon · Finanças pessoais</span>
-            <span>Organização financeira e acompanhamento patrimonial.</span>
-          </footer>
-        </div>
+        <footer class="rodape">
+          <span>Leon · Finanças pessoais</span>
+          <span>Instinto e método para o seu dinheiro.</span>
+        </footer>
       </main>
     </div>
 
-    <!-- MODAL DE INVESTIMENTO -->
-    <div class="modal" id="modalInvestimento">
-      <div class="modal-conteudo">
-        <div class="modal-cabecalho">
+    <!-- DIÁLOGO DE INVESTIMENTO -->
+    <dialog
+      id="modalInvestimento"
+      class="dialogo dialogo-investimento"
+      aria-labelledby="tituloFormulario"
+    >
+      <form id="formInvestimento" class="dialogo-conteudo" novalidate>
+        <input type="hidden" id="idInvestimento" />
+
+        <div class="dialogo-cabecalho">
           <div>
-            <span class="sobretitulo">CARTEIRA DE INVESTIMENTOS</span>
-            <h2 id="tituloFormulario">Novo investimento</h2>
+            <span class="sobretitulo">Carteira de investimentos</span>
+            <h2 id="tituloFormulario" class="dialogo-titulo">Novo investimento</h2>
           </div>
 
           <button
             type="button"
             id="fecharFormulario"
-            class="btn-fechar"
-            aria-label="Fechar"
+            class="dialogo-fechar"
+            aria-label="Fechar janela"
           >
-            ×
+            &times;
           </button>
         </div>
 
-        <form id="formInvestimento">
-          <input type="hidden" id="idInvestimento" />
-
+        <div class="inv-form-dupla">
           <div class="campo">
             <label for="nomeInvestimento">Nome do investimento</label>
             <input
               type="text"
               id="nomeInvestimento"
+              maxlength="150"
               placeholder="Ex.: CDB Banco X"
-              required
+              autocomplete="off"
+              aria-describedby="erroNomeInvestimento"
             />
+            <p class="campo-erro" id="erroNomeInvestimento" hidden></p>
           </div>
 
           <div class="campo">
             <label for="tipoInvestimento">Tipo de investimento</label>
-            <select id="tipoInvestimento" required>
+            <select id="tipoInvestimento" aria-describedby="erroTipoInvestimento">
               <option value="">Selecione</option>
               <option value="renda_fixa">Renda fixa</option>
               <option value="acao">Ações</option>
@@ -182,15 +218,22 @@
               <option value="criptoativo">Criptoativos</option>
               <option value="outro">Outros</option>
             </select>
+            <p class="campo-erro" id="erroTipoInvestimento" hidden></p>
           </div>
+        </div>
 
+        <div class="inv-form-dupla">
           <div class="campo">
             <label for="instituicaoInvestimento">Instituição financeira</label>
             <input
               type="text"
               id="instituicaoInvestimento"
+              maxlength="100"
               placeholder="Ex.: Banco, corretora ou plataforma"
+              autocomplete="off"
+              aria-describedby="erroInstituicaoInvestimento"
             />
+            <p class="campo-erro" id="erroInstituicaoInvestimento" hidden></p>
           </div>
 
           <div class="campo">
@@ -198,27 +241,39 @@
             <input
               type="text"
               id="tickerInvestimento"
+              maxlength="20"
               placeholder="Ex.: PETR4, MXRF11"
+              autocomplete="off"
+              aria-describedby="erroTickerInvestimento"
             />
+            <p class="campo-erro" id="erroTickerInvestimento" hidden></p>
+          </div>
+        </div>
+
+        <div class="campo">
+          <label for="dataAplicacao">Data da aplicação</label>
+          <input
+            type="date"
+            id="dataAplicacao"
+            aria-describedby="erroDataAplicacao"
+          />
+          <p class="campo-erro" id="erroDataAplicacao" hidden></p>
+        </div>
+
+        <section id="secaoRendaFixa" class="inv-secao-renda-fixa" hidden>
+          <div class="inv-cabecalho-formulario">
+            <span class="sobretitulo">Configuração da aplicação</span>
+            <h3>Rentabilidade da renda fixa</h3>
+            <p>Informe as condições do investimento para calcular estimativas.</p>
           </div>
 
-          <div class="campo">
-            <label for="dataAplicacao">Data da aplicação</label>
-            <input type="date" id="dataAplicacao" required />
-          </div>
-
-          <section id="secaoRendaFixa" class="secao-renda-fixa" hidden>
-            <div class="titulo-secao-formulario">
-              <span class="sobretitulo">CONFIGURAÇÃO DA APLICAÇÃO</span>
-              <h3>Rentabilidade da renda fixa</h3>
-              <p>
-                Informe as condições do investimento para calcular estimativas.
-              </p>
-            </div>
-
+          <div class="inv-form-dupla">
             <div class="campo">
               <label for="modalidadeRendimento">Modalidade de rendimento</label>
-              <select id="modalidadeRendimento">
+              <select
+                id="modalidadeRendimento"
+                aria-describedby="erroModalidadeRendimento"
+              >
                 <option value="">Selecione</option>
                 <option value="prefixado">Taxa prefixada</option>
                 <option value="cdi">Percentual do CDI</option>
@@ -227,8 +282,21 @@
                 <option value="poupanca">Poupança</option>
                 <option value="outro">Outra modalidade</option>
               </select>
+              <p class="campo-erro" id="erroModalidadeRendimento" hidden></p>
             </div>
 
+            <div id="grupoPeriodicidade" class="campo" hidden>
+              <label for="periodicidadeTaxa">Periodicidade da taxa</label>
+              <select id="periodicidadeTaxa" aria-describedby="erroPeriodicidadeTaxa">
+                <option value="">Selecione</option>
+                <option value="anual">Ao ano</option>
+                <option value="mensal">Ao mês</option>
+              </select>
+              <p class="campo-erro" id="erroPeriodicidadeTaxa" hidden></p>
+            </div>
+          </div>
+
+          <div class="inv-form-dupla">
             <div id="grupoTaxaJuros" class="campo" hidden>
               <label for="taxaJuros">Taxa de juros (%)</label>
               <input
@@ -237,17 +305,12 @@
                 min="0"
                 step="0.000001"
                 placeholder="Ex.: 12"
+                aria-describedby="dicaTaxaJuros erroTaxaJuros"
               />
-              <small>Informe a taxa contratada. Não digite o símbolo %.</small>
-            </div>
-
-            <div id="grupoPeriodicidade" class="campo" hidden>
-              <label for="periodicidadeTaxa">Periodicidade da taxa</label>
-              <select id="periodicidadeTaxa">
-                <option value="">Selecione</option>
-                <option value="anual">Ao ano</option>
-                <option value="mensal">Ao mês</option>
-              </select>
+              <p class="campo-dica" id="dicaTaxaJuros">
+                Informe a taxa contratada. Não digite o símbolo %.
+              </p>
+              <p class="campo-erro" id="erroTaxaJuros" hidden></p>
             </div>
 
             <div id="grupoPercentualIndice" class="campo" hidden>
@@ -258,100 +321,113 @@
                 min="0"
                 step="0.000001"
                 placeholder="Ex.: 100"
+                aria-describedby="dicaPercentualIndice erroPercentualIndice"
               />
-              <small>
+              <p class="campo-dica" id="dicaPercentualIndice">
                 Exemplo: 100 para 100% do CDI ou 90 para 90% da Selic.
-              </small>
+              </p>
+              <p class="campo-erro" id="erroPercentualIndice" hidden></p>
             </div>
+          </div>
 
-            <div id="grupoTaxaReferencia" class="campo" hidden>
-              <label for="taxaReferenciaAnual">
-                Taxa de referência anual (%)
-              </label>
-              <input
-                type="number"
-                id="taxaReferenciaAnual"
-                min="0"
-                step="0.000001"
-                placeholder="Ex.: 14"
-              />
-              <small>
-                Informe uma taxa anual de referência para a estimativa. Ela pode
-                variar ao longo do tempo.
-              </small>
-            </div>
+          <div id="grupoTaxaReferencia" class="campo" hidden>
+            <label for="taxaReferenciaAnual">Taxa de referência anual (%)</label>
+            <input
+              type="number"
+              id="taxaReferenciaAnual"
+              min="0"
+              step="0.000001"
+              placeholder="Ex.: 14"
+              aria-describedby="dicaTaxaReferencia erroTaxaReferencia"
+            />
+            <p class="campo-dica" id="dicaTaxaReferencia">
+              Informe uma taxa anual de referência para a estimativa. Ela pode
+              variar ao longo do tempo.
+            </p>
+            <p class="campo-erro" id="erroTaxaReferencia" hidden></p>
+          </div>
 
-            <div class="campo">
-              <label for="dataVencimento">Data de vencimento</label>
-              <input type="date" id="dataVencimento" />
-            </div>
+          <div class="campo">
+            <label for="dataVencimento">Data de vencimento</label>
+            <input
+              type="date"
+              id="dataVencimento"
+              aria-describedby="erroDataVencimento"
+            />
+            <p class="campo-erro" id="erroDataVencimento" hidden></p>
+          </div>
 
-            <div class="aviso-projecao">
+          <p class="alerta alerta-aviso inv-aviso">
+            <span>
               <strong>Importante:</strong> os valores projetados são
               estimativas, não garantias de rendimento. Taxas e índices podem
               mudar, e impostos e eventuais custos não estão necessariamente
               incluídos.
-            </div>
-          </section>
+            </span>
+          </p>
+        </section>
 
-          <div class="campo">
-            <label for="descricaoInvestimento">Descrição</label>
-            <textarea
-              id="descricaoInvestimento"
-              rows="3"
-              placeholder="Informações adicionais sobre o investimento"
-            ></textarea>
-          </div>
+        <div class="campo">
+          <label for="descricaoInvestimento">Descrição</label>
+          <textarea
+            id="descricaoInvestimento"
+            rows="3"
+            placeholder="Informações adicionais sobre o investimento"
+          ></textarea>
+        </div>
 
-          <div class="botoes-formulario">
-            <button
-              type="button"
-              id="cancelarFormulario"
-              class="btn-secundario"
-            >
-              Cancelar
-            </button>
+        <p id="mensagemInvestimento" class="alerta alerta-erro" role="alert" hidden></p>
 
-            <button type="submit" id="salvarInvestimento" class="btn-principal">
-              Salvar investimento
-            </button>
-          </div>
-        </form>
-      </div>
-    </div>
+        <div class="dialogo-acoes">
+          <button type="button" id="cancelarFormulario" class="btn btn-secundario">
+            Cancelar
+          </button>
+          <button type="submit" id="salvarInvestimento" class="btn btn-primario">
+            Salvar investimento
+          </button>
+        </div>
+      </form>
+    </dialog>
 
-    <!-- MODAL DE MOVIMENTAÇÃO -->
-    <div class="modal" id="modalMovimentacao">
-      <div class="modal-conteudo">
-        <div class="modal-cabecalho">
+    <!-- DIÁLOGO DE MOVIMENTAÇÃO -->
+    <dialog
+      id="modalMovimentacao"
+      class="dialogo dialogo-movimentacao"
+      aria-labelledby="tituloModalMovimentacao"
+    >
+      <form id="formMovimentacao" class="dialogo-conteudo" novalidate>
+        <input type="hidden" id="idInvestimentoMovimentacao" />
+
+        <div class="dialogo-cabecalho">
           <div>
-            <span class="sobretitulo">CARTEIRA DE INVESTIMENTOS</span>
-            <h2>Nova movimentação</h2>
-            <p id="nomeInvestimentoMovimentacao"></p>
+            <span class="sobretitulo">Carteira de investimentos</span>
+            <h2 id="tituloModalMovimentacao" class="dialogo-titulo">
+              Nova movimentação
+            </h2>
+            <p id="nomeInvestimentoMovimentacao" class="dialogo-descricao"></p>
           </div>
 
           <button
             type="button"
             id="fecharMovimentacao"
-            class="btn-fechar"
-            aria-label="Fechar"
+            class="dialogo-fechar"
+            aria-label="Fechar janela"
           >
-            ×
+            &times;
           </button>
         </div>
 
-        <form id="formMovimentacao">
-          <input type="hidden" id="idInvestimentoMovimentacao" />
-
+        <div class="inv-form-dupla">
           <div class="campo">
             <label for="tipoMovimentacao">Tipo de movimentação</label>
-            <select id="tipoMovimentacao" required>
+            <select id="tipoMovimentacao" aria-describedby="erroTipoMovimentacao">
               <option value="">Selecione</option>
               <option value="aporte">Aporte</option>
               <option value="resgate">Resgate</option>
               <option value="rendimento">Rendimento</option>
               <option value="taxa">Taxa ou custo</option>
             </select>
+            <p class="campo-erro" id="erroTipoMovimentacao" hidden></p>
           </div>
 
           <div class="campo">
@@ -362,18 +438,21 @@
               inputmode="numeric"
               autocomplete="off"
               placeholder="R$ 0,00"
-              required
+              aria-describedby="erroValorMovimentacao"
             />
+            <p class="campo-erro" id="erroValorMovimentacao" hidden></p>
           </div>
+        </div>
 
-          <details class="informacoes-adicionais">
-            <summary>Informações adicionais (opcional)</summary>
+        <details class="inv-informacoes-adicionais">
+          <summary>Informações adicionais (opcional)</summary>
 
-            <p>
-              Para investimentos como ações e FIIs, você pode informar a
-              quantidade de unidades compradas e o preço de cada unidade.
-            </p>
+          <p>
+            Para investimentos como ações e FIIs, você pode informar a
+            quantidade de unidades compradas e o preço de cada unidade.
+          </p>
 
+          <div class="inv-form-dupla">
             <div class="campo">
               <label for="quantidadeMovimentacao">Quantidade de unidades</label>
               <input
@@ -382,10 +461,12 @@
                 min="0"
                 step="0.000001"
                 placeholder="Ex.: 10"
+                aria-describedby="dicaQuantidade erroQuantidadeMovimentacao"
               />
-              <small>
+              <p class="campo-dica" id="dicaQuantidade">
                 Quantas ações, cotas ou unidades você comprou ou vendeu.
-              </small>
+              </p>
+              <p class="campo-erro" id="erroQuantidadeMovimentacao" hidden></p>
             </div>
 
             <div class="campo">
@@ -396,95 +477,98 @@
                 min="0"
                 step="0.000001"
                 placeholder="Ex.: 25,50"
+                aria-describedby="dicaPreco erroPrecoUnitario"
               />
-              <small>
+              <p class="campo-dica" id="dicaPreco">
                 Quanto custou cada unidade. Aceita até 6 casas decimais.
-              </small>
+              </p>
+              <p class="campo-erro" id="erroPrecoUnitario" hidden></p>
             </div>
-          </details>
-
-          <div class="campo">
-            <label for="contaMovimentacao">Conta financeira vinculada</label>
-            <select id="contaMovimentacao">
-              <option value="">Nenhuma conta vinculada</option>
-            </select>
-            <small>
-              Selecione a conta utilizada no aporte ou no recebimento do
-              resgate.
-            </small>
           </div>
+        </details>
 
-          <div class="campo">
-            <label for="dataMovimentacao">Data da movimentação</label>
-            <input type="date" id="dataMovimentacao" required />
-          </div>
+        <div class="campo">
+          <label for="contaMovimentacao">Conta financeira vinculada</label>
+          <select id="contaMovimentacao" aria-describedby="dicaContaMovimentacao">
+            <option value="">Nenhuma conta vinculada</option>
+          </select>
+          <p class="campo-dica" id="dicaContaMovimentacao">
+            Selecione a conta utilizada no aporte ou no recebimento do resgate.
+          </p>
+        </div>
 
-          <div class="campo">
-            <label for="descricaoMovimentacao">Descrição</label>
-            <textarea
-              id="descricaoMovimentacao"
-              rows="3"
-              placeholder="Detalhes da movimentação"
-            ></textarea>
-          </div>
+        <div class="campo">
+          <label for="dataMovimentacao">Data da movimentação</label>
+          <input
+            type="date"
+            id="dataMovimentacao"
+            aria-describedby="erroDataMovimentacao"
+          />
+          <p class="campo-erro" id="erroDataMovimentacao" hidden></p>
+        </div>
 
-          <div class="botoes-formulario">
-            <button
-              type="button"
-              id="cancelarMovimentacao"
-              class="btn-secundario"
-            >
-              Cancelar
-            </button>
+        <div class="campo">
+          <label for="descricaoMovimentacao">Descrição</label>
+          <textarea
+            id="descricaoMovimentacao"
+            rows="3"
+            placeholder="Detalhes da movimentação"
+          ></textarea>
+        </div>
 
-            <button type="submit" id="salvarMovimentacao" class="btn-principal">
-              Salvar movimentação
-            </button>
-          </div>
-        </form>
-      </div>
-    </div>
+        <p id="mensagemMovimentacao" class="alerta alerta-erro" role="alert" hidden></p>
 
-    <!-- MODAL DE SAÍDA -->
-    <div id="modalSaida" class="modal-saida-fundo oculto">
-      <div
-        class="modal-saida-caixa"
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="tituloModalSaida"
-      >
-        <div class="modal-saida-icone">↪</div>
-
-        <h2 id="tituloModalSaida">Sair da conta?</h2>
-
-        <p>
-          Tem certeza de que deseja encerrar sua sessão? Você precisará entrar
-          novamente para acessar seus dados.
-        </p>
-
-        <div class="modal-saida-botoes">
-          <button
-            type="button"
-            id="btnCancelarSaida"
-            class="botao-cancelar-saida"
-          >
+        <div class="dialogo-acoes">
+          <button type="button" id="cancelarMovimentacao" class="btn btn-secundario">
             Cancelar
           </button>
+          <button type="submit" id="salvarMovimentacao" class="btn btn-primario">
+            Salvar movimentação
+          </button>
+        </div>
+      </form>
+    </dialog>
 
-          <button
-            type="button"
-            id="btnConfirmarSaida"
-            class="botao-confirmar-saida"
-          >
+    <!-- DIÁLOGO DE SAÍDA -->
+    <dialog
+      id="modalSair"
+      class="dialogo dialogo-confirmacao"
+      aria-labelledby="tituloModalSaida"
+    >
+      <div class="dialogo-conteudo">
+        <img
+          class="dialogo-ilustracao"
+          src="assets/mascote/leon-logo.svg"
+          alt=""
+          aria-hidden="true"
+          width="52"
+          height="52"
+        />
+
+        <h2 id="tituloModalSaida" class="dialogo-titulo">Sair da sua conta?</h2>
+
+        <p class="dialogo-descricao">
+          Tem certeza de que deseja encerrar sua sessão? Você precisará entrar
+          novamente para acessar suas informações.
+        </p>
+
+        <p id="erroSair" class="alerta alerta-erro" role="alert" hidden></p>
+
+        <div class="dialogo-acoes">
+          <button type="button" id="btnCancelarSaida" class="btn btn-secundario">
+            Cancelar
+          </button>
+          <button type="button" id="btnConfirmarSaida" class="btn btn-perigo">
             Sim, sair
           </button>
         </div>
       </div>
-    </div>
+    </dialog>
 
-    <div id="notificacao" class="notificacao"></div>
-      <script src="js/formatacao.js"></script>
+    <script src="js/formatacao.js"></script>
     <script src="js/api.js"></script>
+    <script src="js/estados.js"></script>
+    <script src="js/dialogos.js"></script>
     <script src="js/shell.js"></script>
     <script src="investimentos.js"></script>
   </body>

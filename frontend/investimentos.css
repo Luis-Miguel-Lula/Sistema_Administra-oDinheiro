@@ -1,906 +1,499 @@
-/* ========================================
-   INVESTIMENTOS — FINANÇAS EDITORIAL
-======================================== */
+/* =========================================================
+   Leon — Investimentos
+   Consome tokens.css, base.css, components.css e layout.css.
+   Nenhuma cor hard-coded: apenas tokens (e color-mix deles).
+   ========================================================= */
 
-* {
-  box-sizing: border-box;
+.pagina-investimentos #alertaPagina {
+  margin-bottom: var(--espaco-4);
 }
 
-body {
-  background: #f5f7f5;
-  color: #263b30;
-  font-family: Arial, Helvetica, sans-serif;
+.pagina-investimentos #alertaPagina .alerta-link {
+  margin-left: 6px;
+  color: inherit;
+  font-weight: 700;
 }
 
-button,
-input,
-select,
-textarea {
-  font-family: inherit;
+.pagina-investimentos .rodape {
+  display: flex;
+  justify-content: space-between;
+  gap: 15px;
+  margin-top: var(--espaco-6);
+  padding-top: 18px;
+  border-top: 1px dashed var(--cor-borda);
+  color: var(--cor-tinta-suave);
+  font-family: var(--fonte-ui);
+  font-size: var(--texto-xs);
 }
 
-button {
-  cursor: pointer;
+/* ---------- Ícones ---------- */
+
+.pagina-investimentos .icone-adicionar,
+.pagina-investimentos .inv-resumo-selo::before {
+  display: inline-block;
+  background: currentColor;
+  -webkit-mask-position: center;
+  mask-position: center;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+  -webkit-mask-size: contain;
+  mask-size: contain;
 }
 
-/* ========================================
-   CONTEÚDO PRINCIPAL
-======================================== */
-
-.pagina-investimentos {
-  width: 100%;
-  max-width: 1600px;
-  margin: 0 auto;
-  padding: 38px 42px;
+.pagina-investimentos .icone-adicionar {
+  width: 18px;
+  height: 18px;
+  flex: none;
+  -webkit-mask-image: url("assets/icones/adicionar.svg");
+  mask-image: url("assets/icones/adicionar.svg");
 }
 
-.cabecalho-pagina {
+.pagina-investimentos .inv-resumo-selo::before {
+  content: "";
+  width: 20px;
+  height: 20px;
+  -webkit-mask-image: url("assets/icones/investimentos.svg");
+  mask-image: url("assets/icones/investimentos.svg");
+}
+
+/* ---------- Resumo ---------- */
+
+.pagina-investimentos .inv-resumo {
+  margin-bottom: var(--espaco-6);
+}
+
+.pagina-investimentos .inv-cabecalho-secao {
+  margin-bottom: var(--espaco-4);
+}
+
+.pagina-investimentos .inv-cabecalho-secao h2,
+.pagina-investimentos .inv-cabecalho-lista h2 {
+  margin-top: 4px;
+  color: var(--cor-carvao);
+  font-family: var(--fonte-display);
+  font-size: var(--texto-xl);
+  font-weight: 600;
+  line-height: 1.15;
+}
+
+.pagina-investimentos .inv-resumo-cartoes {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.pagina-investimentos .inv-resumo-card {
+  min-width: 0;
+  padding: var(--espaco-5);
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--raio-painel);
+  background: var(--cor-superficie);
+  box-shadow: var(--sombra-1);
+}
+
+.pagina-investimentos .inv-resumo-destaque {
+  border-top: 4px solid var(--cor-tigre);
+  background: var(--cor-papel-profundo);
+}
+
+.pagina-investimentos .inv-resumo-topo {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 24px;
-  margin-bottom: 30px;
+  gap: 12px;
 }
 
-.cabecalho-texto {
-  min-width: 0;
+.pagina-investimentos .inv-resumo-topo > span:first-child {
+  color: var(--cor-madeira);
+  font-size: var(--texto-sm);
+  font-weight: 600;
 }
 
-.sobretitulo {
-  display: block;
-  margin-bottom: 9px;
-  color: #718477;
-  font-size: 10px;
-  font-weight: 700;
-  letter-spacing: 1.3px;
-}
-
-.cabecalho-pagina h1 {
-  margin: 0 0 9px;
-  color: #174b35;
-  font-size: 30px;
-  font-weight: 700;
-  letter-spacing: -0.8px;
-}
-
-.cabecalho-pagina p {
-  margin: 0;
-  color: #78877d;
-  font-size: 14px;
-  line-height: 1.6;
-}
-
-/* ========================================
-   BOTÕES
-======================================== */
-
-.btn-principal {
+.pagina-investimentos .inv-resumo-selo {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 9px;
-  min-height: 44px;
-  padding: 12px 19px;
-  border: 1px solid #176442;
-  border-radius: 8px;
-  background: #176442;
-  color: #fff;
-  font-size: 13px;
-  font-weight: 700;
-  transition:
-    background 0.2s,
-    border-color 0.2s,
-    transform 0.2s;
+  width: 38px;
+  height: 38px;
+  flex: none;
+  border-radius: 12px;
+  background: var(--cor-pessego);
+  color: var(--cor-carvao);
 }
 
-.btn-principal:hover {
-  border-color: #104d32;
-  background: #104d32;
-  transform: translateY(-1px);
+.pagina-investimentos .inv-selo-aporte {
+  background: var(--cor-info-fundo);
 }
 
-.botao-mais {
-  font-size: 19px;
-  font-weight: 400;
-  line-height: 1;
+.pagina-investimentos .inv-selo-rendimento {
+  background: var(--cor-receita-fundo);
+  color: var(--cor-erva);
 }
 
-.btn-secundario {
+.pagina-investimentos .inv-selo-ativos {
+  background: var(--cor-tigre-claro);
+}
+
+.pagina-investimentos .inv-resumo-numero {
+  display: block;
   min-height: 42px;
-  padding: 11px 18px;
-  border: 1px solid #dce5de;
-  border-radius: 8px;
-  background: #f2f5f2;
-  color: #3d5848;
-  font-size: 13px;
-  font-weight: 700;
-  transition: background 0.2s;
-}
-
-.btn-secundario:hover {
-  background: #e7eee8;
-}
-
-.btn-fechar {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 35px;
-  height: 35px;
-  flex-shrink: 0;
-  border: 0;
-  border-radius: 8px;
-  background: #f1f4f1;
-  color: #66776b;
-  font-size: 25px;
-  line-height: 1;
-  transition:
-    background 0.2s,
-    color 0.2s;
-}
-
-.btn-fechar:hover {
-  background: #e5ede7;
-  color: #174b35;
-}
-
-button:focus-visible,
-a:focus-visible,
-input:focus-visible,
-select:focus-visible,
-textarea:focus-visible,
-summary:focus-visible {
-  outline: 3px solid #7dbb94;
-  outline-offset: 3px;
-}
-
-/* ========================================
-   RESUMO FINANCEIRO
-======================================== */
-
-.resumo-investimentos {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 17px;
-  margin-bottom: 30px;
-}
-
-.card-resumo {
-  min-width: 0;
-  padding: 22px;
-  border: 1px solid #e5ebe6;
-  border-radius: 11px;
-  background: #fff;
-  box-shadow: 0 2px 8px rgba(29, 62, 42, 0.035);
-}
-
-.card-patrimonio {
-  border-top: 3px solid #176442;
-}
-
-.resumo-card-topo {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  margin-bottom: 20px;
-}
-
-.resumo-icone {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 34px;
-  height: 34px;
-  flex-shrink: 0;
-  border-radius: 9px;
-  background: #edf5ef;
-  color: #176442;
-  font-size: 19px;
-}
-
-.resumo-legenda {
-  color: #78877d;
-  font-size: 10px;
-  font-weight: 700;
-  letter-spacing: 0.7px;
-  line-height: 1.4;
-}
-
-.card-resumo h2 {
-  margin: 0 0 8px;
-  color: #204b35;
-  font-size: 23px;
-  font-weight: 700;
-  letter-spacing: -0.5px;
+  margin-top: 14px;
+  color: var(--cor-carvao);
+  font-family: var(--fonte-display);
+  font-size: clamp(1.5rem, 2.5vw, 2.1rem);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
   overflow-wrap: anywhere;
 }
 
-.card-resumo p {
-  margin: 0;
-  color: #89958d;
-  font-size: 11px;
-  line-height: 1.5;
+.pagina-investimentos .inv-resumo-numero .skeleton {
+  width: min(140px, 82%);
+  height: 26px;
+  margin: 8px 0;
 }
 
-/* ========================================
-   SEÇÕES E TÍTULOS
-======================================== */
-
-.secao-conteudo {
-  min-width: 0;
-  margin-bottom: 25px;
-  padding: 25px;
-  border: 1px solid #e5ebe6;
-  border-radius: 11px;
-  background: #fff;
-  box-shadow: 0 2px 8px rgba(29, 62, 42, 0.03);
-  scroll-margin-top: 25px;
+.pagina-investimentos .inv-resumo-card p {
+  margin-top: 8px;
+  color: var(--cor-tinta-suave);
+  font-size: var(--texto-sm);
 }
 
-.titulo-secao {
+/* ---------- Seções e tabelas ---------- */
+
+.pagina-investimentos .inv-secao {
+  margin-bottom: var(--espaco-6);
+}
+
+.pagina-investimentos .inv-cabecalho-lista {
   display: flex;
-  align-items: center;
+  align-items: flex-end;
   justify-content: space-between;
-  gap: 15px;
-  margin-bottom: 22px;
+  gap: 20px;
+  margin-bottom: var(--espaco-4);
 }
 
-.titulo-secao .sobretitulo {
-  margin-bottom: 7px;
+.pagina-investimentos .inv-cabecalho-lista h2:focus-visible {
+  outline-offset: 4px;
 }
 
-.titulo-secao h2 {
-  margin: 0 0 7px;
-  color: #204b35;
-  font-size: 19px;
-  font-weight: 700;
-  letter-spacing: -0.3px;
+.pagina-investimentos .inv-cabecalho-lista p {
+  margin-top: 6px;
+  color: var(--cor-tinta-suave);
+  font-size: var(--texto-sm);
 }
 
-.titulo-secao p {
+.pagina-investimentos .inv-estado[hidden],
+.pagina-investimentos .inv-tabela-wrap[hidden] {
+  display: none;
+}
+
+.pagina-investimentos .inv-tabela-wrap {
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--raio-painel);
+  background: var(--cor-superficie);
+  box-shadow: var(--sombra-1);
+}
+
+.pagina-investimentos .inv-tabela {
+  min-width: 720px;
   margin: 0;
-  color: #829087;
-  font-size: 12px;
-  line-height: 1.5;
 }
 
-/* ========================================
-   TABELAS
-======================================== */
-
-.tabela-container {
-  width: 100%;
-  overflow-x: auto;
-  border: 1px solid #edf1ed;
-  border-radius: 8px;
-}
-
-.tabela-container table {
-  width: 100%;
-  min-width: 920px;
-  border-collapse: collapse;
-  text-align: left;
-}
-
-.tabela-container thead {
-  background: #f5f8f5;
-}
-
-.tabela-container th {
-  padding: 14px 13px;
-  border-bottom: 1px solid #e7ede8;
-  color: #63786a;
-  font-size: 10px;
-  font-weight: 700;
-  letter-spacing: 0.45px;
-  text-transform: uppercase;
+.pagina-investimentos .inv-tabela th {
   white-space: nowrap;
 }
 
-.tabela-container td {
-  padding: 15px 13px;
-  border-bottom: 1px solid #edf1ed;
-  color: #506257;
-  font-size: 12px;
-  line-height: 1.5;
-  vertical-align: middle;
+.pagina-investimentos .inv-tabela td {
+  vertical-align: top;
 }
 
-.tabela-container tbody tr:last-child td {
-  border-bottom: 0;
+.pagina-investimentos .inv-identificacao {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
 }
 
-.tabela-container tbody tr {
-  transition: background 0.15s;
+.pagina-investimentos .inv-identificacao strong {
+  color: var(--cor-carvao);
+  font-size: var(--texto-md);
+  overflow-wrap: anywhere;
 }
 
-.tabela-container tbody tr:hover {
-  background: #f8faf8;
+.pagina-investimentos .inv-ticker {
+  color: var(--cor-tinta-suave);
+  font-size: var(--texto-xs);
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
 }
 
-.tabela-container td strong {
-  display: block;
-  margin-bottom: 4px;
-  color: #294c37;
-  font-size: 13px;
+.pagina-investimentos .inv-projecao {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin-top: 6px;
+  color: var(--cor-tinta-suave);
+  font-size: var(--texto-xs);
+}
+
+.pagina-investimentos .inv-projecao span:first-child {
+  color: var(--cor-madeira);
   font-weight: 700;
 }
 
-.tabela-container td small {
-  display: block;
-  margin-top: 5px;
-  color: #849188;
-  font-size: 10px;
-}
-
-.mensagem-tabela {
-  padding: 25px 15px !important;
-  color: #829087 !important;
-  text-align: center;
-}
-
-/* ========================================
-   PROJEÇÕES DE RENDA FIXA
-======================================== */
-
-.informacao-projecao {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  margin-top: 10px;
-  padding: 10px 11px;
-  border-left: 3px solid #438365;
-  border-radius: 0 6px 6px 0;
-  background: #f1f7f2;
-}
-
-.informacao-projecao small {
-  margin: 0 !important;
-  color: #557360 !important;
-  font-size: 10px !important;
-  line-height: 1.5;
-}
-
-/* ========================================
-   AÇÕES DA TABELA
-======================================== */
-
-.acoes-investimento {
+.pagina-investimentos .inv-acoes {
   display: flex;
   flex-wrap: wrap;
-  gap: 6px;
-  min-width: 190px;
-}
-
-.btn-acao {
-  min-height: 29px;
-  padding: 6px 9px;
-  border: 1px solid #dce9df;
-  border-radius: 5px;
-  background: #f0f6f1;
-  color: #28613f;
-  font-size: 10px;
-  font-weight: 700;
-  transition:
-    background 0.2s,
-    border-color 0.2s;
-}
-
-.btn-acao:hover {
-  border-color: #c5dccb;
-  background: #e3efe6;
-}
-
-.btn-acao.btn-perigo {
-  border-color: #f2d9d6;
-  background: #fff4f2;
-  color: #b34d45;
-}
-
-.btn-acao.btn-perigo:hover {
-  border-color: #ecc3bf;
-  background: #fde9e6;
-}
-
-.acoes-investimento span {
-  align-self: center;
-  color: #829087;
-  font-size: 10px;
-}
-
-/* ========================================
-   MODAIS
-======================================== */
-
-.modal {
-  position: fixed;
-  inset: 0;
-  z-index: 1000;
-  display: none;
   align-items: center;
-  justify-content: center;
-  padding: 20px;
-  background: rgba(14, 31, 21, 0.58);
-  backdrop-filter: blur(3px);
+  gap: 6px;
 }
 
-.modal.ativo {
-  display: flex;
+.pagina-investimentos .inv-acoes .btn {
+  min-height: 36px;
 }
 
-.modal-conteudo {
-  width: 100%;
-  max-width: 590px;
-  max-height: 91vh;
-  overflow-y: auto;
-  padding: 29px;
-  border: 1px solid #e6ece7;
-  border-radius: 13px;
-  background: #fff;
-  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.2);
-  animation: aparecerModal 0.2s ease;
+.pagina-investimentos .inv-btn-encerrar {
+  border-color: var(--cor-despesa);
+  color: var(--cor-despesa);
 }
 
-.modal-cabecalho {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 15px;
-  margin-bottom: 25px;
+.pagina-investimentos .inv-btn-encerrar:hover:not(:disabled) {
+  border-color: var(--cor-despesa);
+  background: var(--cor-despesa-fundo);
 }
 
-.modal-cabecalho .sobretitulo {
-  margin-bottom: 7px;
+.pagina-investimentos .inv-tabela td[colspan] .estado {
+  padding: var(--espaco-5) var(--espaco-4);
 }
 
-.modal-cabecalho h2 {
-  margin: 0 0 6px;
-  color: #204b35;
-  font-size: 21px;
-  letter-spacing: -0.3px;
+.pagina-investimentos .inv-tabela td[colspan] .estado-ilustracao {
+  width: 96px;
+  height: 120px;
 }
 
-.modal-cabecalho p {
-  margin: 0;
-  color: #7e8b82;
-  font-size: 12px;
-  line-height: 1.5;
+/* ---------- Diálogos ---------- */
+
+.pagina-investimentos .dialogo-investimento {
+  width: min(660px, calc(100vw - 32px));
+  max-width: min(660px, calc(100vw - 32px));
 }
 
-@keyframes aparecerModal {
-  from {
-    opacity: 0;
-    transform: translateY(8px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
+.pagina-investimentos .dialogo-movimentacao {
+  width: min(600px, calc(100vw - 32px));
+  max-width: min(600px, calc(100vw - 32px));
 }
 
-/* ========================================
-   CAMPOS DOS FORMULÁRIOS
-======================================== */
+.pagina-investimentos #formInvestimento,
+.pagina-investimentos #formMovimentacao {
+  gap: 14px;
+}
 
-.campo {
+.pagina-investimentos .inv-form-dupla {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.pagina-investimentos .inv-secao-renda-fixa {
   display: flex;
   flex-direction: column;
-  gap: 8px;
-  margin-bottom: 18px;
+  gap: 14px;
+  padding: var(--espaco-4);
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--raio-controle);
+  background: var(--cor-papel);
 }
 
-.campo label {
-  color: #3d5948;
-  font-size: 12px;
-  font-weight: 700;
+.pagina-investimentos .inv-cabecalho-formulario h3 {
+  margin-top: 2px;
+  color: var(--cor-carvao);
+  font-family: var(--fonte-display);
+  font-size: var(--texto-lg);
+  font-weight: 600;
 }
 
-.campo input,
-.campo select,
-.campo textarea {
-  width: 100%;
-  min-height: 43px;
-  padding: 11px 13px;
-  border: 1px solid #dce5de;
-  border-radius: 7px;
-  outline: none;
-  background: #fff;
-  color: #344a3c;
-  font-size: 13px;
-  transition:
-    border-color 0.2s,
-    box-shadow 0.2s;
+.pagina-investimentos .inv-cabecalho-formulario p {
+  margin-top: 4px;
+  color: var(--cor-tinta-suave);
+  font-size: var(--texto-sm);
 }
 
-.campo input::placeholder,
-.campo textarea::placeholder {
-  color: #a0aaa3;
-}
-
-.campo input:focus,
-.campo select:focus,
-.campo textarea:focus {
-  border-color: #438365;
-  box-shadow: 0 0 0 3px rgba(67, 131, 101, 0.12);
-}
-
-.campo textarea {
-  min-height: 85px;
-  resize: vertical;
-  line-height: 1.5;
-}
-
-.campo small {
-  color: #849188;
-  font-size: 10px;
-  line-height: 1.5;
-}
-
-.botoes-formulario {
-  display: flex;
-  justify-content: flex-end;
-  gap: 10px;
-  margin-top: 25px;
-  padding-top: 18px;
-  border-top: 1px solid #edf1ed;
-}
-
-/* ========================================
-   SEÇÃO DE RENDA FIXA
-======================================== */
-
-.secao-renda-fixa {
-  margin: 24px 0;
-  padding: 21px;
-  border: 1px solid #dfe9e1;
-  border-radius: 9px;
-  background: #f7faf7;
-}
-
-.secao-renda-fixa[hidden],
-.campo[hidden] {
-  display: none !important;
-}
-
-.titulo-secao-formulario {
-  margin-bottom: 20px;
-}
-
-.titulo-secao-formulario .sobretitulo {
-  margin-bottom: 7px;
-}
-
-.titulo-secao-formulario h3 {
-  margin: 0 0 7px;
-  color: #24543a;
-  font-size: 16px;
-}
-
-.titulo-secao-formulario p {
+.pagina-investimentos .inv-aviso {
   margin: 0;
-  color: #7d8b81;
-  font-size: 11px;
-  line-height: 1.6;
+  font-size: var(--texto-sm);
 }
 
-.aviso-projecao {
-  margin-top: 12px;
-  padding: 14px 15px;
-  border: 1px solid #eddfbd;
-  border-radius: 7px;
-  background: #fff9ec;
-  color: #80632d;
-  font-size: 11px;
-  line-height: 1.7;
+.pagina-investimentos #mensagemInvestimento,
+.pagina-investimentos #mensagemMovimentacao {
+  margin: 0;
 }
 
-.aviso-projecao strong {
-  color: #684b1d;
+.pagina-investimentos .inv-informacoes-adicionais {
+  padding: 12px 14px;
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--raio-controle);
+  background: var(--cor-papel);
+  font-size: var(--texto-sm);
 }
 
-/* ========================================
-   INFORMAÇÕES ADICIONAIS
-======================================== */
-
-.informacoes-adicionais {
-  margin-bottom: 20px;
-  padding: 15px;
-  border: 1px solid #e0e9e2;
-  border-radius: 8px;
-  background: #f7faf7;
-}
-
-.informacoes-adicionais summary {
-  color: #28613f;
-  font-size: 12px;
-  font-weight: 700;
+.pagina-investimentos .inv-informacoes-adicionais summary {
+  color: var(--cor-madeira);
+  font-weight: 600;
   cursor: pointer;
 }
 
-.informacoes-adicionais p {
-  margin: 13px 0 17px;
-  color: #78877d;
-  font-size: 11px;
-  line-height: 1.6;
+.pagina-investimentos .inv-informacoes-adicionais summary:focus-visible {
+  outline: 3px solid var(--cor-foco);
+  outline-offset: 3px;
+  border-radius: 6px;
 }
 
-.informacoes-adicionais .campo:last-child {
-  margin-bottom: 3px;
+.pagina-investimentos .inv-informacoes-adicionais p {
+  margin: 10px 0 12px;
+  color: var(--cor-tinta-suave);
 }
 
-/* ========================================
-   NOTIFICAÇÕES
-======================================== */
-
-.notificacao {
-  position: fixed;
-  right: 25px;
-  bottom: 25px;
-  z-index: 3000;
-  max-width: min(380px, calc(100% - 30px));
-  padding: 14px 19px;
-  border: 1px solid #26734e;
-  border-radius: 8px;
-  background: #176442;
-  color: #fff;
-  font-size: 12px;
-  line-height: 1.5;
-  opacity: 0;
-  visibility: hidden;
-  transform: translateY(12px);
-  transition:
-    opacity 0.2s,
-    visibility 0.2s,
-    transform 0.2s;
+.pagina-investimentos .inv-informacoes-adicionais .campo + .campo {
+  margin-top: 12px;
 }
 
-.notificacao.mostrar {
-  opacity: 1;
-  visibility: visible;
-  transform: translateY(0);
-}
+/* ---------- Responsividade ---------- */
 
-.notificacao.erro {
-  border-color: #a83f38;
-  background: #b94b43;
-}
-
-/* ========================================
-   RODAPÉ
-======================================== */
-
-.rodape-pagina {
-  display: flex;
-  justify-content: space-between;
-  gap: 15px;
-  padding: 8px 2px 2px;
-  color: #929d95;
-  font-size: 10px;
-}
-
-.rodape-pagina span:first-child {
-  color: #607668;
-  font-weight: 700;
-}
-
-/* ========================================
-   MODAL DE SAÍDA
-======================================== */
-
-.modal-saida-fundo {
-  position: fixed;
-  inset: 0;
-  z-index: 2000;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 20px;
-  background: rgba(14, 31, 21, 0.58);
-  backdrop-filter: blur(3px);
-}
-
-.modal-saida-fundo.oculto {
-  display: none;
-}
-
-.modal-saida-caixa {
-  width: 100%;
-  max-width: 420px;
-  padding: 30px;
-  border: 1px solid #e6ece7;
-  border-radius: 13px;
-  background: #fff;
-  text-align: center;
-  box-shadow: 0 18px 50px rgba(0, 0, 0, 0.18);
-  animation: aparecerModal 0.2s ease;
-}
-
-.modal-saida-icone {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 55px;
-  height: 55px;
-  margin: 0 auto 18px;
-  border-radius: 50%;
-  background: #edf5ef;
-  color: #176442;
-  font-size: 25px;
-}
-
-.modal-saida-caixa h2 {
-  margin-bottom: 10px;
-  color: #244333;
-  font-size: 21px;
-}
-
-.modal-saida-caixa p {
-  color: #78877d;
-  font-size: 12px;
-  line-height: 1.7;
-}
-
-.modal-saida-botoes {
-  display: flex;
-  justify-content: center;
-  gap: 11px;
-  margin-top: 24px;
-}
-
-.botao-cancelar-saida,
-.botao-confirmar-saida {
-  flex: 1;
-  min-height: 42px;
-  padding: 11px 15px;
-  border: 1px solid transparent;
-  border-radius: 7px;
-  font-size: 12px;
-  font-weight: 700;
-  transition: background 0.2s;
-}
-
-.botao-cancelar-saida {
-  border-color: #dce5de;
-  background: #f2f5f2;
-  color: #3d5848;
-}
-
-.botao-cancelar-saida:hover {
-  background: #e7eee8;
-}
-
-.botao-confirmar-saida {
-  background: #176442;
-  color: #fff;
-}
-
-.botao-confirmar-saida:hover {
-  background: #104d32;
-}
-
-.botao-confirmar-saida:disabled {
-  cursor: not-allowed;
-  opacity: 0.6;
-}
-
-/* ========================================
-   TABLETS
-======================================== */
-
-@media (max-width: 1150px) {
-  .pagina-investimentos {
-    padding: 30px 25px;
-  }
-  .resumo-investimentos {
+@media (max-width: 1100px) {
+  .pagina-investimentos .inv-resumo-cartoes {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
-  .card-resumo h2 {
-    font-size: 21px;
-  }
 }
 
-/* ========================================
-   TELAS MENORES
-======================================== */
+@media (max-width: 760px) {
+  .pagina-investimentos .inv-tabela-wrap {
+    border: 0;
+    background: transparent;
+    box-shadow: none;
+  }
 
-@media (max-width: 750px) {
-  .pagina-investimentos {
-    padding: 25px 17px;
+  .pagina-investimentos .inv-tabela {
+    min-width: 0;
   }
-  .cabecalho-pagina {
-    align-items: flex-start;
-    flex-direction: column;
-    gap: 18px;
+
+  .pagina-investimentos .inv-tabela thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
   }
-  .cabecalho-pagina h1 {
-    font-size: 25px;
-  }
-  .cabecalho-pagina .btn-principal {
+
+  .pagina-investimentos .inv-tabela,
+  .pagina-investimentos .inv-tabela tbody,
+  .pagina-investimentos .inv-tabela tr,
+  .pagina-investimentos .inv-tabela td {
+    display: block;
     width: 100%;
   }
-  .resumo-investimentos {
-    gap: 11px;
-  }
-  .card-resumo {
-    padding: 17px;
-  }
-  .resumo-card-topo {
-    align-items: flex-start;
-    flex-direction: column;
-    gap: 9px;
+
+  .pagina-investimentos .inv-tabela tr {
     margin-bottom: 14px;
+    padding: 15px 16px;
+    border: 1px solid var(--cor-borda);
+    border-radius: var(--raio-painel);
+    background: var(--cor-superficie);
+    box-shadow: var(--sombra-1);
   }
-  .card-resumo h2 {
-    font-size: 18px;
+
+  .pagina-investimentos .inv-tabela td {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 7px 0;
+    border: 0;
+    text-align: right;
+    overflow-wrap: anywhere;
   }
-  .secao-conteudo {
-    padding: 17px;
+
+  .pagina-investimentos .inv-tabela td + td {
+    border-top: 1px dashed var(--cor-borda);
   }
-  .titulo-secao h2 {
-    font-size: 17px;
+
+  .pagina-investimentos .inv-tabela td::before {
+    content: attr(data-rotulo);
+    flex: 0 0 42%;
+    color: var(--cor-madeira);
+    font-family: var(--fonte-ui);
+    font-size: var(--texto-xs);
+    font-weight: 700;
+    text-align: left;
   }
-  .modal {
-    padding: 10px;
+
+  .pagina-investimentos .inv-tabela td:first-child {
+    display: block;
+    text-align: left;
   }
-  .modal-conteudo {
-    max-height: 95vh;
-    padding: 21px;
+
+  .pagina-investimentos .inv-tabela td:first-child::before {
+    display: none;
   }
-  .secao-renda-fixa {
-    padding: 15px;
+
+  .pagina-investimentos .inv-tabela td[colspan] {
+    display: block;
+    padding: 0;
+    text-align: left;
   }
-  .rodape-pagina {
-    flex-direction: column;
-    gap: 6px;
+
+  .pagina-investimentos .inv-tabela td[colspan]::before {
+    display: none;
+  }
+
+  .pagina-investimentos .inv-tabela td[colspan] .estado {
+    border: 1px solid var(--cor-borda);
+    border-radius: var(--raio-painel);
+    background: var(--cor-superficie);
+  }
+
+  .pagina-investimentos .inv-acoes {
+    justify-content: flex-end;
   }
 }
 
-/* ========================================
-   CELULARES PEQUENOS
-======================================== */
-
-@media (max-width: 430px) {
-  .pagina-investimentos {
-    padding: 21px 12px;
-  }
-  .resumo-investimentos {
+@media (max-width: 600px) {
+  .pagina-investimentos .inv-resumo-cartoes {
     grid-template-columns: 1fr;
   }
-  .card-resumo {
-    padding: 18px;
+
+  .pagina-investimentos .inv-cabecalho-lista {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 14px;
   }
-  .resumo-card-topo {
-    align-items: center;
-    flex-direction: row;
-  }
-  .card-resumo h2 {
-    font-size: 21px;
-  }
-  .botoes-formulario {
-    flex-direction: column-reverse;
-  }
-  .botoes-formulario button {
+
+  .pagina-investimentos .inv-cabecalho-lista .btn {
     width: 100%;
   }
-  .modal-saida-caixa {
-    padding: 24px 20px;
+
+  .pagina-investimentos .inv-form-dupla {
+    grid-template-columns: 1fr;
   }
-  .modal-saida-botoes {
-    flex-direction: column-reverse;
+
+  .pagina-investimentos .inv-resumo-card {
+    padding: 19px;
+  }
+
+  .pagina-investimentos .rodape {
+    flex-direction: column;
+    gap: 4px;
   }
 }
 
-/* ========================================
-   ACESSIBILIDADE
-======================================== */
-
 @media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after {
-    scroll-behavior: auto !important;
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
+  .pagina-investimentos * {
+    scroll-behavior: auto;
   }
 }

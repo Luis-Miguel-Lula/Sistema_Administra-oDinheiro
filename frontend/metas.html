@@ -1,7 +1,6 @@
 <!doctype html>
 <html lang="pt-BR">
-
-<head>
+  <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="theme-color" content="#2F2524" />
@@ -15,219 +14,383 @@
     <link rel="stylesheet" href="css/layout.css" />
   </head>
 
-<body>
+  <body class="pagina-metas">
     <a class="pular-link" href="#conteudo">Pular para o conteúdo</a>
+
     <div class="layout">
-      <div id="shell" data-pagina="metas" data-sobretitulo="Planejamento" data-titulo="Metas financeiras" data-subtitulo="Planeje seus objetivos e acompanhe suas conquistas." data-usuario="1"></div>
-<main class="conteudo" id="conteudo">
-<section class="metas-intro">
-                <div>
-                    <span class="etiqueta">PLANEJAMENTO FINANCEIRO</span>
-                    <h2>Todo grande objetivo começa com um plano.</h2>
-                    <p>
-                        Defina quanto deseja alcançar, acompanhe seu progresso e organize suas metas financeiras.
-                    </p>
-                </div>
+      <div
+        id="shell"
+        data-pagina="metas"
+        data-sobretitulo="Planejamento"
+        data-titulo="Metas financeiras"
+        data-subtitulo="Planeje seus objetivos e acompanhe suas conquistas."
+        data-usuario="1"
+      ></div>
 
-                <div class="intro-icone">◎</div>
-            </section>
+      <main class="conteudo" id="conteudo">
+        <div id="alertaPagina" class="alerta alerta-erro" role="alert" hidden></div>
+        <div
+          id="statusPagina"
+          class="status-pagina"
+          role="status"
+          aria-live="polite"
+          hidden
+        ></div>
 
-            <section class="indicadores-metas">
-                <article class="indicador-meta">
-                    <span>Total de metas</span>
-                    <h2 id="totalMetas">0</h2>
-                    <p>Objetivos cadastrados</p>
-                </article>
+        <section class="metas-intro" aria-labelledby="tituloIntroMetas">
+          <div>
+            <span class="sobretitulo">Planejamento financeiro</span>
+            <h2 id="tituloIntroMetas">Todo grande objetivo começa com um plano.</h2>
+            <p>
+              Defina quanto deseja alcançar, acompanhe seu progresso e organize
+              suas metas financeiras.
+            </p>
+          </div>
+          <img
+            class="metas-intro-mascote"
+            src="assets/mascote/leon-dica.svg"
+            alt=""
+            aria-hidden="true"
+            width="112"
+            height="132"
+          />
+        </section>
 
-                <article class="indicador-meta">
-                    <span>Em andamento</span>
-                    <h2 id="metasAndamento">0</h2>
-                    <p>Objetivos ativos</p>
-                </article>
+        <section class="metas-indicadores" aria-labelledby="tituloIndicadoresMetas">
+          <h2 id="tituloIndicadoresMetas" class="sr-only">Resumo das metas</h2>
 
-                <article class="indicador-meta">
-                    <span>Concluídas</span>
-                    <h2 id="metasConcluidas">0</h2>
-                    <p>Objetivos alcançados</p>
-                </article>
+          <article class="meta-indicador">
+            <span>Total de metas</span>
+            <strong id="totalMetas" aria-busy="true">
+              <span class="skeleton skeleton-linha" aria-hidden="true"></span>
+            </strong>
+            <p>Objetivos cadastrados</p>
+          </article>
 
-                <article class="indicador-meta">
-                    <span>Total acumulado</span>
-                    <h2 id="totalAcumulado">R$ 0,00</h2>
-                    <p>Valor registrado nas metas</p>
-                </article>
-            </section>
+          <article class="meta-indicador">
+            <span>Em andamento</span>
+            <strong id="metasAndamento" aria-busy="true">
+              <span class="skeleton skeleton-linha" aria-hidden="true"></span>
+            </strong>
+            <p>Objetivos ativos</p>
+          </article>
 
-            <section class="area-metas">
-                <div class="cabecalho-metas">
-                    <div>
-                        <h2>Meus objetivos</h2>
-                        <p>Acompanhe o progresso de cada meta.</p>
-                    </div>
+          <article class="meta-indicador">
+            <span>Concluídas</span>
+            <strong id="metasConcluidas" aria-busy="true">
+              <span class="skeleton skeleton-linha" aria-hidden="true"></span>
+            </strong>
+            <p>Objetivos alcançados</p>
+          </article>
 
-                    <button id="btnNovaMeta" class="botao-principal">
-              + Nova meta
+          <article class="meta-indicador meta-indicador-destaque">
+            <span>Total acumulado</span>
+            <strong id="totalAcumulado" aria-busy="true">
+              <span class="skeleton skeleton-linha" aria-hidden="true"></span>
+            </strong>
+            <p>Valor registrado nas metas</p>
+          </article>
+        </section>
+
+        <section class="metas-area" aria-labelledby="tituloMetas">
+          <div class="metas-cabecalho">
+            <div>
+              <span class="sobretitulo">Acompanhamento</span>
+              <h2 id="tituloMetas" tabindex="-1">Meus objetivos</h2>
+              <p>Acompanhe o progresso de cada meta.</p>
+            </div>
+
+            <button id="btnNovaMeta" class="btn btn-primario" type="button">
+              <span class="icone-adicionar" aria-hidden="true"></span>
+              Nova meta
             </button>
-                </div>
+          </div>
 
-                <div class="filtros-metas">
-                    <label for="filtroStatus">Filtrar por situação</label>
-
-                    <select id="filtroStatus">
+          <div class="metas-filtros">
+            <label for="filtroStatus">Filtrar por situação</label>
+            <select id="filtroStatus">
               <option value="todas">Todas as metas</option>
               <option value="em_andamento">Em andamento</option>
               <option value="concluida">Concluídas</option>
               <option value="cancelada">Canceladas</option>
             </select>
-                </div>
+          </div>
 
-                <p id="mensagemMetas" class="mensagem" aria-live="polite"></p>
+          <div id="estadoMetas" class="metas-estado" hidden></div>
 
-                <div id="listaMetas" class="lista-metas">
-                    <p class="estado-vazio">Carregando metas...</p>
-                </div>
-            </section>
-        </main>
-    </div>
-
-    <!-- MODAL DE CADASTRO E EDIÇÃO -->
-    <div class="modal-fundo" id="modalMeta" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="tituloModalMeta">
-        <div class="modal modal-meta">
-            <h2 id="tituloModalMeta">Nova meta financeira</h2>
-            <p>Preencha os dados do seu objetivo.</p>
-
-            <form id="formMeta">
-                <div class="campo-meta">
-                    <label for="nomeMeta">Nome da meta *</label>
-                    <input type="text" id="nomeMeta" maxlength="100" placeholder="Ex.: Comprar um computador" required />
-                </div>
-
-                <div class="campo-meta">
-                    <label for="descricaoMeta">Descrição</label>
-                    <textarea id="descricaoMeta" rows="3" placeholder="Descreva seu objetivo..."></textarea>
-                </div>
-
-                <div class="campos-duplos">
-                    <div class="campo-meta">
-                        <label for="valorObjetivo">Valor desejado *</label>
-                        <input type="number" id="valorObjetivo" min="0.01" step="0.01" placeholder="5000.00" required />
-                    </div>
-
-                    <div class="campo-meta" id="campoValorAtual">
-                        <label for="valorAtual">Valor já acumulado</label>
-                        <input type="number" id="valorAtual" min="0" step="0.01" value="0" />
-                    </div>
-                </div>
-
-                <div class="campos-duplos">
-                    <div class="campo-meta">
-                        <label for="dataInicio">Data de início *</label>
-                        <input type="date" id="dataInicio" required />
-                    </div>
-
-                    <div class="campo-meta">
-                        <label for="dataLimite">Prazo final</label>
-                        <input type="date" id="dataLimite" />
-                    </div>
-                </div>
-
-                <div class="botoes-modal">
-                    <button type="button" id="btnCancelarMeta" class="botao-secundario">
-              Cancelar
-            </button>
-
-                    <button type="submit" id="btnSalvarMeta" class="botao-principal">
-              Salvar meta
-            </button>
-                </div>
-            </form>
-        </div>
-    </div>
-
-    <!-- MODAL PARA ADICIONAR VALOR -->
-    <div class="modal-fundo" id="modalAdicionar" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="tituloModalAdicionar">
-        <div class="modal modal-meta">
-            <h2 id="tituloModalAdicionar">Adicionar valor</h2>
-            <p id="nomeMetaAdicionar"></p>
-
-            <form id="formAdicionar">
-                <div class="campo-meta">
-                    <label for="valorAdicionar">Valor a adicionar</label>
-                    <input type="number" id="valorAdicionar" min="0.01" step="0.01" placeholder="100.00" required />
-                </div>
-
-                <div class="botoes-modal">
-                    <button type="button" id="btnCancelarAdicionar" class="botao-secundario">
-              Cancelar
-            </button>
-
-                    <button type="submit" class="botao-principal">
-              Adicionar valor
-            </button>
-                </div>
-            </form>
-        </div>
-    </div>
-
-    <!-- MODAL DE HISTÓRICO -->
-    <div class="modal-fundo" id="modalHistorico" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="tituloModalHistorico">
-        <div class="modal modal-meta modal-historico">
-            <h2 id="tituloModalHistorico">Histórico de contribuições</h2>
-            <p id="nomeMetaHistorico"></p>
-
-            <div class="resumo-historico">
-                <div>
-                    <span>Contribuições</span>
-                    <strong id="quantidadeContribuicoes">0</strong>
-                </div>
-
-                <div>
-                    <span>Total contribuído</span>
-                    <strong id="totalContribuicoes">R$ 0,00</strong>
-                </div>
+          <div id="listaMetas" class="metas-lista" aria-busy="true">
+            <div class="skeleton-grupo" role="status" aria-live="polite">
+              <span class="sr-only">Carregando metas</span>
+              <span class="skeleton skeleton-linha" aria-hidden="true"></span>
+              <span class="skeleton skeleton-linha" aria-hidden="true"></span>
+              <span class="skeleton skeleton-linha" aria-hidden="true"></span>
             </div>
+          </div>
+        </section>
 
-            <h3 class="titulo-lista-historico">Movimentações registradas</h3>
+        <footer class="rodape">
+          <span>Leon · Finanças pessoais</span>
+          <span>Instinto e método para o seu dinheiro.</span>
+        </footer>
+      </main>
+    </div>
 
-            <div id="listaHistorico" class="lista-historico">
-                <p class="estado-vazio">Carregando histórico...</p>
-            </div>
+    <!-- DIÁLOGO DE CADASTRO E EDIÇÃO -->
+    <dialog
+      id="modalMeta"
+      class="dialogo dialogo-meta"
+      aria-labelledby="tituloModalMeta"
+    >
+      <form id="formMeta" class="dialogo-conteudo" novalidate>
+        <input type="hidden" id="idMeta" />
 
-            <div class="botoes-modal">
-                <button type="button" id="btnFecharHistorico" class="botao-secundario">
-            Fechar
+        <div class="dialogo-cabecalho">
+          <div>
+            <span class="sobretitulo">Planejamento</span>
+            <h2 id="tituloModalMeta" class="dialogo-titulo">Nova meta financeira</h2>
+            <p class="dialogo-descricao">Preencha os dados do seu objetivo.</p>
+          </div>
+
+          <button
+            type="button"
+            id="fecharModalMeta"
+            class="dialogo-fechar"
+            aria-label="Fechar janela"
+          >
+            &times;
           </button>
-            </div>
         </div>
-    </div>
 
-    <!-- MODAL DE SAÍDA -->
-    <div class="modal-fundo" id="modalSair" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="tituloModalSair">
-        <div class="modal">
-            <div class="modal-icone">↗</div>
+        <div class="campo">
+          <label for="nomeMeta">Nome da meta</label>
+          <input
+            type="text"
+            id="nomeMeta"
+            maxlength="100"
+            placeholder="Ex.: Comprar um computador"
+            autocomplete="off"
+            aria-describedby="erroNomeMeta"
+          />
+          <p class="campo-erro" id="erroNomeMeta" hidden></p>
+        </div>
 
-            <h2 id="tituloModalSair">Sair da sua conta?</h2>
+        <div class="campo">
+          <label for="descricaoMeta">Descrição</label>
+          <textarea
+            id="descricaoMeta"
+            rows="3"
+            maxlength="500"
+            placeholder="Descreva seu objetivo..."
+          ></textarea>
+        </div>
 
-            <p>
-                Tem certeza de que deseja encerrar sua sessão? Você precisará entrar novamente para acessar suas informações.
-            </p>
+        <div class="metas-form-duplo">
+          <div class="campo">
+            <label for="valorObjetivo">Valor desejado (R$)</label>
+            <input
+              type="number"
+              id="valorObjetivo"
+              min="0.01"
+              step="0.01"
+              inputmode="decimal"
+              placeholder="5000.00"
+              aria-describedby="erroValorObjetivo"
+            />
+            <p class="campo-erro" id="erroValorObjetivo" hidden></p>
+          </div>
 
-            <div class="modal-botoes">
-                <button type="button" id="btnCancelarSair" class="botao-cancelar">
+          <div class="campo" id="campoValorAtual">
+            <label for="valorAtual">Valor já acumulado (R$)</label>
+            <input
+              type="number"
+              id="valorAtual"
+              min="0"
+              step="0.01"
+              inputmode="decimal"
+              value="0"
+              aria-describedby="erroValorAtual"
+            />
+            <p class="campo-erro" id="erroValorAtual" hidden></p>
+          </div>
+        </div>
+
+        <div class="metas-form-duplo">
+          <div class="campo">
+            <label for="dataInicio">Data de início</label>
+            <input
+              type="date"
+              id="dataInicio"
+              aria-describedby="erroDataInicio"
+            />
+            <p class="campo-erro" id="erroDataInicio" hidden></p>
+          </div>
+
+          <div class="campo">
+            <label for="dataLimite">Prazo final (opcional)</label>
+            <input
+              type="date"
+              id="dataLimite"
+              aria-describedby="erroDataLimite"
+            />
+            <p class="campo-erro" id="erroDataLimite" hidden></p>
+          </div>
+        </div>
+
+        <p id="mensagemMeta" class="alerta alerta-erro" role="alert" hidden></p>
+
+        <div class="dialogo-acoes">
+          <button type="button" id="btnCancelarMeta" class="btn btn-secundario">
             Cancelar
           </button>
+          <button type="submit" id="btnSalvarMeta" class="btn btn-primario">
+            Salvar meta
+          </button>
+        </div>
+      </form>
+    </dialog>
 
-                <button type="button" id="btnConfirmarSair" class="botao-confirmar">
+    <!-- DIÁLOGO PARA ADICIONAR VALOR -->
+    <dialog
+      id="modalAdicionar"
+      class="dialogo dialogo-meta-adicionar"
+      aria-labelledby="tituloModalAdicionar"
+    >
+      <form id="formAdicionar" class="dialogo-conteudo" novalidate>
+        <div class="dialogo-cabecalho">
+          <div>
+            <span class="sobretitulo">Contribuição</span>
+            <h2 id="tituloModalAdicionar" class="dialogo-titulo">Adicionar valor</h2>
+            <p id="nomeMetaAdicionar" class="dialogo-descricao"></p>
+          </div>
+
+          <button
+            type="button"
+            id="fecharModalAdicionar"
+            class="dialogo-fechar"
+            aria-label="Fechar janela"
+          >
+            &times;
+          </button>
+        </div>
+
+        <div class="campo">
+          <label for="valorAdicionar">Valor a adicionar (R$)</label>
+          <input
+            type="number"
+            id="valorAdicionar"
+            min="0.01"
+            step="0.01"
+            inputmode="decimal"
+            placeholder="100.00"
+            aria-describedby="erroValorAdicionar"
+          />
+          <p class="campo-erro" id="erroValorAdicionar" hidden></p>
+        </div>
+
+        <p id="mensagemAdicionar" class="alerta alerta-erro" role="alert" hidden></p>
+
+        <div class="dialogo-acoes">
+          <button type="button" id="btnCancelarAdicionar" class="btn btn-secundario">
+            Cancelar
+          </button>
+          <button type="submit" id="btnSalvarAdicionar" class="btn btn-primario">
+            Adicionar valor
+          </button>
+        </div>
+      </form>
+    </dialog>
+
+    <!-- DIÁLOGO DE HISTÓRICO -->
+    <dialog
+      id="modalHistorico"
+      class="dialogo dialogo-meta-historico"
+      aria-labelledby="tituloModalHistorico"
+    >
+      <div class="dialogo-conteudo">
+        <div class="dialogo-cabecalho">
+          <div>
+            <span class="sobretitulo">Registros</span>
+            <h2 id="tituloModalHistorico" class="dialogo-titulo">
+              Histórico de contribuições
+            </h2>
+            <p id="nomeMetaHistorico" class="dialogo-descricao"></p>
+          </div>
+
+          <button
+            type="button"
+            id="btnFecharHistorico"
+            class="dialogo-fechar"
+            aria-label="Fechar histórico"
+          >
+            &times;
+          </button>
+        </div>
+
+        <div class="metas-resumo-historico">
+          <div>
+            <span>Contribuições</span>
+            <strong id="quantidadeContribuicoes">0</strong>
+          </div>
+
+          <div>
+            <span>Total contribuído</span>
+            <strong id="totalContribuicoes">R$ 0,00</strong>
+          </div>
+        </div>
+
+        <h3 class="metas-titulo-historico">Movimentações registradas</h3>
+
+        <div id="listaHistorico" class="metas-historico"></div>
+
+        <div class="dialogo-acoes">
+          <button type="button" id="btnFecharHistoricoRodape" class="btn btn-secundario">
+            Fechar
+          </button>
+        </div>
+      </div>
+    </dialog>
+
+    <!-- DIÁLOGO DE SAÍDA -->
+    <dialog
+      id="modalSair"
+      class="dialogo dialogo-confirmacao"
+      aria-labelledby="tituloModalSair"
+    >
+      <div class="dialogo-conteudo">
+        <img
+          class="dialogo-ilustracao"
+          src="assets/mascote/leon-logo.svg"
+          alt=""
+          aria-hidden="true"
+          width="52"
+          height="52"
+        />
+
+        <h2 id="tituloModalSair" class="dialogo-titulo">Sair da sua conta?</h2>
+
+        <p class="dialogo-descricao">
+          Tem certeza de que deseja encerrar sua sessão? Você precisará entrar
+          novamente para acessar suas informações.
+        </p>
+
+        <p id="erroSair" class="alerta alerta-erro" role="alert" hidden></p>
+
+        <div class="dialogo-acoes">
+          <button type="button" id="btnCancelarSair" class="btn btn-secundario">
+            Cancelar
+          </button>
+          <button type="button" id="btnConfirmarSair" class="btn btn-perigo">
             Sim, sair
           </button>
-            </div>
         </div>
-    </div>
+      </div>
+    </dialog>
 
     <script src="js/formatacao.js"></script>
     <script src="js/api.js"></script>
+    <script src="js/estados.js"></script>
+    <script src="js/dialogos.js"></script>
     <script src="js/shell.js"></script>
     <script src="metas.js"></script>
   </body>
-
 </html>
