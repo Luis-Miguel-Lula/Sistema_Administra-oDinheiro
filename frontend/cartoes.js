@@ -1771,6 +1771,24 @@ if (btnSair && modalSair) {
 }
 
 // =========================================================
+// CONEXÃO BANCÁRIA (PLUGGY)
+// =========================================================
+
+const btnConectarPluggy = $("btnConectarPluggy");
+const pluggyRegiao = $("pluggyRegiao");
+
+if (window.MF && MF.pluggy && btnConectarPluggy && pluggyRegiao) {
+  MF.pluggy.configurar({
+    botao: btnConectarPluggy,
+    regiao: pluggyRegiao,
+    aoStatus: mostrarStatus,
+    aoFinalizar: async () => {
+      carregarPagina();
+    },
+  });
+}
+
+// =========================================================
 // INICIALIZAÇÃO
 // =========================================================
 

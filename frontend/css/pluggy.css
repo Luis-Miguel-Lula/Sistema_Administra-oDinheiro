@@ -1,0 +1,219 @@
+/* =========================================================
+   Leon — Conexão bancária (Pluggy Connect)
+   Painel de status e resumo exibido em contas.html e cartoes.html.
+   Consome tokens.css, base.css e components.css.
+   Nenhuma cor hard-coded: tudo vem de tokens.css.
+   ========================================================= */
+
+.icone-conectar {
+  display: inline-block;
+  width: 18px;
+  height: 18px;
+  flex: none;
+  background: currentColor;
+  -webkit-mask-image: url("../assets/icones/conectar.svg");
+  mask-image: url("../assets/icones/conectar.svg");
+  -webkit-mask-position: center;
+  mask-position: center;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+  -webkit-mask-size: contain;
+  mask-size: contain;
+}
+
+.pluggy-regiao {
+  margin-bottom: var(--espaco-5);
+}
+
+.pluggy-regiao[hidden] {
+  display: none;
+}
+
+.pluggy-painel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-3);
+  padding: var(--espaco-4) var(--espaco-5);
+  border: 1px solid var(--cor-borda);
+  border-left: 4px solid var(--cor-info);
+  border-radius: var(--raio-painel);
+  background: var(--cor-superficie);
+  box-shadow: var(--sombra-1);
+  color: var(--cor-tinta);
+}
+
+.pluggy-painel-carregando {
+  border-left-color: var(--cor-tigre);
+}
+
+.pluggy-painel-sucesso {
+  border-left-color: var(--cor-erva);
+}
+
+.pluggy-painel-atencao {
+  border-left-color: var(--cor-aviso);
+}
+
+.pluggy-painel-erro {
+  border-left-color: var(--cor-despesa);
+}
+
+.pluggy-cabecalho {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--espaco-3);
+  min-width: 0;
+}
+
+.pluggy-cabecalho-texto {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-1);
+  min-width: 0;
+}
+
+.pluggy-titulo {
+  margin: 0;
+  color: var(--cor-carvao);
+  font-family: var(--fonte-display);
+  font-size: var(--texto-lg);
+  font-weight: 600;
+  line-height: 1.25;
+}
+
+.pluggy-painel-sucesso .pluggy-titulo {
+  color: var(--cor-erva);
+}
+
+.pluggy-painel-atencao .pluggy-titulo {
+  color: var(--cor-aviso);
+}
+
+.pluggy-painel-erro .pluggy-titulo {
+  color: var(--cor-despesa);
+}
+
+.pluggy-texto {
+  margin: 0;
+  color: var(--cor-tinta-suave);
+  font-family: var(--fonte-ui);
+  font-size: var(--texto-md);
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.pluggy-spinner {
+  width: 18px;
+  height: 18px;
+  flex: none;
+  margin-top: 4px;
+  border: 2px solid var(--cor-borda);
+  border-top-color: var(--cor-tigre);
+  border-radius: var(--raio-pilula);
+  animation: pluggy-girar 800ms linear infinite;
+}
+
+@keyframes pluggy-girar {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.pluggy-contas {
+  display: grid;
+  gap: var(--espaco-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.pluggy-conta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--espaco-1) var(--espaco-4);
+  min-width: 0;
+  padding: var(--espaco-3) var(--espaco-4);
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--raio-controle);
+  background: var(--cor-superficie);
+}
+
+.pluggy-conta-identidade {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--espaco-2);
+  min-width: 0;
+}
+
+.pluggy-conta-nome {
+  color: var(--cor-carvao);
+  font-family: var(--fonte-ui);
+  font-size: var(--texto-md);
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.pluggy-conta-tipo {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 10px;
+  border-radius: var(--raio-pilula);
+  background: var(--cor-papel);
+  color: var(--cor-madeira);
+  font-family: var(--fonte-ui);
+  font-size: var(--texto-xs);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.pluggy-conta-detalhes {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--espaco-1) var(--espaco-3);
+  min-width: 0;
+  color: var(--cor-tinta);
+  font-family: var(--fonte-ui);
+  font-size: var(--texto-sm);
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+
+.pluggy-acoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--espaco-2);
+  margin-top: var(--espaco-1);
+}
+
+@media (max-width: 600px) {
+  .pluggy-painel {
+    padding: var(--espaco-4);
+  }
+
+  .pluggy-conta {
+    padding: var(--espaco-3);
+  }
+
+  .pluggy-conta-detalhes {
+    justify-content: flex-start;
+  }
+
+  .pluggy-acoes .btn {
+    flex: 1 1 auto;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pluggy-spinner {
+    animation: none;
+  }
+
+  .pluggy-painel,
+  .pluggy-conta {
+    transition: none;
+  }
+}
