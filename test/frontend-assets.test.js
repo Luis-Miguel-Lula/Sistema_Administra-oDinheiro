@@ -37,6 +37,7 @@ const ICONES = [
   "check.svg",
   "alerta.svg",
   "seta.svg",
+  "importar.svg",
 ];
 
 function ler(caminhoRelativo) {

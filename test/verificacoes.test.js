@@ -80,6 +80,7 @@ test("database.sql define as colunas e tabelas adicionadas após o schema inicia
     cobrancas_assinaturas: ["id_assinatura", "id_compra", "data_cobranca"],
     metas_financeiras: ["valor_objetivo", "valor_atual", "status"],
     historico_metas: ["id_meta", "valor_adicionado", "data_contribuicao"],
+    lancamentos: ["hash_importacao"],
   };
 
   for (const [tabela, colunas] of Object.entries(colunasObrigatorias)) {

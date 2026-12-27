@@ -141,6 +141,8 @@ CREATE TABLE lancamentos (
 
     observacao TEXT,
 
+    hash_importacao CHAR(64) NULL,
+
     data_registro DATETIME DEFAULT CURRENT_TIMESTAMP,
 
     FOREIGN KEY (id_usuario)
@@ -158,7 +160,8 @@ CREATE TABLE lancamentos (
     CHECK (valor > 0),
 
     INDEX idx_lancamentos_data (id_usuario, data_lancamento),
-    INDEX idx_lancamentos_tipo (id_usuario, tipo, status)
+    INDEX idx_lancamentos_tipo (id_usuario, tipo, status),
+    UNIQUE INDEX uq_lancamentos_hash_importacao (id_usuario, hash_importacao)
 );
 
 -- =====================================================

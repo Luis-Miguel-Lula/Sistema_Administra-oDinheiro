@@ -20,6 +20,7 @@ const investimentosRoutes = require("./routes/investimentos");
 const noticiasRoutes = require("./routes/noticias");
 const relatoriosRoutes = require("./routes/relatorios");
 const metasRoutes = require("./routes/metas");
+const importacaoRoutes = require("./routes/importacao");
 
 const {
   iniciarProcessadorAssinaturas,
@@ -60,6 +61,7 @@ app.use("/api/assinaturas", assinaturasRoutes);
 app.use("/api/investimentos", investimentosRoutes);
 app.use("/api/relatorios", relatoriosRoutes);
 app.use("/api/metas", metasRoutes);
+app.use("/api/importacao", importacaoRoutes);
 app.use("/api/noticias", noticiasRoutes);
 
 // Teste da API

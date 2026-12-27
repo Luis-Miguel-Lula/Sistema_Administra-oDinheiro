@@ -16,6 +16,7 @@ Sistema web de gestão financeira pessoal com identidade **Leon** (o tigre de te
 - Cadastro, login e recuperação de senha por e-mail (Resend)
 - Contas bancárias e saldo consolidado
 - Movimentações (receitas/despesas), categorias e fontes de renda
+- Importação de extratos bancários OFX e CSV com deduplicação automática
 - Cartões de crédito, compras parceladas, faturas e pagamentos
 - Assinaturas recorrentes com cobrança automática em fatura
 - Investimentos, movimentações e projeção de rendimentos
@@ -54,6 +55,7 @@ Sistema web de gestão financeira pessoal com identidade **Leon** (o tigre de te
    mysql -u root -p < database.sql
    # Para bancos existentes:
    mysql -u root -p < migrations/001_assinaturas_tentativas_falha.sql
+   mysql -u root -p < migrations/002_importacao_extratos.sql
    ```
 
 4. Inicie o servidor:
@@ -79,6 +81,8 @@ Sistema web de gestão financeira pessoal com identidade **Leon** (o tigre de te
 - `backend/database.js` — pool MySQL (`mysql2/promise`)
 - `backend/routes/` — rotas da API REST (`/api/...`)
 - `backend/services/processar-assinaturas.js` — job periódico de cobrança de assinaturas
+- `backend/services/importacao-extrato.js` — leitura e normalização de extratos OFX/CSV (datas, valores, encoding e hash de deduplicação)
+- `backend/routes/importacao.js` — rota `POST /api/importacao/extrato` (corpo binário, limite de 2 MB, até 2.000 lançamentos por arquivo)
 - `backend/middleware/rate-limit.js` — limitador de requisições por IP
 - `backend/config/seguranca.js` — validação da chave JWT
 - `frontend/` — páginas estáticas, assets e scripts servidos por `express.static` (sem build/framework):

@@ -9,6 +9,8 @@ const $ = (id) => document.getElementById(id);
 const SKELETON_INLINE =
   '<span class="skeleton skeleton-linha" aria-hidden="true"></span>';
 
+const LIMITE_ARQUIVO_BYTES = 2 * 1024 * 1024;
+
 const statusPagina = $("statusPagina");
 const alertaPagina = $("alertaPagina");
 const estadoMovimentacoes = $("estadoMovimentacoes");
@@ -45,6 +47,19 @@ const erroValor = $("erroValor");
 const erroConta = $("erroConta");
 const erroDataLancamento = $("erroDataLancamento");
 
+const modalImportar = $("modalImportar");
+const formImportar = $("formImportar");
+const camposImportar = $("camposImportar");
+const importarConta = $("importarConta");
+const importarArquivo = $("importarArquivo");
+const erroImportarConta = $("erroImportarConta");
+const erroImportarArquivo = $("erroImportarArquivo");
+const erroImportar = $("erroImportar");
+const resultadoImportar = $("resultadoImportar");
+const btnImportar = $("btnImportar");
+const btnCancelarImportar = $("btnCancelarImportar");
+const fecharImportarBtn = $("fecharModalImportar");
+
 const filtroTipo = $("filtroTipo");
 const filtroStatus = $("filtroStatus");
 
@@ -61,6 +76,7 @@ let movimentacoes = [];
 let editando = null;
 let carregandoTudo = false;
 let carregandoLista = false;
+let importando = false;
 
 // MÁSCARA MONETÁRIA
 
@@ -187,6 +203,34 @@ function preencherSelectContas() {
   });
 }
 
+function preencherSelectImportarConta() {
+  if (!importarConta) {
+    return;
+  }
+
+  const selecionada = importarConta.value;
+  importarConta.replaceChildren();
+
+  const inicial = document.createElement("option");
+  inicial.value = "";
+  inicial.textContent = "Selecione uma conta ativa";
+  importarConta.appendChild(inicial);
+
+  contas.forEach((conta) => {
+    const opcao = document.createElement("option");
+    opcao.value = String(conta.id_conta);
+    opcao.textContent = conta.nome;
+    importarConta.appendChild(opcao);
+  });
+
+  if (
+    selecionada &&
+    contas.some((conta) => String(conta.id_conta) === selecionada)
+  ) {
+    importarConta.value = selecionada;
+  }
+}
+
 function atualizarCategorias() {
   campoCategoria.replaceChildren();
 
@@ -253,6 +297,7 @@ async function carregarDadosAuxiliares() {
   fontes = Array.isArray(listaFontes) ? listaFontes : [];
 
   preencherSelectContas();
+  preencherSelectImportarConta();
   atualizarCategorias();
   atualizarFontes();
 }
@@ -875,6 +920,278 @@ async function cancelarMovimentacao(id) {
     );
   }
 }
+
+// IMPORTAR EXTRATO (OFX/CSV)
+
+function descreverResultadoImportacao(dados = {}) {
+  const importados = Math.max(0, Number(dados.importados) || 0);
+  const duplicados = Math.max(0, Number(dados.duplicados) || 0);
+  const ignorados = Math.max(0, Number(dados.ignorados) || 0);
+  const partes = [];
+
+  if (importados > 0) {
+    partes.push(
+      importados === 1
+        ? "1 movimentação importada"
+        : `${importados} movimentações importadas`,
+    );
+  } else if (duplicados > 0) {
+    partes.push("Nenhuma movimentação nova");
+  } else {
+    partes.push("Nenhuma movimentação importada");
+  }
+
+  if (duplicados > 0) {
+    partes.push(
+      duplicados === 1
+        ? "1 já estava no histórico"
+        : `${duplicados} já estavam no histórico`,
+    );
+  }
+
+  if (ignorados > 0) {
+    partes.push(
+      ignorados === 1 ? "1 linha ignorada" : `${ignorados} linhas ignoradas`,
+    );
+  }
+
+  return `${partes.join(" · ")}.`;
+}
+
+function limparFormularioImportacao() {
+  if (!formImportar) {
+    return;
+  }
+
+  formImportar.reset();
+  importando = false;
+  camposImportar.disabled = false;
+  camposImportar.hidden = false;
+  resultadoImportar.hidden = true;
+  resultadoImportar.replaceChildren();
+  resultadoImportar.className = "importar-resultado";
+  erroImportar.textContent = "";
+  erroImportar.hidden = true;
+  limparErroCampo(importarConta, erroImportarConta);
+  limparErroCampo(importarArquivo, erroImportarArquivo);
+  btnImportar.hidden = false;
+  btnImportar.disabled = false;
+  btnImportar.removeAttribute("aria-busy");
+  btnImportar.textContent = "Importar movimentações";
+  btnCancelarImportar.disabled = false;
+  btnCancelarImportar.textContent = "Cancelar";
+}
+
+function exibirResultadoImportacao(dados) {
+  const importados = Math.max(0, Number(dados.importados) || 0);
+  const paragrafo = document.createElement("p");
+  paragrafo.textContent = descreverResultadoImportacao(dados);
+
+  resultadoImportar.replaceChildren(paragrafo);
+  resultadoImportar.className =
+    "importar-resultado alerta " +
+    (importados > 0 ? "alerta-sucesso" : "alerta-info");
+  resultadoImportar.hidden = false;
+
+  camposImportar.hidden = true;
+  camposImportar.disabled = true;
+  btnImportar.hidden = true;
+  btnCancelarImportar.disabled = false;
+  btnCancelarImportar.textContent = "Concluir";
+  erroImportar.textContent = "";
+  erroImportar.hidden = true;
+  resultadoImportar.focus();
+}
+
+function abrirModalImportar() {
+  limparAlerta();
+
+  if (contas.length === 0) {
+    mostrarAlerta(
+      "Cadastre uma conta ativa antes de importar extratos.",
+      { href: "contas.html", rotulo: "Ir para Minhas contas" },
+    );
+    return;
+  }
+
+  limparFormularioImportacao();
+  preencherSelectImportarConta();
+
+  let focoInicial = "#importarConta";
+
+  if (contas.length === 1) {
+    importarConta.value = String(contas[0].id_conta);
+    focoInicial = "#importarArquivo";
+  }
+
+  MF.abrirDialogo(modalImportar, { focoInicial });
+}
+
+function fecharModalImportar() {
+  if (importando) {
+    return;
+  }
+
+  MF.fecharDialogo(modalImportar);
+}
+
+$("btnImportarExtrato").addEventListener("click", abrirModalImportar);
+fecharImportarBtn.addEventListener("click", fecharModalImportar);
+btnCancelarImportar.addEventListener("click", fecharModalImportar);
+
+modalImportar.addEventListener("click", (evento) => {
+  if (evento.target === modalImportar) {
+    fecharModalImportar();
+  }
+});
+
+modalImportar.addEventListener("cancel", (evento) => {
+  if (importando) {
+    evento.preventDefault();
+    evento.stopImmediatePropagation();
+  }
+});
+
+modalImportar.addEventListener(
+  "keydown",
+  (evento) => {
+    if (importando && evento.key === "Escape") {
+      evento.preventDefault();
+      evento.stopImmediatePropagation();
+    }
+  },
+  true,
+);
+
+modalImportar.addEventListener("close", limparFormularioImportacao);
+
+importarConta.addEventListener("change", () =>
+  limparErroCampo(importarConta, erroImportarConta),
+);
+importarArquivo.addEventListener("change", () =>
+  limparErroCampo(importarArquivo, erroImportarArquivo),
+);
+
+formImportar.addEventListener("submit", async (evento) => {
+  evento.preventDefault();
+
+  if (importando) {
+    return;
+  }
+
+  limparErroCampo(importarConta, erroImportarConta);
+  limparErroCampo(importarArquivo, erroImportarArquivo);
+  erroImportar.textContent = "";
+  erroImportar.hidden = true;
+
+  const idConta = importarConta.value;
+  const arquivo =
+    importarArquivo.files && importarArquivo.files.length > 0
+      ? importarArquivo.files[0]
+      : null;
+  let primeiroInvalido = null;
+
+  if (!idConta) {
+    definirErroCampo(
+      importarConta,
+      erroImportarConta,
+      "Selecione a conta que receberá as movimentações.",
+    );
+    primeiroInvalido = importarConta;
+  }
+
+  if (!arquivo) {
+    definirErroCampo(
+      importarArquivo,
+      erroImportarArquivo,
+      "Escolha um arquivo OFX ou CSV do seu banco.",
+    );
+    primeiroInvalido = primeiroInvalido || importarArquivo;
+  } else if (arquivo.size === 0) {
+    definirErroCampo(
+      importarArquivo,
+      erroImportarArquivo,
+      "O arquivo selecionado está vazio.",
+    );
+    primeiroInvalido = primeiroInvalido || importarArquivo;
+  } else if (arquivo.size > LIMITE_ARQUIVO_BYTES) {
+    definirErroCampo(
+      importarArquivo,
+      erroImportarArquivo,
+      "O arquivo passa do limite de 2 MB.",
+    );
+    primeiroInvalido = primeiroInvalido || importarArquivo;
+  }
+
+  if (primeiroInvalido) {
+    primeiroInvalido.focus();
+    return;
+  }
+
+  const parametros = new URLSearchParams({
+    id_conta: idConta,
+    nome_arquivo: arquivo.name || "extrato",
+  });
+
+  importando = true;
+  camposImportar.disabled = true;
+  btnImportar.disabled = true;
+  btnCancelarImportar.disabled = true;
+  btnImportar.setAttribute("aria-busy", "true");
+  btnImportar.textContent = "Importando...";
+
+  try {
+    const bytes = await arquivo.arrayBuffer();
+    const resposta = await MF.requisicao(
+      `/api/importacao/extrato?${parametros.toString()}`,
+      {
+        method: "POST",
+        headers: { "Content-Type": "application/octet-stream" },
+        body: bytes,
+      },
+    );
+
+    await carregarMovimentacoes();
+
+    if (!modalImportar.open) {
+      mostrarStatus(
+        resposta && resposta.mensagem
+          ? resposta.mensagem
+          : "Extrato importado com sucesso.",
+      );
+      return;
+    }
+
+    exibirResultadoImportacao(resposta || {});
+  } catch (erro) {
+    if (erro && erro.status === 401) {
+      return;
+    }
+
+    const mensagem =
+      erro &&
+      typeof erro.status === "number" &&
+      erro.status < 500 &&
+      erro.message
+        ? erro.message
+        : "Não consegui importar esse extrato agora. Confira o arquivo e tente novamente.";
+
+    if (!modalImportar.open) {
+      mostrarAlerta(mensagem);
+      return;
+    }
+
+    erroImportar.textContent = mensagem;
+    erroImportar.hidden = false;
+  } finally {
+    importando = false;
+    camposImportar.disabled = !resultadoImportar.hidden;
+    btnImportar.disabled = false;
+    btnCancelarImportar.disabled = false;
+    btnImportar.removeAttribute("aria-busy");
+    btnImportar.textContent = "Importar movimentações";
+  }
+});
 
 // FILTROS E BOTÕES
 

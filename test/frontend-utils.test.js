@@ -176,6 +176,65 @@ test("requisicao em 401 redireciona para /entrar.html e lança ErroApi", async (
   }
 });
 
+test("requisicao envia corpo binário sem serializar em JSON", async () => {
+  const fetchOriginal = globalThis.fetch;
+  const capturados = [];
+
+  globalThis.fetch = async (url, init) => {
+    capturados.push({ url, init });
+    return {
+      status: 200,
+      ok: true,
+      headers: new Headers({ "content-type": "application/json" }),
+      async json() {
+        return { mensagem: "ok" };
+      },
+    };
+  };
+
+  try {
+    const bytes = new Uint8Array([79, 70, 88]).buffer;
+
+    await requisicao("/api/importacao/extrato?id_conta=1", {
+      method: "POST",
+      body: bytes,
+    });
+
+    assert.equal(capturados[0].init.body, bytes);
+    assert.equal(
+      capturados[0].init.headers["Content-Type"],
+      "application/octet-stream",
+    );
+
+    await requisicao("/api/importacao/extrato", {
+      method: "POST",
+      headers: { "content-type": "text/csv; charset=utf-8" },
+      body: new Uint8Array([97, 98, 99]),
+    });
+
+    assert.ok(capturados[1].init.body instanceof Uint8Array);
+    assert.equal(
+      capturados[1].init.headers["content-type"],
+      "text/csv; charset=utf-8",
+    );
+    assert.equal(
+      capturados[1].init.headers["Content-Type"],
+      undefined,
+    );
+
+    const blob = new Blob(["a,b"], { type: "text/csv" });
+    await requisicao("/api/importacao/extrato", {
+      method: "POST",
+      body: blob,
+    });
+
+    assert.equal(capturados[2].init.body, blob);
+    assert.equal(capturados[2].init.headers["Content-Type"], "text/csv");
+  } finally {
+    globalThis.fetch = fetchOriginal;
+  }
+});
+
 test("requisicao propaga a mensagem de erro enviada pela API", async () => {
   const fetchOriginal = globalThis.fetch;
 

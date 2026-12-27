@@ -123,6 +123,11 @@
                 <span class="icone-adicionar" aria-hidden="true"></span>
                 Nova despesa
               </button>
+
+              <button id="btnImportarExtrato" class="btn btn-secundario" type="button">
+                <span class="icone-importar" aria-hidden="true"></span>
+                Importar extrato
+              </button>
             </div>
           </div>
 
@@ -343,6 +348,86 @@
           </button>
           <button type="submit" id="btnSalvarMov" class="btn btn-primario">
             Salvar movimentação
+          </button>
+        </div>
+      </form>
+    </dialog>
+
+    <!-- DIÁLOGO DE IMPORTAÇÃO DE EXTRATO -->
+    <dialog
+      id="modalImportar"
+      class="dialogo dialogo-importar"
+      aria-labelledby="tituloImportar"
+      aria-describedby="descricaoImportar"
+    >
+      <form id="formImportar" class="dialogo-conteudo" novalidate>
+        <div class="dialogo-cabecalho">
+          <div>
+            <h2 id="tituloImportar" class="dialogo-titulo">Importar extrato</h2>
+          </div>
+
+          <button
+            type="button"
+            id="fecharModalImportar"
+            class="dialogo-fechar"
+            aria-label="Fechar janela"
+          >
+            &times;
+          </button>
+        </div>
+
+        <p id="descricaoImportar" class="dialogo-descricao">
+          Traga as movimentações de um arquivo OFX ou CSV do seu banco.
+          Reimportar o mesmo extrato não duplica lançamentos.
+        </p>
+
+        <fieldset id="camposImportar" class="importar-campos">
+          <legend class="sr-only">Dados do extrato</legend>
+
+          <div class="campo">
+            <label for="importarConta">Conta que receberá as movimentações</label>
+            <select id="importarConta" aria-describedby="erroImportarConta">
+              <option value="">Selecione uma conta ativa</option>
+            </select>
+            <p class="campo-erro" id="erroImportarConta" hidden></p>
+          </div>
+
+          <div class="campo">
+            <label for="importarArquivo">Arquivo do extrato</label>
+            <input
+              type="file"
+              id="importarArquivo"
+              accept=".ofx,.qfx,.csv,.txt,.xml,text/csv,application/x-ofx,text/plain,application/xml"
+              aria-describedby="dicaImportarArquivo erroImportarArquivo"
+            />
+            <p class="campo-dica" id="dicaImportarArquivo">
+              Formatos OFX e CSV, com até 2 MB.
+            </p>
+            <p class="campo-erro" id="erroImportarArquivo" hidden></p>
+          </div>
+        </fieldset>
+
+        <div
+          id="resultadoImportar"
+          class="importar-resultado"
+          role="status"
+          aria-live="polite"
+          tabindex="-1"
+          hidden
+        ></div>
+
+        <p id="erroImportar" class="alerta alerta-erro" role="alert" hidden></p>
+
+        <div class="dialogo-acoes">
+          <button
+            type="button"
+            id="btnCancelarImportar"
+            class="btn btn-secundario"
+          >
+            Cancelar
+          </button>
+          <button type="submit" id="btnImportar" class="btn btn-primario">
+            Importar movimentações
           </button>
         </div>
       </form>

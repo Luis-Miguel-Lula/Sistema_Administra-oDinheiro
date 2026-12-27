@@ -53,6 +53,26 @@
     );
   }
 
+  function ehCorpoBinario(corpo) {
+    if (corpo === null || corpo === undefined) {
+      return false;
+    }
+
+    if (typeof ArrayBuffer !== "undefined") {
+      if (corpo instanceof ArrayBuffer) {
+        return true;
+      }
+      if (
+        typeof ArrayBuffer.isView === "function" &&
+        ArrayBuffer.isView(corpo)
+      ) {
+        return true;
+      }
+    }
+
+    return typeof Blob !== "undefined" && corpo instanceof Blob;
+  }
+
   /**
    * Executa uma requisição à API do Leon.
    * @param {string} caminho
@@ -64,10 +84,17 @@
 
     const ehFormData =
       typeof FormData !== "undefined" && body instanceof FormData;
+    const corpoBinario = ehCorpoBinario(body);
     const cabecalhos = { ...headers };
     let corpoFinal = body;
 
-    if (
+    if (corpoBinario) {
+      if (!possuiCabecalho(cabecalhos, "content-type")) {
+        const tipoBlob =
+          typeof Blob !== "undefined" && body instanceof Blob ? body.type : "";
+        cabecalhos["Content-Type"] = tipoBlob || "application/octet-stream";
+      }
+    } else if (
       body !== undefined &&
       body !== null &&
       !ehFormData &&
