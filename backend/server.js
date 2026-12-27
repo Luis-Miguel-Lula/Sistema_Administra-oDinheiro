@@ -20,7 +20,6 @@ const investimentosRoutes = require("./routes/investimentos");
 const noticiasRoutes = require("./routes/noticias");
 const relatoriosRoutes = require("./routes/relatorios");
 const metasRoutes = require("./routes/metas");
-const pluggyRoutes = require("./routes/pluggy");
 
 const {
   iniciarProcessadorAssinaturas,
@@ -32,32 +31,13 @@ app.use(
   helmet({
     contentSecurityPolicy: {
       directives: {
-        scriptSrc: [
-          "'self'",
-          "https://cdn.jsdelivr.net",
-          "https://cdn.pluggy.ai",
-        ],
-        scriptSrcElem: [
-          "'self'",
-          "https://cdn.jsdelivr.net",
-          "https://cdn.pluggy.ai",
-        ],
-
-        // O widget Pluggy Connect roda em iframe próprio e fala com a API.
-        frameSrc: ["'self'", "https://connect.pluggy.ai"],
-        connectSrc: [
-          "'self'",
-          "https://api.pluggy.ai",
-          "https://connect.pluggy.ai",
-        ],
+        scriptSrc: ["'self'", "https://cdn.jsdelivr.net"],
+        scriptSrcElem: ["'self'", "https://cdn.jsdelivr.net"],
 
         // Permite imagens do próprio sistema e de servidores externos HTTPS.
         imgSrc: ["'self'", "data:", "https:"],
       },
     },
-    // O Allowed Connect domains usa a origem do referenciador para validar o
-    // domínio que embute o widget; `no-referrer` bloqueia o Connect no Firefox.
-    referrerPolicy: { policy: "strict-origin-when-cross-origin" },
   }),
 );
 
@@ -81,7 +61,6 @@ app.use("/api/investimentos", investimentosRoutes);
 app.use("/api/relatorios", relatoriosRoutes);
 app.use("/api/metas", metasRoutes);
 app.use("/api/noticias", noticiasRoutes);
-app.use("/api/pluggy", pluggyRoutes);
 
 // Teste da API
 app.get("/api/status", (req, res) => {

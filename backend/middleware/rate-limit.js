@@ -1,27 +1,26 @@
 // Limitador de requisições em memória (por IP), sem dependências externas.
-// Cada limitador criado tem sua própria janela e contagem: rotas diferentes
-// (login, cadastro, Pluggy etc.) não consomem o orçamento umas das outras.
 // Adequado para uma instância do servidor; em ambientes com múltiplas
 // instâncias, substituir por um store compartilhado (ex.: Redis).
 
-function criarLimitador({ max, janelaMs, mensagem }) {
-  const janelas = new Map();
-  let ultimaLimpeza = Date.now();
+const janelas = new Map();
 
-  function limparJanelasExpiradas(agora) {
-    if (agora - ultimaLimpeza < 60 * 1000) {
-      return;
-    }
+let ultimaLimpeza = Date.now();
 
-    for (const [chave, janela] of janelas) {
-      if (janela.resetEm <= agora) {
-        janelas.delete(chave);
-      }
-    }
-
-    ultimaLimpeza = agora;
+function limparJanelasExpiradas(agora) {
+  if (agora - ultimaLimpeza < 60 * 1000) {
+    return;
   }
 
+  for (const [chave, janela] of janelas) {
+    if (janela.resetEm <= agora) {
+      janelas.delete(chave);
+    }
+  }
+
+  ultimaLimpeza = agora;
+}
+
+function criarLimitador({ max, janelaMs, mensagem }) {
   return function limitar(req, res, next) {
     const agora = Date.now();
 

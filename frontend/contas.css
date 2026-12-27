@@ -176,15 +176,6 @@
   font-size: var(--texto-sm);
 }
 
-.pagina-contas .cabecalho-contas-acoes {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: flex-end;
-  gap: 12px;
-  flex-shrink: 0;
-}
-
 .pagina-contas .lista-contas {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -370,12 +361,6 @@
     align-items: flex-start;
     flex-direction: column;
     gap: 14px;
-  }
-
-  .pagina-contas .cabecalho-contas-acoes {
-    width: 100%;
-    flex-direction: column;
-    align-items: stretch;
   }
 
   .pagina-contas .cabecalho-contas .btn {

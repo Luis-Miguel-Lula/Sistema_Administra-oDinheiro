@@ -9,7 +9,6 @@
     <link rel="stylesheet" href="css/tokens.css" />
     <link rel="stylesheet" href="css/base.css" />
     <link rel="stylesheet" href="css/components.css" />
-    <link rel="stylesheet" href="css/pluggy.css" />
     <link rel="stylesheet" href="dashboard.css" />
     <link rel="stylesheet" href="cartoes.css" />
     <link rel="stylesheet" href="css/layout.css" />
@@ -110,25 +109,12 @@
                 0 cartões ativos
               </span>
 
-              <button id="btnConectarPluggy" class="btn btn-secundario" type="button">
-                <span class="icone-conectar" aria-hidden="true"></span>
-                Conectar banco ou cartão
-              </button>
-
               <button id="btnNovoCartao" class="btn btn-primario" type="button">
                 <span class="icone-adicionar" aria-hidden="true"></span>
                 Novo cartão
               </button>
             </div>
           </div>
-
-          <section
-            id="pluggyRegiao"
-            class="pluggy-regiao"
-            aria-label="Conexão com banco ou cartão"
-            aria-live="polite"
-            hidden
-          ></section>
 
           <div id="estadoCartoes" class="cartoes-estado" hidden></div>
 
@@ -620,7 +606,6 @@
     <script src="js/estados.js"></script>
     <script src="js/dialogos.js"></script>
     <script src="js/shell.js"></script>
-    <script src="js/pluggy.js"></script>
     <script src="cartoes.js"></script>
   </body>
 </html>

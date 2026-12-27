@@ -44,15 +44,11 @@ CREATE TABLE contas (
     instituicao VARCHAR(100),
     saldo_inicial DECIMAL(14,2) NOT NULL DEFAULT 0,
 
-    -- Identificador da conta no Pluggy (quando importada). NULL para contas manuais.
-    id_pluggy_conta CHAR(36) NULL,
-
     data_criacao DATETIME DEFAULT CURRENT_TIMESTAMP,
 
     status ENUM('ativa', 'inativa') DEFAULT 'ativa',
 
     UNIQUE (id_conta, id_usuario),
-    UNIQUE KEY uq_contas_pluggy (id_usuario, id_pluggy_conta),
 
     FOREIGN KEY (id_usuario)
         REFERENCES usuarios(id_usuario),
@@ -145,9 +141,6 @@ CREATE TABLE lancamentos (
 
     observacao TEXT,
 
-    -- Identificador da transação no Pluggy (quando importada). NULL para lançamentos manuais.
-    id_pluggy_transacao CHAR(36) NULL,
-
     data_registro DATETIME DEFAULT CURRENT_TIMESTAMP,
 
     FOREIGN KEY (id_usuario)
@@ -155,8 +148,6 @@ CREATE TABLE lancamentos (
 
     FOREIGN KEY (id_conta, id_usuario)
         REFERENCES contas(id_conta, id_usuario),
-
-    UNIQUE KEY uq_lancamentos_pluggy (id_usuario, id_pluggy_transacao),
 
     FOREIGN KEY (id_categoria, id_usuario)
         REFERENCES categorias(id_categoria, id_usuario),
@@ -229,15 +220,11 @@ CREATE TABLE cartoes (
     dia_fechamento INT NOT NULL,
     dia_vencimento INT NOT NULL,
 
-    -- Identificador da conta de cartão no Pluggy (quando importado).
-    id_pluggy_conta CHAR(36) NULL,
-
     status ENUM('ativo', 'inativo') DEFAULT 'ativo',
 
     data_cadastro DATETIME DEFAULT CURRENT_TIMESTAMP,
 
     UNIQUE (id_cartao, id_usuario),
-    UNIQUE KEY uq_cartoes_pluggy (id_usuario, id_pluggy_conta),
 
     FOREIGN KEY (id_usuario)
         REFERENCES usuarios(id_usuario),
@@ -295,9 +282,6 @@ CREATE TABLE compras_cartao (
 
     data_compra DATE NOT NULL,
 
-    -- Identificador da transação no Pluggy (quando importada como compra).
-    id_pluggy_transacao CHAR(36) NULL,
-
     data_registro DATETIME DEFAULT CURRENT_TIMESTAMP,
 
     FOREIGN KEY (id_cartao, id_usuario)
@@ -307,7 +291,6 @@ CREATE TABLE compras_cartao (
         REFERENCES categorias(id_categoria, id_usuario),
 
     UNIQUE (id_compra, id_usuario),
-    UNIQUE KEY uq_compras_cartao_pluggy (id_usuario, id_pluggy_transacao),
 
     CHECK (valor_total > 0),
     CHECK (quantidade_parcelas > 0)
@@ -649,38 +632,6 @@ CREATE TABLE historico_metas (
     CHECK (valor_adicionado > 0),
 
     INDEX idx_historico_meta (id_meta, data_contribuicao)
-);
-
--- =====================================================
--- 19. CONEXOES PLUGGY (metadados dos itens conectados)
--- =====================================================
-
-CREATE TABLE pluggy_itens (
-    id_pluggy_item INT AUTO_INCREMENT PRIMARY KEY,
-
-    id_usuario INT NOT NULL,
-
-    item_id CHAR(36) NOT NULL,
-
-    connector_id INT NULL,
-    connector_nome VARCHAR(150) NULL,
-
-    status VARCHAR(40) NULL,
-    execution_status VARCHAR(60) NULL,
-
-    data_conexao DATETIME DEFAULT CURRENT_TIMESTAMP,
-
-    data_atualizacao DATETIME
-        DEFAULT CURRENT_TIMESTAMP
-        ON UPDATE CURRENT_TIMESTAMP,
-
-    UNIQUE KEY uq_pluggy_itens_item (item_id),
-
-    FOREIGN KEY (id_usuario)
-        REFERENCES usuarios(id_usuario)
-        ON DELETE CASCADE,
-
-    INDEX idx_pluggy_itens_usuario (id_usuario, data_conexao)
 );
 
 -- =====================================================

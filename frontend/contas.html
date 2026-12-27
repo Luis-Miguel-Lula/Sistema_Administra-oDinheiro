@@ -9,7 +9,6 @@
     <link rel="stylesheet" href="css/tokens.css" />
     <link rel="stylesheet" href="css/base.css" />
     <link rel="stylesheet" href="css/components.css" />
-    <link rel="stylesheet" href="css/pluggy.css" />
     <link rel="stylesheet" href="dashboard.css" />
     <link rel="stylesheet" href="contas.css" />
     <link rel="stylesheet" href="css/layout.css" />
@@ -84,26 +83,11 @@
               <p>Visualize e administre suas contas financeiras.</p>
             </div>
 
-            <div class="cabecalho-contas-acoes">
-              <button id="btnConectarPluggy" class="btn btn-secundario" type="button">
-                <span class="icone-conectar" aria-hidden="true"></span>
-                Conectar banco ou cartão
-              </button>
-
-              <button id="btnNovaConta" class="btn btn-primario" type="button">
-                <span class="icone-adicionar" aria-hidden="true"></span>
-                Nova conta
-              </button>
-            </div>
+            <button id="btnNovaConta" class="btn btn-primario" type="button">
+              <span class="icone-adicionar" aria-hidden="true"></span>
+              Nova conta
+            </button>
           </div>
-
-          <section
-            id="pluggyRegiao"
-            class="pluggy-regiao"
-            aria-label="Conexão com banco ou cartão"
-            aria-live="polite"
-            hidden
-          ></section>
 
           <div id="estadoContas" class="contas-estado" hidden></div>
 
@@ -258,7 +242,6 @@
     <script src="js/estados.js"></script>
     <script src="js/dialogos.js"></script>
     <script src="js/shell.js"></script>
-    <script src="js/pluggy.js"></script>
     <script src="contas.js"></script>
   </body>
 </html>

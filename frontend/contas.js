@@ -612,22 +612,6 @@ if (btnSair && modalSair) {
   });
 }
 
-// CONEXÃO BANCÁRIA (PLUGGY)
-
-const btnConectarPluggy = document.getElementById("btnConectarPluggy");
-const pluggyRegiao = document.getElementById("pluggyRegiao");
-
-if (window.MF && MF.pluggy && btnConectarPluggy && pluggyRegiao) {
-  MF.pluggy.configurar({
-    botao: btnConectarPluggy,
-    regiao: pluggyRegiao,
-    aoStatus: mostrarStatus,
-    aoFinalizar: async () => {
-      await carregarContas();
-    },
-  });
-}
-
 // INICIAR
 
 carregarContas();
