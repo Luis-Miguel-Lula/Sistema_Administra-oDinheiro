@@ -1,144 +1,40 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 450" width="320" height="450" fill="none">
-<defs><clipPath id="recorte-rosto"><path d="M 0 -94 C 46 -96 84 -72 94 -32 C 102 2 98 40 76 66 C 58 86 28 94 0 94 C -28 94 -58 86 -76 66 C -98 40 -102 2 -94 -32 C -84 -72 -46 -96 0 -94 Z"/></clipPath></defs>
-<g transform="translate(160 225) scale(0.92) translate(-160 -225)">
-
-    <path d="M 24 300 C 34 304 42 304 52 300 M 14 332 C 28 337 40 337 54 332 M 30 364 C 40 368 50 368 60 364"
-          stroke="#657431" stroke-width="6" stroke-linecap="round" opacity=".75"/>
-  <g transform="rotate(4 160 320)">
-    <ellipse cx="160" cy="430" rx="110" ry="13" fill="#2F2524" opacity=".10"/>
-    <g>
-    <path d="M 228 348 C 282 358 306 330 302 292 C 300 268 282 252 262 256" stroke="#2F2524" stroke-width="40" stroke-linecap="round"/>
-    <path d="M 228 348 C 282 358 306 330 302 292 C 300 268 282 252 262 256" stroke="#E58133" stroke-width="28" stroke-linecap="round"/>
-    <path d="M 228 348 C 282 358 306 330 302 292 C 300 268 282 252 262 256" stroke="#5F3624" stroke-width="28" stroke-dasharray="14 34" stroke-dashoffset="-18"/>
-    <circle cx="262" cy="256" r="14" fill="#5F3624"/>
-  </g>
-    
-  <!-- pernas e patas -->
-  <path d="M 110 376 L 154 376 L 152 404 C 140 412 116 410 104 402 Z" fill="#2F2524" stroke="#2F2524" stroke-width="6" stroke-linejoin="round"/>
-  <path d="M 210 376 L 166 376 L 168 404 C 180 412 204 410 216 402 Z" fill="#2F2524" stroke="#2F2524" stroke-width="6" stroke-linejoin="round"/>
-  <g transform="translate(114 408)">
-    <path d="M -28 2 C -30 -12 -16 -20 0 -20 C 16 -20 30 -12 28 2 C 26 14 14 20 0 20 C -14 20 -26 14 -28 2 Z"
-          fill="#E58133" stroke="#2F2524" stroke-width="6" stroke-linejoin="round"/>
-    <path d="M -12 -14 C -11 -8 -11 -4 -12 0 M 0 -17 L 0 0 M 12 -14 C 11 -8 11 -4 12 0"
-          stroke="#5F3624" stroke-width="5" stroke-linecap="round"/>
-  </g><g transform="translate(206 414)">
-    <path d="M -28 2 C -30 -12 -16 -20 0 -20 C 16 -20 30 -12 28 2 C 26 14 14 20 0 20 C -14 20 -26 14 -28 2 Z"
-          fill="#E58133" stroke="#2F2524" stroke-width="6" stroke-linejoin="round"/>
-    <path d="M -12 -14 C -11 -8 -11 -4 -12 0 M 0 -17 L 0 0 M 12 -14 C 11 -8 11 -4 12 0"
-          stroke="#5F3624" stroke-width="5" stroke-linecap="round"/>
-  </g>
-
-  <!-- paletó -->
-  <path d="M 112 250 C 88 258 78 286 76 316 C 74 340 72 364 72 378 C 72 390 80 398 96 400 L 224 400 C 240 398 248 390 248 378 C 248 364 246 340 244 316 C 242 286 232 258 208 250 Z"
-        fill="#2F2524" stroke="#2F2524" stroke-width="6" stroke-linejoin="round"/>
-
-  <!-- camisa -->
-  <path d="M 118 246 L 160 342 L 202 246 Z" fill="#FFFDFA" stroke="#2F2524" stroke-width="4" stroke-linejoin="round"/>
-
-  <!-- gravata -->
-  <path d="M 156 266 L 164 266 L 170 312 L 160 328 L 150 312 Z" fill="#2F2524" stroke="#2F2524" stroke-width="4" stroke-linejoin="round"/>
-  <path d="M 160 272 L 160 308" stroke="#3C302E" stroke-width="3" stroke-linecap="round"/>
-
-  <!-- gola -->
-  <path d="M 116 246 L 148 252 L 140 270 L 116 258 Z" fill="#FFFDFA" stroke="#2F2524" stroke-width="3.5" stroke-linejoin="round"/>
-  <path d="M 204 246 L 172 252 L 180 270 L 204 258 Z" fill="#FFFDFA" stroke="#2F2524" stroke-width="3.5" stroke-linejoin="round"/>
-
-  <!-- no da gravata -->
-  <path d="M 152 248 L 168 248 L 164 268 L 156 268 Z" fill="#2F2524" stroke="#2F2524" stroke-width="4" stroke-linejoin="round"/>
-  <path d="M 160 254 L 160 262" stroke="#3C302E" stroke-width="2.5" stroke-linecap="round"/>
-
-  <!-- lapelas -->
-  <path d="M 122 246 C 108 258 96 278 90 302 L 108 310 L 102 326 C 118 338 136 346 156 350 L 160 342 Z"
-        fill="#3C302E" stroke="#2F2524" stroke-width="4" stroke-linejoin="round"/>
-  <path d="M 198 246 C 212 258 224 278 230 302 L 212 310 L 218 326 C 202 338 184 346 164 350 L 160 342 Z"
-        fill="#3C302E" stroke="#2F2524" stroke-width="4" stroke-linejoin="round"/>
-
-  <!-- costuras, bolsos e botao -->
-  <path d="M 160 350 C 159 366 159 382 160 398" stroke="#3C302E" stroke-width="4" stroke-linecap="round"/>
-  <path d="M 86 356 C 98 361 110 363 122 363 M 234 356 C 222 361 210 363 198 363" stroke="#3C302E" stroke-width="4" stroke-linecap="round"/>
-  <path d="M 82 300 C 78 324 78 350 84 372 M 238 300 C 242 324 242 350 236 372" stroke="#3C302E" stroke-width="4" stroke-linecap="round"/>
-  <circle cx="160" cy="366" r="5.5" fill="#3C302E" stroke="#2F2524" stroke-width="3"/>
-    <g transform="translate(160 160) rotate(4) scale(1)">
-  <!-- juba de fundo, varrida para cima/esquerda -->
-  <path d="M -96 20 C -118 24 -136 16 -146 4 C -148 -10 -144 -22 -134 -32 C -154 -36 -166 -52 -164 -70 C -148 -64 -134 -70 -122 -82 C -132 -96 -134 -116 -120 -132 C -112 -118 -98 -110 -84 -114 C -82 -134 -66 -150 -42 -156 C -42 -140 -30 -126 -14 -118 C 4 -138 28 -148 54 -142 C 42 -126 44 -108 58 -98 C 80 -112 106 -108 122 -92 C 106 -82 100 -64 108 -46 C 128 -44 142 -26 140 -6 C 124 -12 112 -2 100 14 Z"
-        fill="#5F3624" stroke="#2F2524" stroke-width="6.5" stroke-linejoin="round"/>
-  <path d="M -140 -58 C -148 -48 -152 -38 -152 -28 M -136 -14 C -142 -8 -146 -2 -148 4 M -114 -106 C -104 -94 -96 -82 -92 -70 M -34 -140 C -32 -128 -24 -118 -12 -112 M 46 -130 C 42 -118 46 -106 56 -98 M 104 -86 C 98 -78 96 -68 100 -58"
-        stroke="#9A4A12" stroke-width="5" stroke-linecap="round" opacity=".55"/>
-
-  <!-- orelhas -->
-  <path d="M -104 -40 C -122 -68 -114 -104 -86 -108 C -58 -112 -44 -86 -56 -56 C -70 -68 -88 -60 -104 -40 Z"
-        fill="#E58133" stroke="#2F2524" stroke-width="6.5" stroke-linejoin="round"/>
-  <path d="M -98 -54 C -108 -72 -104 -94 -86 -96 C -70 -98 -62 -82 -68 -66 C -78 -74 -88 -68 -98 -54 Z" fill="#EDC9A9"/>
-  <g transform="scale(-1 1)">
-    <path d="M -104 -40 C -122 -68 -114 -104 -86 -108 C -58 -112 -44 -86 -56 -56 C -70 -68 -88 -60 -104 -40 Z"
-          fill="#E58133" stroke="#2F2524" stroke-width="6.5" stroke-linejoin="round"/>
-    <path d="M -98 -54 C -108 -72 -104 -94 -86 -96 C -70 -98 -62 -82 -68 -66 C -78 -74 -88 -68 -98 -54 Z" fill="#EDC9A9"/>
-  </g>
-
-  <!-- formato do rosto -->
-  <path d="M 0 -94 C 46 -96 84 -72 94 -32 C 102 2 98 40 76 66 C 58 86 28 94 0 94 C -28 94 -58 86 -76 66 C -98 40 -102 2 -94 -32 C -84 -72 -46 -96 0 -94 Z"
-        fill="#E58133"/>
-
-  <g clip-path="url(#recorte-rosto)">
-    <!-- focinho e bochechas creme -->
-    <path d="M -104 -4 C -100 14 -86 26 -68 30 C -50 34 -36 30 -24 24 C -15 19 -8 18 0 18 C 8 18 15 19 24 24 C 36 30 50 34 68 30 C 86 26 100 14 104 -4 L 104 104 L -104 104 Z"
-          fill="#F6D9BF"/>
-
-    <!-- listras da testa -->
-    <path d="M 0 -96 C 14 -80 14 -56 0 -38 C -14 -56 -14 -80 0 -96 Z" fill="#5F3624"/>
-    <path d="M -46 -94 C -31 -80 -22 -64 -22 -46 C -35 -57 -46 -74 -54 -92 Z" fill="#5F3624"/>
-    <path d="M 46 -94 C 31 -80 22 -64 22 -46 C 35 -57 46 -74 54 -92 Z" fill="#5F3624"/>
-    <path d="M -88 -74 C -75 -67 -66 -56 -62 -44 C -75 -49 -86 -59 -94 -68 Z" fill="#5F3624"/>
-    <path d="M 88 -74 C 75 -67 66 -56 62 -44 C 75 -49 86 -59 94 -68 Z" fill="#5F3624"/>
-
-    <!-- listras das bochechas -->
-    <path d="M -104 -4 C -88 -6 -73 0 -62 12 C -76 12 -90 10 -104 4 Z" fill="#5F3624"/>
-    <path d="M -104 30 C -90 30 -76 34 -64 44 C -78 44 -92 42 -104 40 Z" fill="#5F3624"/>
-    <path d="M 104 -4 C 88 -6 73 0 62 12 C 76 12 90 10 104 4 Z" fill="#5F3624"/>
-    <path d="M 104 30 C 90 30 76 34 64 44 C 78 44 92 42 104 40 Z" fill="#5F3624"/>
-
-    <!-- franja da juba sobre a testa -->
-    <path d="M -104 -52 C -98 -86 -70 -102 -34 -106 C -2 -110 32 -106 58 -95 C 86 -83 102 -70 106 -50 C 95 -62 84 -70 70 -72 C 66 -68 58 -64 48 -62 C 48 -70 42 -78 32 -84 C 22 -80 10 -76 -2 -74 C 0 -80 -6 -88 -18 -94 C -32 -86 -48 -80 -64 -78 C -78 -76 -94 -68 -104 -52 Z"
-          fill="#5F3624" stroke="#2F2524" stroke-width="5" stroke-linejoin="round"/>
-    <path d="M -64 -92 C -50 -96 -38 -96 -26 -92 M 32 -94 C 44 -92 56 -86 64 -78 M 28 -72 C 32 -76 38 -80 44 -82"
-          stroke="#9A4A12" stroke-width="4.5" stroke-linecap="round" opacity=".6"/>
-  </g>
-
-  <!-- contorno do rosto por cima -->
-  <path d="M 0 -94 C 46 -96 84 -72 94 -32 C 102 2 98 40 76 66 C 58 86 28 94 0 94 C -28 94 -58 86 -76 66 C -98 40 -102 2 -94 -32 C -84 -72 -46 -96 0 -94 Z"
-        stroke="#2F2524" stroke-width="6.5" stroke-linejoin="round"/>
-
-  <!-- focinho: nariz, boca e bigodes -->
-  <path d="M -14 22 C -8 16 8 16 14 22 C 15 30 6 36 0 36 C -6 36 -15 30 -14 22 Z"
-        fill="#5F3624" stroke="#2F2524" stroke-width="3.5" stroke-linejoin="round"/>
-  <ellipse cx="-4" cy="23" rx="4.5" ry="2.4" fill="#FFFDFA" opacity=".5"/>
-  <path d="M 0 35 L 0 41" stroke="#5F3624" stroke-width="5" stroke-linecap="round"/>
-    <path d="M 0 41 C -7 50 -23 51 -33 42" stroke="#5F3624" stroke-width="5.5" stroke-linecap="round"/>
-    <path d="M 0 41 C 7 50 23 50 35 38" stroke="#5F3624" stroke-width="5.5" stroke-linecap="round"/>
-  <g fill="#5F3624" opacity=".55">
-    <circle cx="-38" cy="42" r="2.2"/><circle cx="-49" cy="48" r="2.2"/><circle cx="-35" cy="53" r="2.2"/>
-    <circle cx="38" cy="42" r="2.2"/><circle cx="49" cy="48" r="2.2"/><circle cx="35" cy="53" r="2.2"/>
-  </g>
-
-  <g transform="translate(-43 -6) scale(-1 1)">
-      <ellipse cx="0" cy="0" rx="22.5" ry="25" fill="#FFFDFA" stroke="#2F2524" stroke-width="4.5"/>
-      <circle cx="-4" cy="2" r="16.8" fill="#4A5623"/>
-      <circle cx="-4" cy="2" r="13.3" fill="#657431"/>
-      <ellipse cx="-4" cy="3" rx="8.4" ry="11" fill="#2F2524"/>
-      <circle cx="2" cy="-5" r="5.4" fill="#FFFDFA"/>
-      <circle cx="-10" cy="8" r="2.4" fill="#FFFDFA" opacity=".85"/>
-      <path d="M -24 0 C -20 -18 -2 -29 14 -25 C 20 -23 24 -15 25 -6" stroke="#2F2524" stroke-width="9" stroke-linecap="round"/>
-    </g><g transform="translate(43 -6) scale(1 1)">
-      <ellipse cx="0" cy="0" rx="22.5" ry="25" fill="#FFFDFA" stroke="#2F2524" stroke-width="4.5"/>
-      <circle cx="4" cy="2" r="16.8" fill="#4A5623"/>
-      <circle cx="4" cy="2" r="13.3" fill="#657431"/>
-      <ellipse cx="4" cy="3" rx="8.4" ry="11" fill="#2F2524"/>
-      <circle cx="-2" cy="-5" r="5.4" fill="#FFFDFA"/>
-      <circle cx="10" cy="8" r="2.4" fill="#FFFDFA" opacity=".85"/>
-      <path d="M -24 0 C -20 -18 -2 -29 14 -25 C 20 -23 24 -15 25 -6" stroke="#2F2524" stroke-width="9" stroke-linecap="round"/>
-    </g>
-  <path transform="translate(-43 0) scale(-1 1)" d="M -34 -34 C -14 -40 10 -46 30 -48" stroke="#5F3624" stroke-width="11" stroke-linecap="round"/><path transform="translate(43 0) scale(1 1)" d="M -34 -34 C -14 -40 10 -46 30 -48" stroke="#5F3624" stroke-width="11" stroke-linecap="round"/>
-</g>
-  </g>
-</g>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 450" width="320" height="450">
+<ellipse cx="160" cy="424" rx="106" ry="13" fill="#2F2524" opacity=".12"/>
+<!-- cauda listrada -->
+<path d="M218 350 C285 378 307 340 290 300 C280 278 260 276 250 289" fill="none" stroke="#3B241F" stroke-width="30" stroke-linecap="round"/>
+<path d="M218 350 C285 378 307 340 290 300 C280 278 260 276 250 289" fill="none" stroke="#E98232" stroke-width="21" stroke-linecap="round" stroke-dasharray="23 29"/>
+<!-- corpo compacto e terno -->
+<path d="M103 287 Q160 264 217 287 Q245 310 243 381 Q160 405 77 381 Q75 311 103 287Z" fill="#211C1D" stroke="#2F2524" stroke-width="7"/>
+<path d="M119 280 L160 349 L201 280 Q181 268 160 271 Q139 268 119 280Z" fill="#FFFDFA"/>
+<path d="M151 291 L169 291 L177 354 L160 374 L143 354Z" fill="#211C1D" stroke="#171516" stroke-width="4"/>
+<path d="M160 296 L160 350" stroke="#514443" stroke-width="3"/>
+<path d="M82 316 Q58 340 72 378 M238 316 Q260 340 248 378" stroke="#211C1D" stroke-width="23" stroke-linecap="round"/>
+<path d="M105 378 Q120 395 139 383 L137 414 Q116 427 99 409Z M181 383 Q200 395 217 378 L221 409 Q204 427 183 414Z" fill="#E98232" stroke="#2F2524" stroke-width="6"/>
+<path d="M111 404 L108 415 M126 406 L125 418 M194 406 L195 418 M209 404 L212 415" stroke="#5F3624" stroke-width="4" stroke-linecap="round"/>
+<!-- juba em camadas -->
+<path d="M48 184 Q20 168 39 139 L18 130 Q43 112 54 91 Q37 76 58 65 Q79 52 104 58 Q87 38 92 23 Q120 48 145 45 Q158 18 180 18 Q178 39 197 46 Q229 29 249 49 Q239 64 260 75 Q291 89 276 119 L300 139 Q279 151 274 174 Q292 199 268 215 Q281 239 248 254 Q224 279 192 264 Q167 287 139 267 Q105 281 82 250 Q49 247 56 220 Q31 210 48 184Z" fill="#321D1A" stroke="#241715" stroke-width="8" stroke-linejoin="round"/>
+<path d="M43 137 Q75 78 130 61 Q100 87 91 119 Q139 73 193 60 Q159 89 145 121 Q206 76 253 99 Q216 107 194 140 Q249 122 278 154 Q232 150 209 178 Q253 180 267 211 Q223 194 193 214 Q217 239 241 247 Q195 250 175 225 Q143 259 106 236 Q126 215 127 192 Q91 231 56 211 Q86 184 89 159 Q61 185 39 174Z" fill="#593020"/>
+<path d="M68 126 Q98 74 153 65 Q120 94 114 119 Q169 82 221 90 Q183 105 170 133 Q227 117 259 151 Q214 143 195 171 Q223 180 240 204 Q199 190 179 210 Q150 231 116 210 Q84 205 68 181Z" fill="#6B3925"/>
+<!-- oreilles -->
+<path d="M73 132 Q61 72 101 69 Q135 70 130 130Z M190 129 Q190 69 226 72 Q260 81 242 143Z" fill="#E98232" stroke="#2B1B19" stroke-width="9"/>
+<path d="M88 117 Q84 87 103 86 Q119 90 117 120Z M207 117 Q208 88 226 91 Q239 99 231 124Z" fill="#F3C5A7"/>
+<!-- rosto -->
+<path d="M72 132 Q91 90 160 91 Q229 90 248 132 Q266 184 235 225 Q207 263 160 263 Q113 263 85 225 Q54 184 72 132Z" fill="#F08A35" stroke="#2B1B19" stroke-width="8"/>
+<!-- bochechas claras -->
+<path d="M83 190 Q106 178 132 197 Q144 226 121 239 Q91 239 77 218Z M188 197 Q214 178 237 190 L243 218 Q228 239 199 239 Q176 226 188 197Z" fill="#F6D2B4"/>
+<!-- listras da testa -->
+<path d="M107 108 Q122 131 141 135 Q129 112 130 96 Q145 119 160 124 Q175 117 190 96 Q187 119 179 135 Q202 130 215 108 Q207 145 181 151 Q160 143 139 151 Q113 145 107 108Z" fill="#44251F"/>
+<path d="M77 154 Q99 144 112 164 Q97 170 89 188Z M243 154 Q221 144 208 164 Q223 170 231 188Z" fill="#44251F"/>
+<!-- olhos grandes verdes -->
+<ellipse cx="124" cy="178" rx="27" ry="34" fill="#FFFDFA" stroke="#2B1B19" stroke-width="5"/>
+<ellipse cx="196" cy="178" rx="27" ry="34" fill="#FFFDFA" stroke="#2B1B19" stroke-width="5"/>
+<ellipse cx="127" cy="182" rx="17" ry="24" fill="#6D8B3D"/><ellipse cx="193" cy="182" rx="17" ry="24" fill="#6D8B3D"/>
+<ellipse cx="129" cy="185" rx="8" ry="16" fill="#20201B"/><ellipse cx="191" cy="185" rx="8" ry="16" fill="#20201B"/>
+<circle cx="134" cy="170" r="7" fill="white"/><circle cx="198" cy="170" r="7" fill="white"/>
+<path d="M104 166 Q125 154 146 166" stroke="#2F2524" stroke-width="8" fill="none" stroke-linecap="round"/><path d="M174 166 Q195 154 216 166" stroke="#2F2524" stroke-width="8" fill="none" stroke-linecap="round"/>
+<!-- focinho -->
+<path d="M136 213 Q160 198 184 213 Q179 238 160 241 Q141 238 136 213Z" fill="#F6D2B4"/>
+<path d="M151 209 Q160 202 169 209 Q168 220 160 221 Q152 220 151 209Z" fill="#4B2B24"/>
+<path d="M143 218 Q160 234 178 218" stroke="#5F3624" stroke-width="6" fill="none" stroke-linecap="round"/>
+<path d="M38 302 Q8 276 30 249" stroke="#E58133" stroke-width="17" fill="none" stroke-linecap="round"/><path d="M15 218 L5 203 M35 204 L34 184 M55 214 L67 198" stroke="#657C36" stroke-width="7" stroke-linecap="round"/>
 </svg>

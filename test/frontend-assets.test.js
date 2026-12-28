@@ -83,7 +83,7 @@ test("logotipo, símbolo e favicon da marca Leon usam a paleta aprovada", () => 
   ]) {
     const svg = ler(caminho);
 
-    for (const cor of ["#E58133", "#2F2524", "#EDC9A9", "#657431"]) {
+    for (const cor of ["#E98232", "#2F2524", "#F6D2B4", "#6D8B3D"]) {
       assert.ok(
         svg.toUpperCase().includes(cor),
         `${caminho} deve usar a cor da paleta ${cor}`,
