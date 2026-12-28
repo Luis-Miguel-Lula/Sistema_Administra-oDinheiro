@@ -421,6 +421,87 @@ test("sem cartão ativo, Nova compra orienta com estado inline e link para cadas
   expect(errosDePagina).toEqual([]);
 });
 
+test("cartões usam cor do banco emissor e símbolo da bandeira", async ({
+  page,
+}) => {
+  const errosDePagina = [];
+  page.on("pageerror", (erro) => errosDePagina.push(String(erro)));
+
+  await prepararSemAlertas(page);
+  await montarApi(page, {
+    cartoes: [
+      cartaoInicial({ id_cartao: 1, nome: "Cartão roxo" }),
+      cartaoInicial({
+        id_cartao: 2,
+        nome: "Cartão azul",
+        banco_emissor: "Itaú",
+        bandeira: "Visa",
+      }),
+      cartaoInicial({
+        id_cartao: 3,
+        nome: "Cartão laranja",
+        banco_emissor: "Inter",
+        bandeira: "Elo",
+      }),
+      cartaoInicial({
+        id_cartao: 4,
+        nome: "Cartão ciano",
+        banco_emissor: "Mercado Pago",
+        bandeira: "American Express",
+      }),
+      cartaoInicial({
+        id_cartao: 5,
+        nome: "Cartão reserva",
+        banco_emissor: "Banco Inventado",
+        bandeira: "Outra",
+      }),
+    ],
+  });
+
+  await page.goto(`${servidor.url}/cartoes.html`);
+
+  const cenarios = [
+    { nome: "Cartão roxo", tema: "nubank", bandeira: "Bandeira Mastercard", arquivo: "mastercard.svg" },
+    { nome: "Cartão azul", tema: "itau", bandeira: "Bandeira Visa", arquivo: "visa.svg" },
+    { nome: "Cartão laranja", tema: "inter", bandeira: "Bandeira Elo", arquivo: "elo.svg" },
+    { nome: "Cartão ciano", tema: "mercado-pago", bandeira: "Bandeira American Express", arquivo: "american-express.svg" },
+    { nome: "Cartão reserva", tema: "outro", bandeira: "Outra bandeira", arquivo: "outra.svg" },
+  ];
+
+  const fundos = new Set();
+
+  for (const cenario of cenarios) {
+    const item = page
+      .locator("#listaCartoes .cartao-item")
+      .filter({ hasText: cenario.nome });
+    await expect(item).toBeVisible();
+
+    const visual = item.locator(".cartao-visual");
+    await expect(visual).toHaveAttribute("data-tema", cenario.tema);
+
+    const fundo = await visual.evaluate(
+      (elemento) => getComputedStyle(elemento).backgroundImage,
+    );
+    expect(fundo).toContain("gradient");
+    fundos.add(fundo);
+
+    const símbolo = item.getByRole("img", { name: cenario.bandeira });
+    await expect(símbolo).toHaveAttribute(
+      "src",
+      new RegExp(`assets/bandeiras/${cenario.arquivo}$`),
+    );
+    await expect
+      .poll(() =>
+        símbolo.evaluate((img) => img.complete && img.naturalWidth > 0),
+      )
+      .toBe(true);
+  }
+
+  expect(fundos.size).toBeGreaterThan(1);
+  expect(await page.evaluate(() => window.__alertas)).toEqual([]);
+  expect(errosDePagina).toEqual([]);
+});
+
 test("diálogo de compra prende foco e prévia de parcela atualiza sem recarregar; compra é listada", async ({
   page,
 }) => {

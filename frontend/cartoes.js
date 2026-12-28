@@ -7,8 +7,85 @@
 
 const API_CARTOES = "/api/cartoes";
 const API_COMPRAS = "/api/compras-cartao";
+const PASTA_BANDEIRAS = "assets/bandeiras/";
+
+const TEMAS_POR_BANCO = new Map([
+  ["nubank", "nubank"],
+  ["nu bank", "nubank"],
+  ["itau", "itau"],
+  ["itau unibanco", "itau"],
+  ["bradesco", "bradesco"],
+  ["banco do brasil", "banco-do-brasil"],
+  ["bb", "banco-do-brasil"],
+  ["santander", "santander"],
+  ["inter", "inter"],
+  ["banco inter", "inter"],
+  ["c6", "c6-bank"],
+  ["c6 bank", "c6-bank"],
+  ["caixa", "caixa"],
+  ["caixa economica", "caixa"],
+  ["caixa economica federal", "caixa"],
+  ["picpay", "picpay"],
+  ["pic pay", "picpay"],
+  ["mercado pago", "mercado-pago"],
+  ["mercadopago", "mercado-pago"],
+]);
+
+const BANDEIRAS = new Map([
+  ["visa", { arquivo: `${PASTA_BANDEIRAS}visa.svg`, rotulo: "Visa" }],
+  [
+    "mastercard",
+    { arquivo: `${PASTA_BANDEIRAS}mastercard.svg`, rotulo: "Mastercard" },
+  ],
+  ["master card", { arquivo: `${PASTA_BANDEIRAS}mastercard.svg`, rotulo: "Mastercard" }],
+  ["elo", { arquivo: `${PASTA_BANDEIRAS}elo.svg`, rotulo: "Elo" }],
+  [
+    "american express",
+    { arquivo: `${PASTA_BANDEIRAS}american-express.svg`, rotulo: "American Express" },
+  ],
+  ["amex", { arquivo: `${PASTA_BANDEIRAS}american-express.svg`, rotulo: "American Express" }],
+  ["hipercard", { arquivo: `${PASTA_BANDEIRAS}hipercard.svg`, rotulo: "Hipercard" }],
+  ["outra", { arquivo: `${PASTA_BANDEIRAS}outra.svg`, rotulo: "Outra" }],
+  ["outro", { arquivo: `${PASTA_BANDEIRAS}outra.svg`, rotulo: "Outra" }],
+]);
 
 const $ = (id) => document.getElementById(id);
+
+function normalizarChaveCartao(valor) {
+  return String(valor ?? "")
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, " ")
+    .trim();
+}
+
+function obterTemaBanco(banco) {
+  return TEMAS_POR_BANCO.get(normalizarChaveCartao(banco)) || "outro";
+}
+
+function obterBandeiraVisual(bandeira) {
+  const chave = normalizarChaveCartao(bandeira);
+  const visual = BANDEIRAS.get(chave);
+  const nome = typeof bandeira === "string" ? bandeira.trim() : "";
+
+  if (visual) {
+    return {
+      arquivo: visual.arquivo,
+      rotuloAcessivel:
+        visual.rotulo === "Outra"
+          ? "Outra bandeira"
+          : `Bandeira ${visual.rotulo}`,
+    };
+  }
+
+  return {
+    arquivo: `${PASTA_BANDEIRAS}outra.svg`,
+    rotuloAcessivel: nome
+      ? `Bandeira ${nome}`
+      : "Bandeira não informada",
+  };
+}
 
 const SKELETON_INLINE =
   '<span class="skeleton skeleton-linha" aria-hidden="true"></span>';
@@ -416,6 +493,8 @@ function criarCartaoItem(cartao) {
       : 0;
 
   const banco = cartao.banco_emissor || "Outro";
+  const temaBanco = obterTemaBanco(banco);
+  const bandeiraVisual = obterBandeiraVisual(cartao.bandeira);
 
   const article = document.createElement("article");
   article.className = "cartao-item";
@@ -425,6 +504,7 @@ function criarCartaoItem(cartao) {
 
   const visual = document.createElement("div");
   visual.className = "cartao-visual";
+  visual.dataset.tema = temaBanco;
 
   const bancoEl = document.createElement("span");
   bancoEl.className = "cartao-banco";
@@ -440,9 +520,20 @@ function criarCartaoItem(cartao) {
 
   const bandeiraEl = document.createElement("span");
   bandeiraEl.className = "cartao-bandeira";
-  bandeiraEl.textContent = cartao.bandeira || "Cartão";
 
-  visual.append(bancoEl, nomeEl, digitosEl, bandeiraEl);
+  const bandeiraImg = document.createElement("img");
+  bandeiraImg.src = bandeiraVisual.arquivo;
+  bandeiraImg.alt = bandeiraVisual.rotuloAcessivel;
+  bandeiraImg.width = 66;
+  bandeiraImg.height = 22;
+  bandeiraImg.decoding = "async";
+  bandeiraEl.appendChild(bandeiraImg);
+
+  const topoVisual = document.createElement("div");
+  topoVisual.className = "cartao-visual-topo";
+  topoVisual.append(bancoEl, bandeiraEl);
+
+  visual.append(topoVisual, nomeEl, digitosEl);
 
   const statusLinha = document.createElement("div");
   statusLinha.className = "cartao-status-linha";

@@ -281,6 +281,15 @@
 }
 
 .pagina-cartoes .cartao-visual {
+  --cartao-fundo: linear-gradient(
+    135deg,
+    var(--cor-carvao) 0%,
+    var(--cor-carvao-suave) 60%,
+    var(--cor-madeira) 100%
+  );
+  --cartao-tinta: var(--cor-tinta-inversa);
+  --cartao-tinta-suave: var(--cor-tigre-claro);
+  --cartao-acento: var(--cor-tigre);
   position: relative;
   display: flex;
   flex-direction: column;
@@ -288,15 +297,80 @@
   min-width: 0;
   padding: 18px;
   overflow: hidden;
-  border-top: 4px solid var(--cor-tigre);
+  border-top: 4px solid var(--cartao-acento);
   border-radius: 14px;
-  background: linear-gradient(
-    135deg,
-    var(--cor-carvao) 0%,
-    var(--cor-carvao-suave) 60%,
-    var(--cor-madeira) 100%
-  );
-  color: var(--cor-tinta-inversa);
+  background: var(--cartao-fundo);
+  color: var(--cartao-tinta);
+}
+
+.pagina-cartoes .cartao-visual[data-tema="nubank"] {
+  --cartao-fundo: linear-gradient(135deg, #7b1bc6 0%, #5a0e9c 58%, #36085f 100%);
+  --cartao-tinta: #ffffff;
+  --cartao-tinta-suave: #efe0ff;
+  --cartao-acento: #c084fc;
+}
+
+.pagina-cartoes .cartao-visual[data-tema="itau"] {
+  --cartao-fundo: linear-gradient(135deg, #0a4baa 0%, #06347c 58%, #031e4e 100%);
+  --cartao-tinta: #ffffff;
+  --cartao-tinta-suave: #ffe0c2;
+  --cartao-acento: #ff8a1f;
+}
+
+.pagina-cartoes .cartao-visual[data-tema="bradesco"] {
+  --cartao-fundo: linear-gradient(135deg, #c0183f 0%, #94102e 58%, #5e091d 100%);
+  --cartao-tinta: #ffffff;
+  --cartao-tinta-suave: #ffd6de;
+  --cartao-acento: #ff8fa8;
+}
+
+.pagina-cartoes .cartao-visual[data-tema="banco-do-brasil"] {
+  --cartao-fundo: linear-gradient(135deg, #1f57b5 0%, #123d86 58%, #082352 100%);
+  --cartao-tinta: #ffffff;
+  --cartao-tinta-suave: #ffe066;
+  --cartao-acento: #ffd400;
+}
+
+.pagina-cartoes .cartao-visual[data-tema="santander"] {
+  --cartao-fundo: linear-gradient(135deg, #c4161c 0%, #960e13 58%, #63080c 100%);
+  --cartao-tinta: #ffffff;
+  --cartao-tinta-suave: #ffe0e2;
+  --cartao-acento: #ff9aa0;
+}
+
+.pagina-cartoes .cartao-visual[data-tema="inter"] {
+  --cartao-fundo: linear-gradient(135deg, #ffb15c 0%, #ff8f2e 58%, #e96f0c 100%);
+  --cartao-tinta: #2b1505;
+  --cartao-tinta-suave: #3d1c06;
+  --cartao-acento: #fff0dc;
+}
+
+.pagina-cartoes .cartao-visual[data-tema="c6-bank"] {
+  --cartao-fundo: linear-gradient(135deg, #3a3a3a 0%, #232323 58%, #0f0f0f 100%);
+  --cartao-tinta: #ffffff;
+  --cartao-tinta-suave: #e2e2e2;
+  --cartao-acento: #bdbdbd;
+}
+
+.pagina-cartoes .cartao-visual[data-tema="caixa"] {
+  --cartao-fundo: linear-gradient(135deg, #096aa8 0%, #07558a 58%, #043a60 100%);
+  --cartao-tinta: #ffffff;
+  --cartao-tinta-suave: #ffe6cc;
+  --cartao-acento: #ff8a00;
+}
+
+.pagina-cartoes .cartao-visual[data-tema="picpay"] {
+  --cartao-fundo: linear-gradient(135deg, #0b7a3b 0%, #086233 58%, #064a26 100%);
+  --cartao-tinta: #ffffff;
+  --cartao-tinta-suave: #d8ffe6;
+  --cartao-acento: #7ef2aa;
+}
+
+.pagina-cartoes .cartao-visual[data-tema="mercado-pago"] {
+  --cartao-fundo: linear-gradient(135deg, #27bdf0 0%, #17b0e6 58%, #08a0d8 100%);
+  --cartao-tinta: #041a24;
+  --cartao-tinta-suave: #062633;
+  --cartao-acento: #ffe600;
 }
 
 .pagina-cartoes .cartao-visual::after {
@@ -307,7 +381,7 @@
   width: 130px;
   height: 130px;
   border-radius: 50%;
-  background: var(--cor-tigre);
+  background: var(--cartao-acento);
   opacity: 0.22;
   pointer-events: none;
 }
@@ -318,24 +392,32 @@
 }
 
 .pagina-cartoes .cartao-item.inativo .cartao-visual {
+  --cartao-fundo: var(--cor-papel-profundo);
+  --cartao-tinta: var(--cor-carvao);
+  --cartao-tinta-suave: var(--cor-madeira);
+  --cartao-acento: transparent;
   border-top-color: var(--cor-borda-campo);
-  background: var(--cor-papel-profundo);
-  color: var(--cor-carvao);
 }
 
 .pagina-cartoes .cartao-item.inativo .cartao-visual::after {
   display: none;
 }
 
+.pagina-cartoes .cartao-visual-topo {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
 .pagina-cartoes .cartao-banco {
-  color: var(--cor-tigre-claro);
+  min-width: 0;
+  padding-top: 6px;
+  color: var(--cartao-tinta-suave);
   font-size: var(--texto-xs);
   font-weight: 600;
   letter-spacing: 0.04em;
-}
-
-.pagina-cartoes .cartao-item.inativo .cartao-banco {
-  color: var(--cor-madeira);
+  overflow-wrap: anywhere;
 }
 
 .pagina-cartoes .cartao-nome {
@@ -354,19 +436,35 @@
 }
 
 .pagina-cartoes .cartao-bandeira {
-  align-self: flex-start;
-  padding: 2px 10px;
-  border-radius: var(--raio-pilula);
-  background: var(--cor-tigre);
-  color: var(--cor-carvao);
-  font-size: var(--texto-xs);
-  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 82px;
+  height: 34px;
+  padding: 5px 8px;
+  border: 1px solid rgba(255, 255, 255, 0.65);
+  border-radius: 8px;
+  background: var(--cor-superficie);
+  box-shadow: 0 2px 6px rgba(47, 37, 36, 0.2);
+}
+
+.pagina-cartoes .cartao-bandeira img {
+  display: block;
+  width: 66px;
+  height: 22px;
+  object-fit: contain;
 }
 
 .pagina-cartoes .cartao-item.inativo .cartao-bandeira {
-  border: 1px solid var(--cor-borda);
+  border-color: var(--cor-borda);
   background: var(--cor-papel);
-  color: var(--cor-madeira);
+  box-shadow: none;
+}
+
+.pagina-cartoes .cartao-item.inativo .cartao-bandeira img {
+  filter: grayscale(0.35);
+  opacity: 0.85;
 }
 
 .pagina-cartoes .cartao-status-linha {

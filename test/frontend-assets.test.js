@@ -20,6 +20,15 @@ const MASCOTE = [
 
 const LOGO = ["leon-wordmark.svg", "leon-favicon.svg"];
 
+const BANDEIRAS = [
+  "visa.svg",
+  "mastercard.svg",
+  "elo.svg",
+  "american-express.svg",
+  "hipercard.svg",
+  "outra.svg",
+];
+
 const ICONES = [
   "inicio.svg",
   "contas.svg",
@@ -89,6 +98,14 @@ test("logotipo, símbolo e favicon da marca Leon usam a paleta aprovada", () => 
         `${caminho} deve usar a cor da paleta ${cor}`,
       );
     }
+  }
+});
+
+test("símbolos das bandeiras de cartão existem em SVG", () => {
+  for (const arquivo of BANDEIRAS) {
+    const caminho = path.join("bandeiras", arquivo);
+    assert.ok(fs.existsSync(path.join(assets, caminho)), `Asset ausente: ${caminho}`);
+    validarSvg(caminho);
   }
 });
 
