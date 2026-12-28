@@ -1,4 +1,5 @@
 const { pool } = require("../database");
+const { ErroValidacao } = require("../utils/erros");
 
 let processadorEmExecucao = false;
 let intervaloProcessador = null;
@@ -20,12 +21,12 @@ function obterDataAtual() {
 // Normaliza datas recebidas do MySQL
 function normalizarData(data) {
   if (!data) {
-    throw new Error("Data inválida.");
+    throw new ErroValidacao("Data inválida.");
   }
 
   if (data instanceof Date) {
     if (Number.isNaN(data.getTime())) {
-      throw new Error("Data inválida.");
+      throw new ErroValidacao("Data inválida.");
     }
 
     return [
@@ -38,7 +39,7 @@ function normalizarData(data) {
   const texto = String(data).slice(0, 10);
 
   if (!/^\d{4}-\d{2}-\d{2}$/.test(texto)) {
-    throw new Error("Formato de data inválido.");
+    throw new ErroValidacao("Formato de data inválido.");
   }
 
   const partes = texto.split("-").map(Number);
@@ -51,7 +52,7 @@ function normalizarData(data) {
     dataVerificada.getUTCMonth() !== partes[1] - 1 ||
     dataVerificada.getUTCDate() !== partes[2]
   ) {
-    throw new Error("Data inválida.");
+    throw new ErroValidacao("Data inválida.");
   }
 
   return texto;
@@ -196,11 +197,11 @@ async function obterOuCriarFatura(conexao, assinatura, cartao, dataCompra) {
   );
 
   if (faturas.length === 0) {
-    throw new Error("Não foi possível localizar a fatura.");
+    throw new ErroValidacao("Não foi possível localizar a fatura.");
   }
 
   if (faturas[0].status !== "aberta") {
-    throw new Error("A fatura correspondente não está aberta.");
+    throw new ErroValidacao("A fatura correspondente não está aberta.");
   }
 
   return faturas[0].id_fatura;
@@ -299,7 +300,7 @@ async function processarUmaAssinatura(idAssinatura) {
     );
 
     if (cartoes.length === 0) {
-      throw new Error("O cartão da assinatura está inativo ou não existe.");
+      throw new ErroValidacao("O cartão da assinatura está inativo ou não existe.");
     }
 
     const cartao = cartoes[0];
@@ -307,7 +308,7 @@ async function processarUmaAssinatura(idAssinatura) {
     const valorCentavos = Math.round(Number(assinatura.valor) * 100);
 
     if (!Number.isSafeInteger(valorCentavos) || valorCentavos <= 0) {
-      throw new Error("O valor da assinatura é inválido.");
+      throw new ErroValidacao("O valor da assinatura é inválido.");
     }
 
     // Verifica o limite usando a mesma regra das compras
@@ -320,7 +321,7 @@ async function processarUmaAssinatura(idAssinatura) {
     const disponivelCentavos = limiteCentavos - utilizadoCentavos;
 
     if (valorCentavos > disponivelCentavos) {
-      throw new Error("Limite disponível insuficiente para a assinatura.");
+      throw new ErroValidacao("Limite disponível insuficiente para a assinatura.");
     }
 
     // Proteção contra cobrança duplicada no mesmo dia
@@ -442,12 +443,21 @@ async function processarUmaAssinatura(idAssinatura) {
 
     console.log(`Assinatura ${assinatura.id_assinatura}: cobrança gerada.`);
   } catch (erro) {
-    await conexao.rollback();
+    try {
+      await conexao.rollback();
+    } catch (erroRollback) {
+      // Mantém o erro original.
+    }
 
     console.error(
       `Erro ao processar assinatura ${idAssinatura}:`,
-      erro.message,
+      erro && erro.message,
     );
+
+    const mensagemSegura =
+      erro instanceof ErroValidacao
+        ? erro.message
+        : "Erro interno ao processar a cobrança.";
 
     // Evita retry infinito a cada 5 minutos: registra a falha e pausa
     // a assinatura após 3 tentativas consecutivas.
@@ -465,7 +475,7 @@ async function processarUmaAssinatura(idAssinatura) {
              AND id_usuario = ?
              AND status = 'ativa'`,
           [
-            String(erro.message || "Erro desconhecido").slice(0, 255),
+            String(mensagemSegura).slice(0, 255),
             idAssinatura,
             idUsuarioAssinatura,
           ],

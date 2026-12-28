@@ -15,6 +15,7 @@ const path = require("path");
 const { pool } = require("../database");
 const { verificarSessao } = require("./auth");
 const { criarLimitador } = require("../middleware/rate-limit");
+const { idPositivo } = require("../utils/validacao");
 const importacaoPadrao = require("../services/importacao-extrato");
 
 const EXTENSOES_PERMITIDAS = new Set([".ofx", ".qfx", ".csv", ".txt", ".xml"]);
@@ -104,13 +105,16 @@ function criarRotasImportacao({
     },
     async (req, res) => {
       const idUsuario = req.usuario.id_usuario;
-      const idConta = Number(req.query.id_conta);
+      const idConta =
+        typeof req.query.id_conta === "string"
+          ? idPositivo(req.query.id_conta)
+          : null;
       const nomeArquivo =
         typeof req.query.nome_arquivo === "string"
           ? req.query.nome_arquivo.trim().slice(0, 255)
           : "";
 
-      if (!Number.isInteger(idConta) || idConta <= 0) {
+      if (idConta === null) {
         return res.status(400).json({
           erro: "Selecione uma conta ativa válida.",
           codigo: "CONTA_INVALIDA",

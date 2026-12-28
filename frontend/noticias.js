@@ -223,6 +223,7 @@ function anexarImagem(card, noticia) {
   imagem.alt = "Imagem relacionada à notícia";
   imagem.loading = "lazy";
   imagem.decoding = "async";
+  imagem.referrerPolicy = "no-referrer";
   imagem.width = 400;
   imagem.height = 190;
 
@@ -271,7 +272,8 @@ function criarCardNoticia(noticia) {
     link.className = "btn btn-secundario btn-pequeno noticia-link";
     link.href = linkUrl;
     link.target = "_blank";
-    link.rel = "noopener noreferrer";
+    link.rel = "noopener noreferrer nofollow";
+    link.referrerPolicy = "no-referrer";
     link.textContent = "Ler notícia";
     rodape.appendChild(link);
   }

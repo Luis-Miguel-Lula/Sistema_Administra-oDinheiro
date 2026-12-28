@@ -1,0 +1,97 @@
+const express = require("express");
+const path = require("path");
+const cookieParser = require("cookie-parser");
+const helmet = require("helmet");
+
+const { tratarErros } = require("./middleware/tratamento-erros");
+const { verificarOrigem } = require("./middleware/seguranca-http");
+
+const authRoutes = require("./routes/auth");
+const dashboardRoutes = require("./routes/dashboard");
+const contasRoutes = require("./routes/contas");
+const lancamentosRoutes = require("./routes/lancamentos");
+const cartoesRoutes = require("./routes/cartoes");
+const comprasCartaoRoutes = require("./routes/compras-cartao");
+const assinaturasRoutes = require("./routes/assinaturas");
+const investimentosRoutes = require("./routes/investimentos");
+const noticiasRoutes = require("./routes/noticias");
+const relatoriosRoutes = require("./routes/relatorios");
+const metasRoutes = require("./routes/metas");
+const importacaoRoutes = require("./routes/importacao");
+
+function criarApp() {
+  const app = express();
+
+  app.use(
+    helmet({
+      contentSecurityPolicy: {
+        directives: {
+          // Todo o JavaScript é servido localmente (Chart.js é versionado
+          // em frontend/vendor), sem scripts inline nem CDNs externos.
+          scriptSrc: ["'self'"],
+          scriptSrcElem: ["'self'"],
+
+          // Permite imagens do próprio sistema e de servidores externos HTTPS
+          // (imagens das notícias financeiras).
+          imgSrc: ["'self'", "data:", "https:"],
+
+          frameAncestors: ["'none'"],
+        },
+      },
+      referrerPolicy: { policy: "no-referrer" },
+    }),
+  );
+
+  // Proteção adicional contra CSRF em requisições que alteram estado.
+  app.use(verificarOrigem);
+
+  app.use(express.json({ limit: "10kb" }));
+  app.use(cookieParser());
+
+  // Arquivos do frontend
+  app.use(express.static(path.join(__dirname, "../frontend")));
+
+  // Respostas da API não devem ser armazenadas em cache.
+  app.use("/api", (req, res, next) => {
+    res.setHeader("Cache-Control", "no-store");
+    next();
+  });
+
+  // Rotas de autenticação
+  app.use("/api/auth", authRoutes.router);
+
+  // Rotas do sistema
+  app.use("/api/dashboard", dashboardRoutes);
+  app.use("/api/contas", contasRoutes);
+  app.use("/api/lancamentos", lancamentosRoutes);
+  app.use("/api/cartoes", cartoesRoutes);
+  app.use("/api/compras-cartao", comprasCartaoRoutes);
+  app.use("/api/assinaturas", assinaturasRoutes);
+  app.use("/api/investimentos", investimentosRoutes);
+  app.use("/api/relatorios", relatoriosRoutes);
+  app.use("/api/metas", metasRoutes);
+  app.use("/api/importacao", importacaoRoutes);
+  app.use("/api/noticias", noticiasRoutes);
+
+  // Teste da API
+  app.get("/api/status", (req, res) => {
+    res.json({
+      sistema: "Gestão Financeira Pessoal",
+      status: "online",
+    });
+  });
+
+  // Erros de rotas inexistentes
+  app.use("/api", (req, res) => {
+    res.status(404).json({
+      erro: "Rota não encontrada.",
+    });
+  });
+
+  // Tratamento global de erros (inclui JSON inválido e exceções assíncronas)
+  app.use(tratarErros);
+
+  return app;
+}
+
+module.exports = { criarApp };

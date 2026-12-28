@@ -1,6 +1,7 @@
 const express = require("express");
 const { pool } = require("../database");
 const { verificarSessao } = require("./auth");
+const { idPositivo } = require("../utils/validacao");
 
 const router = express.Router();
 
@@ -8,7 +9,7 @@ router.use(verificarSessao);
 
 // Valida datas no formato AAAA-MM-DD
 function dataValida(data) {
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(data)) {
+  if (typeof data !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(data)) {
     return false;
   }
 
@@ -51,9 +52,15 @@ router.get("/", async (req, res) => {
   let conta = null;
 
   if (idConta !== undefined) {
-    conta = Number(idConta);
+    if (typeof idConta !== "string" || /[,\[\]]/.test(idConta)) {
+      return res.status(400).json({
+        erro: "Conta inválida.",
+      });
+    }
 
-    if (!Number.isInteger(conta) || conta <= 0) {
+    conta = idPositivo(idConta);
+
+    if (conta === null) {
       return res.status(400).json({
         erro: "Conta inválida.",
       });

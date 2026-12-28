@@ -1,32 +1,48 @@
-// Limitador de requisições em memória (por IP), sem dependências externas.
-// Adequado para uma instância do servidor; em ambientes com múltiplas
-// instâncias, substituir por um store compartilhado (ex.: Redis).
+// Limitador de requisições em memória (por IP e por limitador), sem
+// dependências externas. Adequado para uma instância do servidor; em ambientes
+// com múltiplas instâncias, substituir por um store compartilhado (ex.: Redis).
 
-const janelas = new Map();
-
-let ultimaLimpeza = Date.now();
-
-function limparJanelasExpiradas(agora) {
-  if (agora - ultimaLimpeza < 60 * 1000) {
-    return;
-  }
-
-  for (const [chave, janela] of janelas) {
-    if (janela.resetEm <= agora) {
-      janelas.delete(chave);
-    }
-  }
-
-  ultimaLimpeza = agora;
-}
+let sequenciaLimitadores = 0;
+const MAXIMO_CHAVES_POR_LIMITADOR = 10000;
 
 function criarLimitador({ max, janelaMs, mensagem }) {
+  const identificador = `limitador-${++sequenciaLimitadores}`;
+  const janelas = new Map();
+  let ultimaLimpeza = Date.now();
+
+  function limparJanelasExpiradas(agora) {
+    if (agora - ultimaLimpeza < 60 * 1000) {
+      return;
+    }
+
+    for (const [chave, janela] of janelas) {
+      if (janela.resetEm <= agora) {
+        janelas.delete(chave);
+      }
+    }
+
+    ultimaLimpeza = agora;
+  }
+
   return function limitar(req, res, next) {
     const agora = Date.now();
 
     limparJanelasExpiradas(agora);
 
-    const chave = req.ip || req.socket.remoteAddress || "desconhecido";
+    const ip =
+      req.ip || (req.socket && req.socket.remoteAddress) || "desconhecido";
+    const chave = `${identificador}:${ip}`;
+
+    if (
+      !janelas.has(chave) &&
+      janelas.size >= MAXIMO_CHAVES_POR_LIMITADOR
+    ) {
+      const maisAntiga = janelas.keys().next().value;
+      if (maisAntiga !== undefined) {
+        janelas.delete(maisAntiga);
+      }
+    }
+
     let registro = janelas.get(chave);
 
     if (!registro || registro.resetEm <= agora) {

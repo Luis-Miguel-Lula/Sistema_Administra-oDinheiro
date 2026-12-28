@@ -1,10 +1,45 @@
 const express = require("express");
 const { pool } = require("../database");
 const { verificarSessao } = require("./auth");
+const { ErroValidacao } = require("../utils/erros");
+const {
+  idPositivo,
+  idOpcional,
+  textoOpcional,
+  numeroOuTextoNumerico,
+  inteiroEntre,
+} = require("../utils/validacao");
 
 const router = express.Router();
 
 router.use(verificarSessao);
+
+function dataValida(data) {
+  if (typeof data !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(data)) {
+    return false;
+  }
+
+  const [ano, mes, dia] = data.split("-").map(Number);
+  const dataObj = new Date(Date.UTC(ano, mes - 1, dia));
+
+  return (
+    dataObj.getUTCFullYear() === ano &&
+    dataObj.getUTCMonth() === mes - 1 &&
+    dataObj.getUTCDate() === dia
+  );
+}
+
+async function fazerRollbackSeguro(conexao) {
+  if (!conexao) {
+    return;
+  }
+
+  try {
+    await conexao.rollback();
+  } catch (erro) {
+    // Mantém o erro original.
+  }
+}
 
 // Retorna o último dia de um mês
 function ultimoDiaDoMes(ano, mes) {
@@ -89,11 +124,13 @@ async function obterOuCriarFatura(
   );
 
   if (faturas.length === 0) {
-    throw new Error("Não foi possível localizar a fatura.");
+    throw new ErroValidacao("Não foi possível localizar a fatura.");
   }
 
   if (faturas[0].status !== "aberta") {
-    throw new Error(`A fatura de ${mesReferencia} já está fechada ou paga.`);
+    throw new ErroValidacao(
+      `A fatura de ${mesReferencia} já está fechada ou paga.`,
+    );
   }
 
   return faturas[0].id_fatura;
@@ -197,80 +234,52 @@ router.get("/faturas", async (req, res) => {
 
 // CADASTRAR COMPRA À VISTA OU PARCELADA
 router.post("/compras", async (req, res) => {
-  const conexao = await pool.getConnection();
+  const corpo =
+    req.body && typeof req.body === "object" && !Array.isArray(req.body)
+      ? req.body
+      : {};
+
+  const idCartao = idPositivo(corpo.id_cartao);
+  const categoria = idOpcional(corpo.id_categoria);
+  const descricaoLimpa = textoOpcional(corpo.descricao, 255);
+  const valorTotal = numeroOuTextoNumerico(corpo.valor_total)
+    ? String(corpo.valor_total).trim()
+    : "";
+  const valor = Number(valorTotal);
+  const quantidade = Number(corpo.quantidade_parcelas);
+
+  if (
+    idCartao === null ||
+    !categoria.ok ||
+    !descricaoLimpa.ok ||
+    !descricaoLimpa.valor ||
+    !valorTotal ||
+    !/^\d+(\.\d{1,2})?$/.test(valorTotal) ||
+    !Number.isFinite(valor) ||
+    valor <= 0 ||
+    valor > 999999999999.99 ||
+    !inteiroEntre(corpo.quantidade_parcelas, 1, 48) ||
+    !dataValida(corpo.data_compra)
+  ) {
+    return res.status(400).json({
+      mensagem: "Confira os dados da compra.",
+    });
+  }
+
+  const idCategoria = categoria.valor;
+  let conexao;
 
   try {
-    const idUsuario = req.usuario.id_usuario;
-
-    const {
-      id_cartao,
-      id_categoria,
-      descricao,
-      valor_total,
-      quantidade_parcelas,
-      data_compra,
-    } = req.body;
-
-    const idCartao = Number(id_cartao);
-    const valor = Number(valor_total);
-    const quantidade = Number(quantidade_parcelas);
-    const descricaoLimpa = typeof descricao === "string" ? descricao.trim() : "";
-
-    if (
-      !Number.isInteger(idCartao) ||
-      idCartao <= 0 ||
-      !descricaoLimpa ||
-      descricaoLimpa.length > 255 ||
-      !/^\d+(\.\d{1,2})?$/.test(String(valor_total)) ||
-      !Number.isFinite(valor) ||
-      valor <= 0 ||
-      valor > 999999999999.99 ||
-      !Number.isInteger(quantidade) ||
-      quantidade < 1 ||
-      quantidade > 48 ||
-      !/^\d{4}-\d{2}-\d{2}$/.test(data_compra || "")
-    ) {
-      return res.status(400).json({
-        mensagem: "Confira os dados da compra.",
-      });
-    }
-
-    const [anoCompra, mesCompra, diaCompra] = data_compra
-      .split("-")
-      .map(Number);
-
-    const dataValida = new Date(anoCompra, mesCompra - 1, diaCompra);
-
-    if (
-      dataValida.getFullYear() !== anoCompra ||
-      dataValida.getMonth() !== mesCompra - 1 ||
-      dataValida.getDate() !== diaCompra
-    ) {
-      return res.status(400).json({
-        mensagem: "A data da compra é inválida.",
-      });
-    }
-
-    const idCategoria =
-      id_categoria !== null && id_categoria !== undefined && id_categoria !== ""
-        ? Number(id_categoria)
-        : null;
+    conexao = await pool.getConnection();
 
     if (idCategoria !== null) {
-      if (!Number.isInteger(idCategoria) || idCategoria <= 0) {
-        await conexao.release();
-        return res.status(400).json({
-          mensagem: "A categoria selecionada não é válida.",
-        });
-      }
-
       const [categorias] = await conexao.query(
         `SELECT id_categoria
                  FROM categorias
                  WHERE id_categoria = ?
                    AND id_usuario = ?
                    AND status = TRUE`,
-        [idCategoria, idUsuario],
+        [idCategoria, req.usuario.id_usuario],
       );
 
       if (categorias.length === 0) {
@@ -279,6 +288,8 @@ router.post("/compras", async (req, res) => {
         });
       }
     }
+
+    const idUsuario = req.usuario.id_usuario;
 
     await conexao.beginTransaction();
 
@@ -368,15 +379,15 @@ router.post("/compras", async (req, res) => {
         idUsuario,
         idCartao,
         idCategoria,
-        descricaoLimpa,
+        descricaoLimpa.valor,
         valorTotalCompra,
         quantidade,
-        data_compra,
+        corpo.data_compra,
       ],
     );
 
     const mesInicial = calcularMesInicial(
-      data_compra,
+      corpo.data_compra,
       Number(cartao.dia_fechamento),
     );
 
@@ -417,15 +428,23 @@ router.post("/compras", async (req, res) => {
       quantidade_parcelas: quantidade,
     });
   } catch (erro) {
-    await conexao.rollback();
+    await fazerRollbackSeguro(conexao);
+
+    if (erro instanceof ErroValidacao) {
+      return res.status(erro.status || 400).json({
+        mensagem: erro.message,
+      });
+    }
 
     console.error("Erro ao cadastrar compra:", erro);
 
     return res.status(500).json({
-      mensagem: erro.message || "Erro ao cadastrar a compra.",
+      mensagem: "Erro ao cadastrar a compra.",
     });
   } finally {
-    conexao.release();
+    if (conexao) {
+      conexao.release();
+    }
   }
 });
 
@@ -435,33 +454,33 @@ router.post("/compras", async (req, res) => {
 
 router.post("/faturas/:id/pagamentos", async (req, res) => {
   const idUsuario = req.usuario.id_usuario;
-  const idFatura = Number(req.params.id);
-  const idConta = Number(req.body.id_conta);
-  const valor = String(req.body.valor_pago || "").replace(",", ".");
+  const corpo =
+    req.body && typeof req.body === "object" && !Array.isArray(req.body)
+      ? req.body
+      : {};
+  const idFatura = idPositivo(req.params.id);
+  const idConta = idPositivo(corpo.id_conta);
+  const valor = numeroOuTextoNumerico(corpo.valor_pago)
+    ? String(corpo.valor_pago).trim().replace(",", ".")
+    : "";
   const dataPagamento =
-    req.body.data_pagamento || new Date().toISOString().slice(0, 10);
-
-  function dataValida(data) {
-    if (!/^\d{4}-\d{2}-\d{2}$/.test(data)) return false;
-
-    const dataObj = new Date(`${data}T00:00:00Z`);
-
-    return (
-      !Number.isNaN(dataObj.getTime()) &&
-      dataObj.toISOString().slice(0, 10) === data
-    );
-  }
+    corpo.data_pagamento === undefined ||
+    corpo.data_pagamento === null ||
+    corpo.data_pagamento === ""
+      ? new Date().toISOString().slice(0, 10)
+      : corpo.data_pagamento;
+  const descricaoRecebida = textoOpcional(corpo.descricao, 255);
 
   if (
-    !Number.isInteger(idFatura) ||
-    idFatura <= 0 ||
-    !Number.isInteger(idConta) ||
-    idConta <= 0 ||
+    idFatura === null ||
+    idConta === null ||
+    !valor ||
     !/^\d+(\.\d{1,2})?$/.test(valor) ||
     !Number.isFinite(Number(valor)) ||
     Number(valor) <= 0 ||
     Number(valor) > 999999999999.99 ||
-    !dataValida(dataPagamento)
+    !dataValida(dataPagamento) ||
+    !descricaoRecebida.ok
   ) {
     return res.status(400).json({
       erro: "Confira os dados do pagamento.",
@@ -469,10 +488,14 @@ router.post("/faturas/:id/pagamentos", async (req, res) => {
   }
 
   const valorCentavos = Math.round(Number(valor) * 100);
+  const descricao =
+    descricaoRecebida.valor || `Pagamento da fatura ${idFatura}`;
 
-  const conexao = await pool.getConnection();
+  let conexao;
 
   try {
+    conexao = await pool.getConnection();
+
     await conexao.beginTransaction();
 
     // 1. Localizar e bloquear a fatura
@@ -488,15 +511,15 @@ router.post("/faturas/:id/pagamentos", async (req, res) => {
     );
 
     if (faturas.length === 0) {
-      throw new Error("Fatura não encontrada.");
+      throw new ErroValidacao("Fatura não encontrada.");
     }
 
     if (faturas[0].status === "paga") {
-      throw new Error("Esta fatura já está paga.");
+      throw new ErroValidacao("Esta fatura já está paga.");
     }
 
     if (faturas[0].status === "cancelada") {
-      throw new Error("Não é possível pagar uma fatura cancelada.");
+      throw new ErroValidacao("Não é possível pagar uma fatura cancelada.");
     }
 
     // 2. Verificar a conta bancária
@@ -513,7 +536,7 @@ router.post("/faturas/:id/pagamentos", async (req, res) => {
     );
 
     if (contas.length === 0) {
-      throw new Error("Selecione uma conta ativa válida.");
+      throw new ErroValidacao("Selecione uma conta ativa válida.");
     }
 
     // 3. Calcular o saldo atual da conta
@@ -565,7 +588,7 @@ router.post("/faturas/:id/pagamentos", async (req, res) => {
     const saldoCentavos = Math.round(Number(saldos[0].saldo_atual) * 100);
 
     if (valorCentavos > saldoCentavos) {
-      throw new Error("Saldo insuficiente na conta selecionada.");
+      throw new ErroValidacao("Saldo insuficiente na conta selecionada.");
     }
 
     // 4. Calcular o valor total da fatura
@@ -598,24 +621,16 @@ router.post("/faturas/:id/pagamentos", async (req, res) => {
     const pendenteCentavos = totalCentavos - jaPagoCentavos;
 
     if (pendenteCentavos <= 0) {
-      throw new Error("Esta fatura não possui valor pendente.");
+      throw new ErroValidacao("Esta fatura não possui valor pendente.");
     }
 
     if (valorCentavos > pendenteCentavos) {
-      throw new Error(
+      throw new ErroValidacao(
         "O pagamento não pode ser maior que o valor pendente da fatura.",
       );
     }
 
     // 5. Registrar o pagamento da fatura
-    const descricao = req.body.descricao
-      ? req.body.descricao.trim()
-      : `Pagamento da fatura ${idFatura}`;
-
-    if (descricao.length > 255) {
-      throw new Error("A descrição deve ter até 255 caracteres.");
-    }
-
     await conexao.execute(
       `
         INSERT INTO pagamentos_fatura (
@@ -702,15 +717,23 @@ router.post("/faturas/:id/pagamentos", async (req, res) => {
       fatura_paga: totalPagoAtual >= totalCentavos,
     });
   } catch (erro) {
-    await conexao.rollback();
+    await fazerRollbackSeguro(conexao);
+
+    if (erro instanceof ErroValidacao) {
+      return res.status(erro.status || 400).json({
+        erro: erro.message,
+      });
+    }
 
     console.error("Erro ao pagar fatura:", erro);
 
-    return res.status(400).json({
-      erro: erro.message || "Não foi possível registrar o pagamento.",
+    return res.status(500).json({
+      erro: "Não foi possível registrar o pagamento.",
     });
   } finally {
-    conexao.release();
+    if (conexao) {
+      conexao.release();
+    }
   }
 });
 

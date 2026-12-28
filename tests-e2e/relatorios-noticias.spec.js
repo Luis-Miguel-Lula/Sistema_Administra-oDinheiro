@@ -106,7 +106,7 @@ async function prepararSemAlertas(page) {
 }
 
 async function mockarChart(page, { disponivel = true } = {}) {
-  await page.route("https://cdn.jsdelivr.net/**", (rota) => {
+  await page.route("**/vendor/chart.umd.min.js", (rota) => {
     if (!disponivel) {
       return rota.abort();
     }

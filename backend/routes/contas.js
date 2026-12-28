@@ -1,6 +1,12 @@
 const express = require("express");
 const { pool } = require("../database");
 const { verificarSessao } = require("./auth");
+const {
+  idPositivo,
+  textoObrigatorio,
+  textoOpcional,
+  numeroOuTextoNumerico,
+} = require("../utils/validacao");
 
 const router = express.Router();
 
@@ -79,7 +85,12 @@ router.get("/", async (req, res) => {
 router.post("/", async (req, res) => {
   const idUsuario = req.usuario.id_usuario;
 
-  const { nome, tipo, instituicao, saldo_inicial } = req.body;
+  const corpo =
+    req.body && typeof req.body === "object" && !Array.isArray(req.body)
+      ? req.body
+      : {};
+
+  const { tipo, saldo_inicial } = corpo;
 
   const tiposPermitidos = [
     "corrente",
@@ -89,24 +100,28 @@ router.post("/", async (req, res) => {
     "outro",
   ];
 
+  const nome = textoObrigatorio(corpo.nome, 100);
+  const instituicao = textoOpcional(corpo.instituicao, 100);
   const saldo = Number(saldo_inicial);
 
-  if (
-    !nome ||
-    !tiposPermitidos.includes(tipo) ||
-    !Number.isFinite(saldo) ||
-    saldo < 0 ||
-    saldo > 999999999999.99 ||
-    !/^\d+(\.\d{1,2})?$/.test(String(saldo_inicial))
-  ) {
+  if (typeof corpo.nome === "string" && corpo.nome.trim().length > 100) {
     return res.status(400).json({
-      erro: "Confira os dados informados.",
+      erro: "O nome deve ter até 100 caracteres.",
     });
   }
 
-  if (nome.trim().length > 100) {
+  if (
+    !nome ||
+    !instituicao.ok ||
+    !tiposPermitidos.includes(tipo) ||
+    !numeroOuTextoNumerico(saldo_inicial) ||
+    !Number.isFinite(saldo) ||
+    saldo < 0 ||
+    saldo > 999999999999.99 ||
+    !/^\d+(\.\d{1,2})?$/.test(String(saldo_inicial).trim())
+  ) {
     return res.status(400).json({
-      erro: "O nome deve ter até 100 caracteres.",
+      erro: "Confira os dados informados.",
     });
   }
 
@@ -124,9 +139,9 @@ router.post("/", async (req, res) => {
         `,
       [
         idUsuario,
-        nome.trim(),
+        nome,
         tipo,
-        instituicao ? instituicao.trim() : null,
+        instituicao.valor,
         saldo.toFixed(2),
       ],
     );
@@ -147,9 +162,14 @@ router.post("/", async (req, res) => {
 // EDITAR CONTA
 router.put("/:id", async (req, res) => {
   const idUsuario = req.usuario.id_usuario;
-  const idConta = Number(req.params.id);
+  const idConta = idPositivo(req.params.id);
 
-  const { nome, tipo, instituicao } = req.body;
+  const corpo =
+    req.body && typeof req.body === "object" && !Array.isArray(req.body)
+      ? req.body
+      : {};
+
+  const { tipo } = corpo;
 
   const tiposPermitidos = [
     "corrente",
@@ -159,11 +179,13 @@ router.put("/:id", async (req, res) => {
     "outro",
   ];
 
+  const nome = textoObrigatorio(corpo.nome, 100);
+  const instituicao = textoOpcional(corpo.instituicao, 100);
+
   if (
-    !Number.isInteger(idConta) ||
-    idConta <= 0 ||
+    idConta === null ||
     !nome ||
-    nome.trim().length > 100 ||
+    !instituicao.ok ||
     !tiposPermitidos.includes(tipo)
   ) {
     return res.status(400).json({
@@ -180,9 +202,9 @@ router.put("/:id", async (req, res) => {
             AND id_usuario = ?
         `,
       [
-        nome.trim(),
+        nome,
         tipo,
-        instituicao ? instituicao.trim() : null,
+        instituicao.valor,
         idConta,
         idUsuario,
       ],
@@ -209,9 +231,9 @@ router.put("/:id", async (req, res) => {
 // DESATIVAR CONTA
 router.patch("/:id/desativar", async (req, res) => {
   const idUsuario = req.usuario.id_usuario;
-  const idConta = Number(req.params.id);
+  const idConta = idPositivo(req.params.id);
 
-  if (!Number.isInteger(idConta) || idConta <= 0) {
+  if (idConta === null) {
     return res.status(400).json({
       erro: "Identificador inválido.",
     });

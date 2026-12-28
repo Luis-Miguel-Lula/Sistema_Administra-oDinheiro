@@ -1,10 +1,29 @@
 const express = require("express");
 const { pool } = require("../database");
 const { verificarSessao } = require("./auth");
+const { ErroValidacao } = require("../utils/erros");
+const {
+  idPositivo,
+  idOpcional,
+  textoOpcional,
+  numeroOuTextoNumerico,
+} = require("../utils/validacao");
 
 const router = express.Router();
 
 router.use(verificarSessao);
+
+async function fazerRollbackSeguro(conexao) {
+  if (!conexao) {
+    return;
+  }
+
+  try {
+    await conexao.rollback();
+  } catch (erro) {
+    // Mantém o erro original.
+  }
+}
 
 // =====================================================
 // FUNÇÕES AUXILIARES
@@ -84,25 +103,30 @@ function ajustarProximaCobranca(dataPrevista, periodicidade, diaCobranca) {
   return proxima;
 }
 
-function validarDados(dados) {
-  const nome = String(dados.nome || "").trim();
-  const descricao =
-    dados.descricao === undefined || dados.descricao === null
-      ? ""
-      : String(dados.descricao).trim();
+function validarDados(dadosOriginal) {
+  const dados =
+    dadosOriginal &&
+    typeof dadosOriginal === "object" &&
+    !Array.isArray(dadosOriginal)
+      ? dadosOriginal
+      : {};
 
-  const idCartao = Number(dados.id_cartao);
+  const nome = textoOpcional(dados.nome, 150);
+  const descricao = textoOpcional(dados.descricao, 255);
+  const idCartao = idPositivo(dados.id_cartao);
+  const categoria = idOpcional(dados.id_categoria);
   const valor = Number(dados.valor);
   const periodicidade = dados.periodicidade;
   const dataPrimeira = dados.data_primeira_cobranca;
 
   if (
-    !nome ||
-    nome.length > 150 ||
-    descricao.length > 255 ||
-    !Number.isInteger(idCartao) ||
-    idCartao <= 0 ||
-    !/^\d+(\.\d{1,2})?$/.test(String(dados.valor)) ||
+    !nome.ok ||
+    !nome.valor ||
+    !descricao.ok ||
+    idCartao === null ||
+    !categoria.ok ||
+    !numeroOuTextoNumerico(dados.valor) ||
+    !/^\d+(\.\d{1,2})?$/.test(String(dados.valor).trim()) ||
     !Number.isFinite(valor) ||
     valor <= 0 ||
     valor > 999999999999.99 ||
@@ -115,30 +139,13 @@ function validarDados(dados) {
     };
   }
 
-  let idCategoria = null;
-
-  if (
-    dados.id_categoria !== undefined &&
-    dados.id_categoria !== null &&
-    dados.id_categoria !== ""
-  ) {
-    idCategoria = Number(dados.id_categoria);
-
-    if (!Number.isInteger(idCategoria) || idCategoria <= 0) {
-      return {
-        valido: false,
-        mensagem: "A categoria selecionada é inválida.",
-      };
-    }
-  }
-
   return {
     valido: true,
     dados: {
-      nome,
-      descricao,
+      nome: nome.valor,
+      descricao: descricao.valor || "",
       idCartao,
-      idCategoria,
+      idCategoria: categoria.valor,
       valor: Math.round(valor * 100) / 100,
       periodicidade,
       dataPrimeira,
@@ -158,7 +165,7 @@ async function validarCartaoECategoria(conexao, idUsuario, dados) {
   );
 
   if (cartoes.length === 0) {
-    throw new Error("Selecione um cartão ativo válido.");
+    throw new ErroValidacao("Selecione um cartão ativo válido.");
   }
 
   if (dados.idCategoria !== null) {
@@ -172,7 +179,7 @@ async function validarCartaoECategoria(conexao, idUsuario, dados) {
     );
 
     if (categorias.length === 0) {
-      throw new Error("A categoria selecionada não é válida.");
+      throw new ErroValidacao("A categoria selecionada não é válida.");
     }
   }
 }
@@ -240,19 +247,20 @@ router.get("/", async (req, res) => {
 // =====================================================
 
 router.post("/", async (req, res) => {
-  const conexao = await pool.getConnection();
+  const idUsuario = req.usuario.id_usuario;
+  const validacao = validarDados(req.body);
+
+  if (!validacao.valido) {
+    return res.status(400).json({
+      mensagem: validacao.mensagem,
+    });
+  }
+
+  const dados = validacao.dados;
+  let conexao;
 
   try {
-    const idUsuario = req.usuario.id_usuario;
-    const validacao = validarDados(req.body);
-
-    if (!validacao.valido) {
-      return res.status(400).json({
-        mensagem: validacao.mensagem,
-      });
-    }
-
-    const dados = validacao.dados;
+    conexao = await pool.getConnection();
 
     await validarCartaoECategoria(conexao, idUsuario, dados);
 
@@ -289,13 +297,21 @@ router.post("/", async (req, res) => {
       id_assinatura: resultado.insertId,
     });
   } catch (erro) {
+    if (erro instanceof ErroValidacao) {
+      return res.status(erro.status || 400).json({
+        mensagem: erro.message,
+      });
+    }
+
     console.error("Erro ao cadastrar assinatura:", erro);
 
-    return res.status(400).json({
-      mensagem: erro.message || "Erro ao cadastrar a assinatura.",
+    return res.status(500).json({
+      mensagem: "Erro ao cadastrar a assinatura.",
     });
   } finally {
-    conexao.release();
+    if (conexao) {
+      conexao.release();
+    }
   }
 });
 
@@ -304,27 +320,28 @@ router.post("/", async (req, res) => {
 // =====================================================
 
 router.put("/:id", async (req, res) => {
-  const conexao = await pool.getConnection();
+  const idUsuario = req.usuario.id_usuario;
+  const idAssinatura = idPositivo(req.params.id);
+
+  if (idAssinatura === null) {
+    return res.status(400).json({
+      mensagem: "Identificador da assinatura inválido.",
+    });
+  }
+
+  const validacao = validarDados(req.body);
+
+  if (!validacao.valido) {
+    return res.status(400).json({
+      mensagem: validacao.mensagem,
+    });
+  }
+
+  const dados = validacao.dados;
+  let conexao;
 
   try {
-    const idUsuario = req.usuario.id_usuario;
-    const idAssinatura = Number(req.params.id);
-
-    if (!Number.isInteger(idAssinatura) || idAssinatura <= 0) {
-      return res.status(400).json({
-        mensagem: "Identificador da assinatura inválido.",
-      });
-    }
-
-    const validacao = validarDados(req.body);
-
-    if (!validacao.valido) {
-      return res.status(400).json({
-        mensagem: validacao.mensagem,
-      });
-    }
-
-    const dados = validacao.dados;
+    conexao = await pool.getConnection();
 
     await conexao.beginTransaction();
 
@@ -414,15 +431,23 @@ router.put("/:id", async (req, res) => {
       mensagem: "Assinatura atualizada com sucesso!",
     });
   } catch (erro) {
-    await conexao.rollback();
+    await fazerRollbackSeguro(conexao);
+
+    if (erro instanceof ErroValidacao) {
+      return res.status(erro.status || 400).json({
+        mensagem: erro.message,
+      });
+    }
 
     console.error("Erro ao editar assinatura:", erro);
 
-    return res.status(400).json({
-      mensagem: erro.message || "Erro ao editar a assinatura.",
+    return res.status(500).json({
+      mensagem: "Erro ao editar a assinatura.",
     });
   } finally {
-    conexao.release();
+    if (conexao) {
+      conexao.release();
+    }
   }
 });
 
@@ -431,22 +456,27 @@ router.put("/:id", async (req, res) => {
 // =====================================================
 
 router.patch("/:id/status", async (req, res) => {
-  const conexao = await pool.getConnection();
+  const idUsuario = req.usuario.id_usuario;
+  const idAssinatura = idPositivo(req.params.id);
+  const corpo =
+    req.body && typeof req.body === "object" && !Array.isArray(req.body)
+      ? req.body
+      : {};
+  const novoStatus = corpo.status;
+
+  if (
+    idAssinatura === null ||
+    !["ativa", "pausada", "cancelada"].includes(novoStatus)
+  ) {
+    return res.status(400).json({
+      mensagem: "Dados inválidos para alteração do status.",
+    });
+  }
+
+  let conexao;
 
   try {
-    const idUsuario = req.usuario.id_usuario;
-    const idAssinatura = Number(req.params.id);
-    const novoStatus = req.body.status;
-
-    if (
-      !Number.isInteger(idAssinatura) ||
-      idAssinatura <= 0 ||
-      !["ativa", "pausada", "cancelada"].includes(novoStatus)
-    ) {
-      return res.status(400).json({
-        mensagem: "Dados inválidos para alteração do status.",
-      });
-    }
+    conexao = await pool.getConnection();
 
     await conexao.beginTransaction();
 
@@ -520,15 +550,23 @@ router.patch("/:id/status", async (req, res) => {
             : "Assinatura cancelada com sucesso!",
     });
   } catch (erro) {
-    await conexao.rollback();
+    await fazerRollbackSeguro(conexao);
+
+    if (erro instanceof ErroValidacao) {
+      return res.status(erro.status || 400).json({
+        mensagem: erro.message,
+      });
+    }
 
     console.error("Erro ao alterar status da assinatura:", erro);
 
-    return res.status(400).json({
-      mensagem: erro.message || "Erro ao alterar a assinatura.",
+    return res.status(500).json({
+      mensagem: "Erro ao alterar a assinatura.",
     });
   } finally {
-    conexao.release();
+    if (conexao) {
+      conexao.release();
+    }
   }
 });
 
@@ -539,9 +577,9 @@ router.patch("/:id/status", async (req, res) => {
 router.get("/:id/cobrancas", async (req, res) => {
   try {
     const idUsuario = req.usuario.id_usuario;
-    const idAssinatura = Number(req.params.id);
+    const idAssinatura = idPositivo(req.params.id);
 
-    if (!Number.isInteger(idAssinatura) || idAssinatura <= 0) {
+    if (idAssinatura === null) {
       return res.status(400).json({
         mensagem: "Identificador da assinatura inválido.",
       });

@@ -1,6 +1,14 @@
 const express = require("express");
 const { pool } = require("../database");
 const { verificarSessao } = require("./auth");
+const { ErroValidacao } = require("../utils/erros");
+const {
+  idPositivo,
+  idOpcional,
+  textoObrigatorio,
+  textoOpcional,
+  numeroOuTextoNumerico,
+} = require("../utils/validacao");
 
 const router = express.Router();
 
@@ -10,7 +18,7 @@ const tipos = ["receita", "despesa"];
 const statusPermitidos = ["pendente", "pago"];
 
 function dataValida(data) {
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(data || "")) {
+  if (typeof data !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(data)) {
     return false;
   }
 
@@ -23,12 +31,83 @@ function dataValida(data) {
 }
 
 function valorValido(valor) {
+  if (!numeroOuTextoNumerico(valor)) {
+    return false;
+  }
+
+  const texto = typeof valor === "string" ? valor.trim() : String(valor);
+
   return (
-    /^\d+(\.\d{1,2})?$/.test(String(valor)) &&
-    Number.isFinite(Number(valor)) &&
-    Number(valor) > 0 &&
-    Number(valor) <= 999999999999.99
+    /^\d+(\.\d{1,2})?$/.test(texto) &&
+    Number.isFinite(Number(texto)) &&
+    Number(texto) > 0 &&
+    Number(texto) <= 999999999999.99
   );
+}
+
+function normalizarDadosLancamento(corpoOriginal) {
+  const corpo =
+    corpoOriginal &&
+    typeof corpoOriginal === "object" &&
+    !Array.isArray(corpoOriginal)
+      ? corpoOriginal
+      : {};
+
+  const idCategoria = idOpcional(corpo.id_categoria);
+  const idFonteRenda = idOpcional(corpo.id_fonte_renda);
+  const observacao = textoOpcional(corpo.observacao, 1000);
+  const dataVencimento =
+    corpo.data_vencimento === undefined || corpo.data_vencimento === ""
+      ? null
+      : corpo.data_vencimento;
+  const dataPagamento =
+    corpo.data_pagamento === undefined || corpo.data_pagamento === ""
+      ? null
+      : corpo.data_pagamento;
+
+  const dados = {
+    tipo: corpo.tipo,
+    status: corpo.status,
+    id_conta: idPositivo(corpo.id_conta),
+    id_categoria: idCategoria.valor,
+    id_fonte_renda: idFonteRenda.valor,
+    descricao: textoObrigatorio(corpo.descricao, 150),
+    valor:
+      typeof corpo.valor === "string" ? corpo.valor.trim() : corpo.valor,
+    data_lancamento: corpo.data_lancamento,
+    data_vencimento: dataVencimento,
+    data_pagamento: dataPagamento,
+    observacao: observacao.valor,
+  };
+
+  const valido = Boolean(
+    dados.id_conta !== null &&
+      idCategoria.ok &&
+      idFonteRenda.ok &&
+      observacao.ok &&
+      tipos.includes(dados.tipo) &&
+      statusPermitidos.includes(dados.status) &&
+      dados.descricao &&
+      valorValido(dados.valor) &&
+      dataValida(dados.data_lancamento) &&
+      (dados.data_vencimento === null ||
+        dataValida(dados.data_vencimento)) &&
+      (dados.data_pagamento === null || dataValida(dados.data_pagamento)),
+  );
+
+  return { dados, valido };
+}
+
+async function fazerRollbackSeguro(conexao) {
+  if (!conexao) {
+    return;
+  }
+
+  try {
+    await conexao.rollback();
+  } catch (erro) {
+    // Mantém o erro original.
+  }
 }
 
 // LISTAR CATEGORIAS
@@ -165,7 +244,7 @@ async function validarRelacionamentos(conexao, idUsuario, dados) {
   );
 
   if (contas.length === 0) {
-    throw new Error("Selecione uma conta ativa válida.");
+    throw new ErroValidacao("Selecione uma conta ativa válida.");
   }
 
   if (dados.id_categoria) {
@@ -182,13 +261,13 @@ async function validarRelacionamentos(conexao, idUsuario, dados) {
     );
 
     if (categorias.length === 0) {
-      throw new Error("Categoria inválida para esta movimentação.");
+      throw new ErroValidacao("Categoria inválida para esta movimentação.");
     }
   }
 
   if (dados.id_fonte_renda) {
     if (dados.tipo !== "receita") {
-      throw new Error("Despesas não podem possuir fonte de renda.");
+      throw new ErroValidacao("Despesas não podem possuir fonte de renda.");
     }
 
     const [fontes] = await conexao.execute(
@@ -203,7 +282,7 @@ async function validarRelacionamentos(conexao, idUsuario, dados) {
     );
 
     if (fontes.length === 0) {
-      throw new Error("Fonte de renda inválida.");
+      throw new ErroValidacao("Fonte de renda inválida.");
     }
   }
 }
@@ -211,40 +290,19 @@ async function validarRelacionamentos(conexao, idUsuario, dados) {
 // CADASTRAR MOVIMENTACAO
 router.post("/", async (req, res) => {
   const idUsuario = req.usuario.id_usuario;
+  const { dados, valido } = normalizarDadosLancamento(req.body);
 
-  const dados = {
-    ...req.body,
-    id_conta: Number(req.body.id_conta),
-    id_categoria: req.body.id_categoria ? Number(req.body.id_categoria) : null,
-    id_fonte_renda: req.body.id_fonte_renda
-      ? Number(req.body.id_fonte_renda)
-      : null,
-  };
-
-  if (
-    !tipos.includes(dados.tipo) ||
-    !statusPermitidos.includes(dados.status) ||
-    !dados.descricao ||
-    !dados.descricao.trim() ||
-    dados.descricao.trim().length > 150 ||
-    !Number.isInteger(dados.id_conta) ||
-    dados.id_conta <= 0 ||
-    !valorValido(dados.valor) ||
-    !dataValida(dados.data_lancamento) ||
-    (dados.data_vencimento && !dataValida(dados.data_vencimento)) ||
-    (dados.id_categoria !== null &&
-      (!Number.isInteger(dados.id_categoria) || dados.id_categoria <= 0)) ||
-    (dados.id_fonte_renda !== null &&
-      (!Number.isInteger(dados.id_fonte_renda) || dados.id_fonte_renda <= 0))
-  ) {
+  if (!valido) {
     return res.status(400).json({
       erro: "Confira os dados da movimentação.",
     });
   }
 
-  const conexao = await pool.getConnection();
+  let conexao;
 
   try {
+    conexao = await pool.getConnection();
+
     await conexao.beginTransaction();
 
     await validarRelacionamentos(conexao, idUsuario, dados);
@@ -255,7 +313,7 @@ router.post("/", async (req, res) => {
         : null;
 
     if (dataPagamento && !dataValida(dataPagamento)) {
-      throw new Error("Data de pagamento inválida.");
+      throw new ErroValidacao("Data de pagamento inválida.");
     }
 
     const [resultado] = await conexao.execute(
@@ -282,71 +340,65 @@ router.post("/", async (req, res) => {
         dados.id_categoria,
         dados.id_fonte_renda,
         dados.tipo,
-        dados.descricao.trim(),
+        dados.descricao,
         dados.valor,
         dados.data_lancamento,
-        dados.data_vencimento || null,
+        dados.data_vencimento,
         dataPagamento,
         dados.status,
-        dados.observacao || null,
+        dados.observacao,
       ],
     );
 
     await conexao.commit();
 
-    res.status(201).json({
+    return res.status(201).json({
       mensagem: "Movimentação cadastrada com sucesso!",
       id_lancamento: resultado.insertId,
     });
   } catch (erro) {
-    await conexao.rollback();
+    await fazerRollbackSeguro(conexao);
 
-    res.status(400).json({
-      erro: erro.message || "Erro ao cadastrar movimentação.",
+    if (erro instanceof ErroValidacao) {
+      return res.status(erro.status || 400).json({
+        erro: erro.message,
+      });
+    }
+
+    console.error("Erro ao cadastrar movimentação:", erro);
+
+    return res.status(500).json({
+      erro: "Erro ao cadastrar movimentação.",
     });
   } finally {
-    conexao.release();
+    if (conexao) {
+      conexao.release();
+    }
   }
 });
 
 // EDITAR MOVIMENTACAO
 router.put("/:id", async (req, res) => {
   const idUsuario = req.usuario.id_usuario;
-  const id = Number(req.params.id);
+  const id = idPositivo(req.params.id);
 
-  if (!Number.isInteger(id) || id <= 0) {
+  if (id === null) {
     return res.status(400).json({ erro: "ID inválido." });
   }
 
-  const dados = {
-    ...req.body,
-    id_conta: Number(req.body.id_conta),
-    id_categoria: req.body.id_categoria ? Number(req.body.id_categoria) : null,
-    id_fonte_renda: req.body.id_fonte_renda
-      ? Number(req.body.id_fonte_renda)
-      : null,
-  };
+  const { dados, valido } = normalizarDadosLancamento(req.body);
 
-  if (
-    !tipos.includes(dados.tipo) ||
-    !statusPermitidos.includes(dados.status) ||
-    !dados.descricao ||
-    !dados.descricao.trim() ||
-    dados.descricao.trim().length > 150 ||
-    !Number.isInteger(dados.id_conta) ||
-    dados.id_conta <= 0 ||
-    !valorValido(dados.valor) ||
-    !dataValida(dados.data_lancamento) ||
-    (dados.data_vencimento && !dataValida(dados.data_vencimento))
-  ) {
+  if (!valido) {
     return res.status(400).json({
       erro: "Confira os dados informados.",
     });
   }
 
-  const conexao = await pool.getConnection();
+  let conexao;
 
   try {
+    conexao = await pool.getConnection();
+
     await conexao.beginTransaction();
 
     const [existentes] = await conexao.execute(
@@ -362,7 +414,7 @@ router.put("/:id", async (req, res) => {
     );
 
     if (existentes.length === 0) {
-      throw new Error("Movimentação não encontrada ou cancelada.");
+      throw new ErroValidacao("Movimentação não encontrada ou cancelada.");
     }
 
     await validarRelacionamentos(conexao, idUsuario, dados);
@@ -373,7 +425,7 @@ router.put("/:id", async (req, res) => {
         : null;
 
     if (dataPagamento && !dataValida(dataPagamento)) {
-      throw new Error("Data de pagamento inválida.");
+      throw new ErroValidacao("Data de pagamento inválida.");
     }
 
     await conexao.execute(
@@ -399,13 +451,13 @@ router.put("/:id", async (req, res) => {
         dados.id_categoria,
         dados.id_fonte_renda,
         dados.tipo,
-        dados.descricao.trim(),
+        dados.descricao,
         dados.valor,
         dados.data_lancamento,
-        dados.data_vencimento || null,
+        dados.data_vencimento,
         dataPagamento,
         dados.status,
-        dados.observacao || null,
+        dados.observacao,
         id,
         idUsuario,
       ],
@@ -413,26 +465,36 @@ router.put("/:id", async (req, res) => {
 
     await conexao.commit();
 
-    res.json({
+    return res.json({
       mensagem: "Movimentação atualizada com sucesso!",
     });
   } catch (erro) {
-    await conexao.rollback();
+    await fazerRollbackSeguro(conexao);
 
-    res.status(400).json({
-      erro: erro.message || "Erro ao editar movimentação.",
+    if (erro instanceof ErroValidacao) {
+      return res.status(erro.status || 400).json({
+        erro: erro.message,
+      });
+    }
+
+    console.error("Erro ao editar movimentação:", erro);
+
+    return res.status(500).json({
+      erro: "Erro ao editar movimentação.",
     });
   } finally {
-    conexao.release();
+    if (conexao) {
+      conexao.release();
+    }
   }
 });
 
 // CANCELAR MOVIMENTACAO
 router.patch("/:id/cancelar", async (req, res) => {
-  const id = Number(req.params.id);
+  const id = idPositivo(req.params.id);
   const idUsuario = req.usuario.id_usuario;
 
-  if (!Number.isInteger(id) || id <= 0) {
+  if (id === null) {
     return res.status(400).json({ erro: "ID inválido." });
   }
 

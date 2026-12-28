@@ -25,4 +25,32 @@ function validarJwtSecret(secret) {
   );
 }
 
-module.exports = { validarJwtSecret };
+function normalizarUrlAplicacao(valor) {
+  if (typeof valor !== "string") {
+    return null;
+  }
+
+  const texto = valor.trim();
+
+  if (!texto) {
+    return null;
+  }
+
+  try {
+    const url = new URL(texto);
+
+    if (url.protocol !== "http:" && url.protocol !== "https:") {
+      return null;
+    }
+
+    if (url.username || url.password) {
+      return null;
+    }
+
+    return url.origin;
+  } catch (erro) {
+    return null;
+  }
+}
+
+module.exports = { validarJwtSecret, normalizarUrlAplicacao };

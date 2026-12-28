@@ -5,8 +5,17 @@ const crypto = require("crypto");
 const { Resend } = require("resend");
 const { pool } = require("../database");
 const { criarLimitador } = require("../middleware/rate-limit");
+const { normalizarUrlAplicacao } = require("../config/seguranca");
+const { escaparHtml } = require("../utils/html");
 
 const router = express.Router();
+
+const ALGORITMO_JWT = "HS256";
+
+// Hash fictício usado para manter o tempo de resposta do login semelhante
+// quando o e-mail informado não existe (mitiga enumeração de usuários).
+const HASH_SENHA_FICTICIO =
+  "$2b$12$JoO1DPs.yFHzP8E8jWL6EeN5MPjLJnZQLZkAltTMpqGzd82xJPuHy";
 
 const limiteLogin = criarLimitador({
   max: 10,
@@ -49,13 +58,37 @@ const categoriasPadrao = [
   ["Outras despesas", "despesa"],
 ];
 
+// Impressão digital do hash da senha incluída no JWT. Quando a senha muda,
+// o hash muda e os tokens antigos deixam de ser aceitos.
+function gerarImpressaoSenha(senhaHash) {
+  return crypto
+    .createHmac("sha256", process.env.JWT_SECRET || "")
+    .update(String(senhaHash || ""))
+    .digest("hex");
+}
+
+function impressoesIguais(a, b) {
+  if (typeof a !== "string" || typeof b !== "string") {
+    return false;
+  }
+
+  const bufferA = Buffer.from(a, "utf8");
+  const bufferB = Buffer.from(b, "utf8");
+
+  return (
+    bufferA.length === bufferB.length && crypto.timingSafeEqual(bufferA, bufferB)
+  );
+}
+
 function criarSessao(usuario, res) {
   const token = jwt.sign(
     {
       id_usuario: usuario.id_usuario,
+      imp: gerarImpressaoSenha(usuario.senha_hash),
     },
     process.env.JWT_SECRET,
     {
+      algorithm: ALGORITMO_JWT,
       expiresIn: "1d",
     },
   );
@@ -64,6 +97,7 @@ function criarSessao(usuario, res) {
     httpOnly: true,
     secure: process.env.NODE_ENV === "production",
     sameSite: "strict",
+    path: "/",
     maxAge: 24 * 60 * 60 * 1000,
   });
 }
@@ -72,20 +106,42 @@ function validarEmail(email) {
   return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
 }
 
+async function fazerRollbackSeguro(conexao) {
+  if (!conexao) {
+    return;
+  }
+
+  try {
+    await conexao.rollback();
+  } catch (erro) {
+    // Mantém o erro original.
+  }
+}
+
 // CADASTRO
 router.post("/cadastro", limiteCadastro, async (req, res) => {
-  const { nome, email, senha } = req.body;
+  const { nome, email, senha } = req.body || {};
 
-  if (!nome || !email || !senha) {
+  if (
+    typeof nome !== "string" ||
+    typeof email !== "string" ||
+    typeof senha !== "string" ||
+    !nome.trim() ||
+    !email.trim() ||
+    !senha
+  ) {
     return res.status(400).json({
       erro: "Preencha todos os campos.",
     });
   }
 
+  const nomeLimpo = nome.trim();
+  const emailLimpo = email.trim().toLowerCase();
+
   if (
-    nome.trim().length > 100 ||
-    email.trim().length > 150 ||
-    !validarEmail(email.trim())
+    nomeLimpo.length > 100 ||
+    emailLimpo.length > 150 ||
+    !validarEmail(emailLimpo)
   ) {
     return res.status(400).json({
       erro: "Informe um nome e um e-mail válidos.",
@@ -98,18 +154,20 @@ router.post("/cadastro", limiteCadastro, async (req, res) => {
     });
   }
 
-  const conexao = await pool.getConnection();
+  let conexao;
 
   try {
+    conexao = await pool.getConnection();
+
     await conexao.beginTransaction();
 
     const [existente] = await conexao.execute(
       "SELECT id_usuario FROM usuarios WHERE email = ?",
-      [email.trim().toLowerCase()],
+      [emailLimpo],
     );
 
     if (existente.length > 0) {
-      await conexao.rollback();
+      await fazerRollbackSeguro(conexao);
 
       return res.status(409).json({
         erro: "Este e-mail já está cadastrado.",
@@ -121,7 +179,7 @@ router.post("/cadastro", limiteCadastro, async (req, res) => {
     const [resultado] = await conexao.execute(
       `INSERT INTO usuarios (nome, email, senha_hash)
        VALUES (?, ?, ?)`,
-      [nome.trim(), email.trim().toLowerCase(), senhaHash],
+      [nomeLimpo, emailLimpo, senhaHash],
     );
 
     const idUsuario = resultado.insertId;
@@ -140,6 +198,7 @@ router.post("/cadastro", limiteCadastro, async (req, res) => {
     criarSessao(
       {
         id_usuario: idUsuario,
+        senha_hash: senhaHash,
       },
       res,
     );
@@ -148,30 +207,51 @@ router.post("/cadastro", limiteCadastro, async (req, res) => {
       mensagem: "Cadastro realizado com sucesso!",
       usuario: {
         id_usuario: idUsuario,
-        nome: nome.trim(),
-        email: email.trim().toLowerCase(),
+        nome: nomeLimpo,
+        email: emailLimpo,
       },
     });
   } catch (erro) {
-    await conexao.rollback();
+    await fazerRollbackSeguro(conexao);
+
+    if (erro && erro.code === "ER_DUP_ENTRY") {
+      return res.status(409).json({
+        erro: "Este e-mail já está cadastrado.",
+      });
+    }
 
     console.error(erro);
 
-    res.status(500).json({
+    return res.status(500).json({
       erro: "Não foi possível realizar o cadastro.",
     });
   } finally {
-    conexao.release();
+    if (conexao) {
+      conexao.release();
+    }
   }
 });
 
 // LOGIN
 router.post("/login", limiteLogin, async (req, res) => {
-  const { email, senha } = req.body;
+  const { email, senha } = req.body || {};
 
-  if (!email || !senha) {
+  if (
+    typeof email !== "string" ||
+    typeof senha !== "string" ||
+    !email.trim() ||
+    !senha
+  ) {
     return res.status(400).json({
       erro: "Informe e-mail e senha.",
+    });
+  }
+
+  const emailNormalizado = email.trim().toLowerCase();
+
+  if (emailNormalizado.length > 150 || senha.length > 72) {
+    return res.status(400).json({
+      erro: "E-mail ou senha inválidos.",
     });
   }
 
@@ -180,20 +260,14 @@ router.post("/login", limiteLogin, async (req, res) => {
       `SELECT id_usuario, nome, email, senha_hash
        FROM usuarios
        WHERE email = ? AND status = 'ativo'`,
-      [email.trim().toLowerCase()],
+      [emailNormalizado],
     );
 
-    if (usuarios.length === 0) {
-      return res.status(401).json({
-        erro: "E-mail ou senha incorretos.",
-      });
-    }
-
     const usuario = usuarios[0];
+    const hashComparado = usuario ? usuario.senha_hash : HASH_SENHA_FICTICIO;
+    const senhaCorreta = await bcrypt.compare(senha, hashComparado);
 
-    const senhaCorreta = await bcrypt.compare(senha, usuario.senha_hash);
-
-    if (!senhaCorreta) {
+    if (!usuario || !senhaCorreta) {
       return res.status(401).json({
         erro: "E-mail ou senha incorretos.",
       });
@@ -220,16 +294,27 @@ router.post("/login", limiteLogin, async (req, res) => {
 
 // ESQUECI MINHA SENHA
 router.post("/esqueci-senha", limiteRecuperacao, async (req, res) => {
-  const { email } = req.body;
+  const { email } = req.body || {};
 
-  if (!email || !validarEmail(email.trim())) {
+  if (
+    typeof email !== "string" ||
+    !email.trim() ||
+    email.trim().length > 150 ||
+    !validarEmail(email.trim())
+  ) {
     return res.status(400).json({
       erro: "Informe um e-mail válido.",
     });
   }
 
-  if (!process.env.RESEND_API_KEY || !process.env.RESEND_FROM) {
-    console.error("Configuração do Resend não encontrada.");
+  const enderecoAplicacao = normalizarUrlAplicacao(process.env.APP_URL);
+
+  if (
+    !process.env.RESEND_API_KEY ||
+    !process.env.RESEND_FROM ||
+    !enderecoAplicacao
+  ) {
+    console.error("Configuração do Resend ou APP_URL não encontrada.");
 
     return res.status(500).json({
       erro: "Serviço de e-mail não configurado.",
@@ -277,8 +362,6 @@ router.post("/esqueci-senha", limiteRecuperacao, async (req, res) => {
       [usuario.id_usuario, tokenHash],
     );
 
-    const enderecoAplicacao = process.env.APP_URL.replace(/\/+$/, "");
-
     const linkRecuperacao = `${enderecoAplicacao}/redefinir-senha.html?token=${token}`;
 
     const resend = new Resend(process.env.RESEND_API_KEY);
@@ -291,7 +374,7 @@ router.post("/esqueci-senha", limiteRecuperacao, async (req, res) => {
         <div style="font-family: Arial, sans-serif; max-width: 600px; margin: auto; padding: 25px; color: #26332b;">
           <h2 style="color: #166534;">Minha Gestão Financeira</h2>
 
-          <p>Olá, ${usuario.nome.replace(/[&<>"']/g, "")}!</p>
+          <p>Olá, ${escaparHtml(usuario.nome)}!</p>
 
           <p>Recebemos uma solicitação para redefinir a senha da sua conta.</p>
 
@@ -299,7 +382,7 @@ router.post("/esqueci-senha", limiteRecuperacao, async (req, res) => {
 
           <p style="margin: 30px 0;">
             <a
-              href="${linkRecuperacao}"
+              href="${escaparHtml(linkRecuperacao)}"
               style="background: #166534; color: white; padding: 14px 22px; text-decoration: none; border-radius: 8px;"
             >
               Redefinir minha senha
@@ -348,9 +431,9 @@ router.post("/esqueci-senha", limiteRecuperacao, async (req, res) => {
 
 // REDEFINIR SENHA
 router.post("/redefinir-senha", limiteRedefinicao, async (req, res) => {
-  const { token, senha } = req.body;
+  const { token, senha } = req.body || {};
 
-  if (!token || !senha) {
+  if (typeof token !== "string" || typeof senha !== "string" || !token || !senha) {
     return res.status(400).json({
       erro: "Informe o token e a nova senha.",
     });
@@ -369,10 +452,11 @@ router.post("/redefinir-senha", limiteRedefinicao, async (req, res) => {
   }
 
   const tokenHash = crypto.createHash("sha256").update(token).digest("hex");
-
-  const conexao = await pool.getConnection();
+  let conexao;
 
   try {
+    conexao = await pool.getConnection();
+
     await conexao.beginTransaction();
 
     const [tokens] = await conexao.execute(
@@ -389,7 +473,7 @@ router.post("/redefinir-senha", limiteRedefinicao, async (req, res) => {
     );
 
     if (tokens.length === 0) {
-      await conexao.rollback();
+      await fazerRollbackSeguro(conexao);
 
       return res.status(400).json({
         erro: "Link de recuperação inválido ou expirado.",
@@ -400,6 +484,8 @@ router.post("/redefinir-senha", limiteRedefinicao, async (req, res) => {
 
     const senhaHash = await bcrypt.hash(senha, 12);
 
+    // Atualizar o hash também invalida as sessões antigas, porque a
+    // impressão digital em cada JWT deixa de corresponder.
     await conexao.execute(
       `UPDATE usuarios
        SET senha_hash = ?
@@ -429,7 +515,7 @@ router.post("/redefinir-senha", limiteRedefinicao, async (req, res) => {
         "Senha redefinida com sucesso! Você já pode entrar com sua nova senha.",
     });
   } catch (erro) {
-    await conexao.rollback();
+    await fazerRollbackSeguro(conexao);
 
     console.error("Erro ao redefinir senha:", erro);
 
@@ -437,7 +523,9 @@ router.post("/redefinir-senha", limiteRedefinicao, async (req, res) => {
       erro: "Não foi possível redefinir sua senha.",
     });
   } finally {
-    conexao.release();
+    if (conexao) {
+      conexao.release();
+    }
   }
 });
 
@@ -461,6 +549,8 @@ router.get("/me", verificarSessao, async (req, res) => {
       usuario: usuarios[0],
     });
   } catch (erro) {
+    console.error("Erro ao consultar usuário:", erro);
+
     res.status(500).json({
       erro: "Erro ao consultar usuário.",
     });
@@ -473,6 +563,7 @@ router.post("/logout", (req, res) => {
     httpOnly: true,
     secure: process.env.NODE_ENV === "production",
     sameSite: "strict",
+    path: "/",
   });
 
   res.json({
@@ -481,8 +572,8 @@ router.post("/logout", (req, res) => {
 });
 
 // VERIFICAR SESSAO
-function verificarSessao(req, res, next) {
-  const token = req.cookies.sessao;
+async function verificarSessao(req, res, next) {
+  const token = req.cookies && req.cookies.sessao;
 
   if (!token) {
     return res.status(401).json({
@@ -490,14 +581,56 @@ function verificarSessao(req, res, next) {
     });
   }
 
+  let payload;
+
   try {
-    req.usuario = jwt.verify(token, process.env.JWT_SECRET);
-    next();
+    payload = jwt.verify(token, process.env.JWT_SECRET, {
+      algorithms: [ALGORITMO_JWT],
+    });
   } catch (erro) {
     return res.status(401).json({
       erro: "Sessão inválida ou expirada.",
     });
   }
+
+  if (
+    !payload ||
+    !Number.isInteger(payload.id_usuario) ||
+    payload.id_usuario <= 0 ||
+    typeof payload.imp !== "string" ||
+    payload.imp.length !== 64
+  ) {
+    return res.status(401).json({
+      erro: "Sessão inválida ou expirada.",
+    });
+  }
+
+  try {
+    const [usuarios] = await pool.execute(
+      `SELECT status, senha_hash
+       FROM usuarios
+       WHERE id_usuario = ?`,
+      [payload.id_usuario],
+    );
+
+    const usuario = usuarios && usuarios[0];
+
+    if (
+      !usuario ||
+      usuario.status !== "ativo" ||
+      !impressoesIguais(payload.imp, gerarImpressaoSenha(usuario.senha_hash))
+    ) {
+      return res.status(401).json({
+        erro: "Sessão inválida ou expirada.",
+      });
+    }
+  } catch (erro) {
+    return next(erro);
+  }
+
+  req.usuario = { id_usuario: payload.id_usuario };
+
+  return next();
 }
 
 module.exports = {

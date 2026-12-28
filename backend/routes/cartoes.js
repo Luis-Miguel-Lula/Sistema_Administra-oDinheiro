@@ -1,6 +1,11 @@
 const express = require("express");
 const { pool } = require("../database");
 const { verificarSessao } = require("./auth");
+const {
+  idPositivo,
+  numeroOuTextoNumerico,
+  inteiroEntre,
+} = require("../utils/validacao");
 
 const router = express.Router();
 
@@ -74,18 +79,39 @@ router.get("/", async (req, res) => {
   }
 });
 
-function validarDadosCartao(body) {
+function validarDadosCartao(bodyOriginal) {
+  const body =
+    bodyOriginal &&
+    typeof bodyOriginal === "object" &&
+    !Array.isArray(bodyOriginal)
+      ? bodyOriginal
+      : {};
+
   const nome = typeof body.nome === "string" ? body.nome.trim() : "";
   const bancoEmissor =
     typeof body.banco_emissor === "string" ? body.banco_emissor.trim() : "";
   const bandeira =
     typeof body.bandeira === "string" ? body.bandeira.trim() : "";
-  const ultimosQuatroDigitos =
-    body.ultimos_quatro_digitos === undefined ||
-    body.ultimos_quatro_digitos === null
-      ? ""
-      : String(body.ultimos_quatro_digitos).trim();
-  const limite = String(body.limite ?? "");
+
+  let ultimosQuatroDigitos = "";
+
+  if (
+    body.ultimos_quatro_digitos !== undefined &&
+    body.ultimos_quatro_digitos !== null
+  ) {
+    if (
+      typeof body.ultimos_quatro_digitos !== "string" &&
+      typeof body.ultimos_quatro_digitos !== "number"
+    ) {
+      return { erro: "Informe exatamente os quatro últimos dígitos." };
+    }
+
+    ultimosQuatroDigitos = String(body.ultimos_quatro_digitos).trim();
+  }
+
+  const limite = numeroOuTextoNumerico(body.limite)
+    ? String(body.limite).trim()
+    : "";
   const fechamento = Number(body.dia_fechamento);
   const vencimento = Number(body.dia_vencimento);
 
@@ -98,15 +124,21 @@ function validarDadosCartao(body) {
     return { erro: "Confira os dados informados." };
   }
 
-  if (!/^\d+(\.\d{1,2})?$/.test(limite) || Number(limite) > 999999999999.99) {
+  if (
+    !limite ||
+    !/^\d+(\.\d{1,2})?$/.test(limite) ||
+    !Number.isFinite(Number(limite)) ||
+    Number(limite) < 0 ||
+    Number(limite) > 999999999999.99
+  ) {
     return { erro: "Informe um limite válido." };
   }
 
-  if (!Number.isInteger(fechamento) || fechamento < 1 || fechamento > 31) {
+  if (!inteiroEntre(body.dia_fechamento, 1, 31)) {
     return { erro: "O dia de fechamento deve estar entre 1 e 31." };
   }
 
-  if (!Number.isInteger(vencimento) || vencimento < 1 || vencimento > 31) {
+  if (!inteiroEntre(body.dia_vencimento, 1, 31)) {
     return { erro: "O dia de vencimento deve estar entre 1 e 31." };
   }
 
@@ -178,14 +210,10 @@ router.post("/", async (req, res) => {
 router.put("/:id", async (req, res) => {
   try {
     const idUsuario = req.usuario.id_usuario;
-    const idCartao = Number(req.params.id);
+    const idCartao = idPositivo(req.params.id);
     const validacao = validarDadosCartao(req.body);
 
-    if (
-      !Number.isInteger(idCartao) ||
-      idCartao <= 0 ||
-      validacao.erro
-    ) {
+    if (idCartao === null || validacao.erro) {
       return res.status(400).json({
         mensagem: validacao.erro || "Identificador de cartão inválido.",
       });
@@ -238,9 +266,9 @@ router.put("/:id", async (req, res) => {
 router.patch("/:id/desativar", async (req, res) => {
   try {
     const idUsuario = req.usuario.id_usuario;
-    const idCartao = Number(req.params.id);
+    const idCartao = idPositivo(req.params.id);
 
-    if (!Number.isInteger(idCartao) || idCartao <= 0) {
+    if (idCartao === null) {
       return res.status(400).json({
         mensagem: "Identificador de cartão inválido.",
       });

@@ -1,6 +1,11 @@
 const express = require("express");
 const { pool } = require("../database");
 const { verificarSessao } = require("./auth");
+const {
+  idPositivo,
+  numeroOuTextoNumerico,
+  textoOpcional,
+} = require("../utils/validacao");
 
 const router = express.Router();
 
@@ -8,7 +13,7 @@ router.use(verificarSessao);
 
 // Validar data no formato AAAA-MM-DD
 function dataValida(data) {
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(data)) {
+  if (typeof data !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(data)) {
     return false;
   }
 
@@ -25,15 +30,28 @@ function dataValida(data) {
 
 // Validar identificador
 function idValido(id) {
-  return Number.isInteger(Number(id)) && Number(id) > 0;
+  return idPositivo(id) !== null;
+}
+
+function normalizarDataOpcional(valor) {
+  if (valor === undefined || valor === null || valor === "") {
+    return null;
+  }
+
+  return valor;
 }
 
 // Validar valores monetários (DECIMAL(14,2))
 function valorMonetarioValido(valor, permitirZero = false) {
-  const numero = Number(valor);
+  if (!numeroOuTextoNumerico(valor)) {
+    return false;
+  }
+
+  const texto = typeof valor === "string" ? valor.trim() : String(valor);
+  const numero = Number(texto);
 
   return (
-    /^\d+(\.\d{1,2})?$/.test(String(valor)) &&
+    /^\d+(\.\d{1,2})?$/.test(texto) &&
     Number.isFinite(numero) &&
     (permitirZero ? numero >= 0 : numero > 0) &&
     numero <= 999999999999.99
@@ -101,15 +119,19 @@ router.get("/", async (req, res) => {
 // CADASTRAR META
 router.post("/", async (req, res) => {
   const idUsuario = req.usuario.id_usuario;
+  const corpo =
+    req.body && typeof req.body === "object" && !Array.isArray(req.body)
+      ? req.body
+      : {};
 
   const {
     nome,
-    descricao,
     valor_objetivo,
     valor_atual,
     data_inicio,
-    data_limite,
-  } = req.body;
+  } = corpo;
+  const descricao = textoOpcional(corpo.descricao, 1000);
+  const dataLimite = normalizarDataOpcional(corpo.data_limite);
 
   if (
     !nome ||
@@ -131,7 +153,12 @@ router.post("/", async (req, res) => {
     });
   }
 
-  if (!valorMonetarioValido(valor_atual === undefined ? 0 : valor_atual, true)) {
+  if (
+    !valorMonetarioValido(
+      valor_atual === undefined ? 0 : valor_atual,
+      true,
+    )
+  ) {
     return res.status(400).json({
       erro: "O valor atual não pode ser negativo.",
     });
@@ -143,23 +170,19 @@ router.post("/", async (req, res) => {
     });
   }
 
-  if (data_limite && !dataValida(data_limite)) {
+  if (dataLimite !== null && !dataValida(dataLimite)) {
     return res.status(400).json({
       erro: "Informe uma data limite válida.",
     });
   }
 
-  if (data_limite && data_limite < data_inicio) {
+  if (dataLimite !== null && dataLimite < data_inicio) {
     return res.status(400).json({
       erro: "A data limite não pode ser anterior à data inicial.",
     });
   }
 
-  if (
-    descricao !== undefined &&
-    descricao !== null &&
-    typeof descricao !== "string"
-  ) {
+  if (!descricao.ok) {
     return res.status(400).json({
       erro: "A descrição informada é inválida.",
     });
@@ -185,11 +208,11 @@ router.post("/", async (req, res) => {
       [
         idUsuario,
         nome.trim(),
-        descricao || null,
+        descricao.valor,
         objetivo,
         atual,
         data_inicio,
-        data_limite || null,
+        dataLimite,
         status,
       ],
     );
@@ -212,8 +235,14 @@ router.post("/", async (req, res) => {
 router.put("/:id", async (req, res) => {
   const idUsuario = req.usuario.id_usuario;
   const idMeta = req.params.id;
+  const corpo =
+    req.body && typeof req.body === "object" && !Array.isArray(req.body)
+      ? req.body
+      : {};
 
-  const { nome, descricao, valor_objetivo, data_limite } = req.body;
+  const { nome, valor_objetivo } = corpo;
+  const descricao = textoOpcional(corpo.descricao, 1000);
+  const dataLimite = normalizarDataOpcional(corpo.data_limite);
 
   if (!idValido(idMeta)) {
     return res.status(400).json({
@@ -240,17 +269,13 @@ router.put("/:id", async (req, res) => {
     });
   }
 
-  if (
-    descricao !== undefined &&
-    descricao !== null &&
-    typeof descricao !== "string"
-  ) {
+  if (!descricao.ok) {
     return res.status(400).json({
       erro: "A descrição informada é inválida.",
     });
   }
 
-  if (data_limite && !dataValida(data_limite)) {
+  if (dataLimite !== null && !dataValida(dataLimite)) {
     return res.status(400).json({
       erro: "Informe uma data limite válida.",
     });
@@ -281,7 +306,10 @@ router.put("/:id", async (req, res) => {
       });
     }
 
-    if (data_limite && data_limite < String(meta.data_inicio).slice(0, 10)) {
+    if (
+      dataLimite !== null &&
+      dataLimite < String(meta.data_inicio).slice(0, 10)
+    ) {
       return res.status(400).json({
         erro: "A data limite não pode ser anterior à data inicial.",
       });
@@ -304,9 +332,9 @@ router.put("/:id", async (req, res) => {
       `,
       [
         nome.trim(),
-        descricao || null,
+        descricao.valor,
         objetivo,
-        data_limite || null,
+        dataLimite,
         novoStatus,
         idMeta,
         idUsuario,
@@ -330,7 +358,11 @@ router.put("/:id", async (req, res) => {
 router.patch("/:id/adicionar", async (req, res) => {
   const idUsuario = req.usuario.id_usuario;
   const idMeta = req.params.id;
-  const valor = Number(req.body.valor);
+  const corpo =
+    req.body && typeof req.body === "object" && !Array.isArray(req.body)
+      ? req.body
+      : {};
+  const valor = Number(corpo.valor);
 
   if (!idValido(idMeta)) {
     return res.status(400).json({
@@ -338,7 +370,7 @@ router.patch("/:id/adicionar", async (req, res) => {
     });
   }
 
-  if (!valorMonetarioValido(req.body.valor)) {
+  if (!valorMonetarioValido(corpo.valor)) {
     return res.status(400).json({
       erro: "Informe um valor maior que zero.",
     });

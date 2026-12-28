@@ -64,6 +64,24 @@ const termosFinanceiros = [
   "bitcoin",
 ];
 
+function urlHttpSegura(valor) {
+  if (typeof valor !== "string" || !valor.trim()) {
+    return null;
+  }
+
+  try {
+    const url = new URL(valor.trim());
+
+    if (url.protocol === "http:" || url.protocol === "https:") {
+      return url.href;
+    }
+  } catch (erro) {
+    return null;
+  }
+
+  return null;
+}
+
 function normalizarTexto(texto) {
   return String(texto || "")
     .normalize("NFD")
@@ -96,8 +114,10 @@ router.get("/", verificarSessao, limiteNoticias, async (req, res) => {
     const apiKey = process.env.NEWSDATA_API_KEY;
 
     if (!apiKey) {
-      return res.status(500).json({
-        erro: "A chave da API NewsData.io não foi configurada.",
+      console.error("NEWSDATA_API_KEY não configurada.");
+
+      return res.status(503).json({
+        erro: "As notícias financeiras estão indisponíveis no momento.",
       });
     }
 
@@ -114,11 +134,32 @@ router.get("/", verificarSessao, limiteNoticias, async (req, res) => {
 
     const url = "https://newsdata.io/api/2/market?" + parametros.toString();
 
-    const resposta = await fetch(url);
-    const dados = await resposta.json();
+    const resposta = await fetch(url, {
+      signal: AbortSignal.timeout(8000),
+    });
 
-    if (!resposta.ok || dados.status !== "success") {
-      console.error("Erro NewsData.io:", dados);
+    let dados;
+
+    try {
+      dados = await resposta.json();
+    } catch (erro) {
+      console.error("Resposta inválida da NewsData.io.");
+
+      return res.status(502).json({
+        erro: "Não foi possível consultar as notícias financeiras.",
+      });
+    }
+
+    if (
+      !resposta.ok ||
+      !dados ||
+      typeof dados !== "object" ||
+      dados.status !== "success"
+    ) {
+      console.error(
+        "Erro NewsData.io:",
+        dados && typeof dados === "object" ? dados.status : "resposta inválida",
+      );
 
       return res.status(502).json({
         erro: "Não foi possível consultar as notícias financeiras.",
@@ -126,29 +167,50 @@ router.get("/", verificarSessao, limiteNoticias, async (req, res) => {
     }
 
     // A aprovação depende exclusivamente do título
-    const noticiasFiltradas = (dados.results || [])
+    const noticiasFiltradas = (
+      Array.isArray(dados.results) ? dados.results : []
+    )
       .filter(function (noticia) {
-        return tituloFinanceiro(noticia.title);
+        return (
+          noticia &&
+          typeof noticia === "object" &&
+          tituloFinanceiro(noticia.title)
+        );
       })
       .map(function (noticia) {
-        const media = noticia.media || {};
-        const fonte = noticia.source || {};
+        const media =
+          noticia.media &&
+          typeof noticia.media === "object" &&
+          !Array.isArray(noticia.media)
+            ? noticia.media
+            : {};
+        const fonte =
+          noticia.source &&
+          typeof noticia.source === "object" &&
+          !Array.isArray(noticia.source)
+            ? noticia.source
+            : {};
 
         return {
-          titulo: noticia.title || "Sem título",
+          titulo: String(noticia.title || "Sem título").slice(0, 200),
 
-          descricao:
+          descricao: String(
             noticia.meta_description ||
-            noticia.description ||
-            "Descrição não disponível.",
+              noticia.description ||
+              "Descrição não disponível.",
+          ).slice(0, 600),
 
-          link: noticia.url || "",
+          link: urlHttpSegura(noticia.url) || "",
 
-          imagem: media.image_url || noticia.image_url || null,
+          imagem:
+            urlHttpSegura(media.image_url) || urlHttpSegura(noticia.image_url),
 
-          fonte: fonte.name || "Fonte não identificada",
+          fonte: String(fonte.name || "Fonte não identificada").slice(0, 100),
 
-          publicadoEm: noticia.published_at || null,
+          publicadoEm:
+            typeof noticia.published_at === "string"
+              ? noticia.published_at
+              : null,
         };
       });
 
@@ -160,10 +222,10 @@ router.get("/", verificarSessao, limiteNoticias, async (req, res) => {
         "Conteúdo informativo. Não constitui recomendação de investimento.",
     });
   } catch (erro) {
-    console.error("Erro ao buscar notícias:", erro.message);
+    console.error("Erro ao buscar notícias:", erro && erro.message);
 
-    return res.status(500).json({
-      erro: "Erro interno ao buscar notícias do mercado.",
+    return res.status(502).json({
+      erro: "Não foi possível consultar as notícias financeiras.",
     });
   }
 });

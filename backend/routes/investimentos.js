@@ -1,10 +1,29 @@
 const express = require("express");
 const { pool } = require("../database");
 const { verificarSessao } = require("./auth");
+const { ErroValidacao } = require("../utils/erros");
+const {
+  idPositivo,
+  idOpcional,
+  textoOpcional,
+  numeroOuTextoNumerico,
+} = require("../utils/validacao");
 
 const router = express.Router();
 
 router.use(verificarSessao);
+
+async function fazerRollbackSeguro(conexao) {
+  if (!conexao) {
+    return;
+  }
+
+  try {
+    await conexao.rollback();
+  } catch (erro) {
+    // Mantém o erro original.
+  }
+}
 
 const tiposInvestimento = [
   "renda_fixa",
@@ -30,7 +49,7 @@ const modalidadesRendimento = [
 const periodicidades = ["mensal", "anual"];
 
 function dataValida(data) {
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(data || "")) {
+  if (typeof data !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(data)) {
     return false;
   }
 
@@ -43,11 +62,17 @@ function dataValida(data) {
 }
 
 function valorValido(valor) {
+  if (!numeroOuTextoNumerico(valor)) {
+    return false;
+  }
+
+  const texto = typeof valor === "string" ? valor.trim() : String(valor);
+
   return (
-    /^\d+(\.\d{1,2})?$/.test(String(valor)) &&
-    Number.isFinite(Number(valor)) &&
-    Number(valor) > 0 &&
-    Number(valor) <= 999999999999.99
+    /^\d+(\.\d{1,2})?$/.test(texto) &&
+    Number.isFinite(Number(texto)) &&
+    Number(texto) > 0 &&
+    Number(texto) <= 999999999999.99
   );
 }
 
@@ -56,9 +81,14 @@ function decimalOpcionalValido(valor, casas) {
     return true;
   }
 
+  if (!numeroOuTextoNumerico(valor)) {
+    return false;
+  }
+
+  const texto = typeof valor === "string" ? valor.trim() : String(valor);
   const regex = new RegExp(`^\\d+(\\.\\d{1,${casas}})?$`);
 
-  return regex.test(String(valor)) && Number.isFinite(Number(valor));
+  return regex.test(texto) && Number.isFinite(Number(texto));
 }
 
 function decimalOuNull(valor) {
@@ -66,10 +96,21 @@ function decimalOuNull(valor) {
     return null;
   }
 
+  if (!numeroOuTextoNumerico(valor)) {
+    return NaN;
+  }
+
   return Number(valor);
 }
 
-function obterDadosInvestimento(body) {
+function obterDadosInvestimento(bodyOriginal) {
+  const body =
+    bodyOriginal &&
+    typeof bodyOriginal === "object" &&
+    !Array.isArray(bodyOriginal)
+      ? bodyOriginal
+      : {};
+
   return {
     nome: typeof body.nome === "string" ? body.nome.trim() : "",
     tipo: body.tipo,
@@ -81,7 +122,10 @@ function obterDadosInvestimento(body) {
 
     ticker: typeof body.ticker === "string" ? body.ticker.trim() || null : null,
 
-    data_aplicacao: body.data_aplicacao || null,
+    data_aplicacao:
+      body.data_aplicacao === undefined || body.data_aplicacao === ""
+        ? null
+        : body.data_aplicacao,
 
     descricao:
       typeof body.descricao === "string" ? body.descricao.trim() || null : null,
@@ -96,7 +140,10 @@ function obterDadosInvestimento(body) {
 
     taxa_referencia_anual: decimalOuNull(body.taxa_referencia_anual),
 
-    data_vencimento: body.data_vencimento || null,
+    data_vencimento:
+      body.data_vencimento === undefined || body.data_vencimento === ""
+        ? null
+        : body.data_vencimento,
   };
 }
 
@@ -107,6 +154,7 @@ function validarDadosInvestimento(dados) {
     !tiposInvestimento.includes(dados.tipo) ||
     (dados.instituicao && dados.instituicao.length > 100) ||
     (dados.ticker && dados.ticker.length > 20) ||
+    (dados.descricao && dados.descricao.length > 1000) ||
     (dados.data_aplicacao && !dataValida(dados.data_aplicacao)) ||
     (dados.data_vencimento && !dataValida(dados.data_vencimento))
   ) {
@@ -466,13 +514,13 @@ router.post("/", async (req, res) => {
 // EDITAR INVESTIMENTO
 router.put("/:id", async (req, res) => {
   const idUsuario = req.usuario.id_usuario;
-  const id = Number(req.params.id);
+  const id = idPositivo(req.params.id);
 
   const dados = obterDadosInvestimento(req.body);
 
   const erroValidacao = validarDadosInvestimento(dados);
 
-  if (!Number.isInteger(id) || id <= 0 || erroValidacao) {
+  if (id === null || erroValidacao) {
     return res.status(400).json({
       erro: erroValidacao || "Confira os dados informados.",
     });
@@ -538,9 +586,9 @@ router.put("/:id", async (req, res) => {
 // ENCERRAR INVESTIMENTO
 router.patch("/:id/encerrar", async (req, res) => {
   const idUsuario = req.usuario.id_usuario;
-  const id = Number(req.params.id);
+  const id = idPositivo(req.params.id);
 
-  if (!Number.isInteger(id) || id <= 0) {
+  if (id === null) {
     return res.status(400).json({
       erro: "Identificador inválido.",
     });
@@ -579,9 +627,9 @@ router.patch("/:id/encerrar", async (req, res) => {
 // LISTAR MOVIMENTACOES
 router.get("/:id/movimentacoes", async (req, res) => {
   const idUsuario = req.usuario.id_usuario;
-  const id = Number(req.params.id);
+  const id = idPositivo(req.params.id);
 
-  if (!Number.isInteger(id) || id <= 0) {
+  if (id === null) {
     return res.status(400).json({
       erro: "Identificador inválido.",
     });
@@ -629,31 +677,35 @@ router.get("/:id/movimentacoes", async (req, res) => {
 // REGISTRAR MOVIMENTACAO
 router.post("/:id/movimentacoes", async (req, res) => {
   const idUsuario = req.usuario.id_usuario;
-  const idInvestimento = Number(req.params.id);
+  const idInvestimento = idPositivo(req.params.id);
+  const corpo =
+    req.body && typeof req.body === "object" && !Array.isArray(req.body)
+      ? req.body
+      : {};
+  const conta = idOpcional(corpo.id_conta);
+  const descricao = textoOpcional(corpo.descricao, 255);
 
   const dados = {
-    tipo: req.body.tipo,
-    valor: req.body.valor,
-    id_conta: req.body.id_conta ? Number(req.body.id_conta) : null,
-    quantidade: req.body.quantidade !== undefined ? req.body.quantidade : null,
+    tipo: corpo.tipo,
+    valor:
+      typeof corpo.valor === "string" ? corpo.valor.trim() : corpo.valor,
+    id_conta: conta.valor,
+    quantidade: corpo.quantidade !== undefined ? corpo.quantidade : null,
     preco_unitario:
-      req.body.preco_unitario !== undefined ? req.body.preco_unitario : null,
-    data_movimentacao: req.body.data_movimentacao,
-    descricao:
-      typeof req.body.descricao === "string" ? req.body.descricao.trim() : null,
+      corpo.preco_unitario !== undefined ? corpo.preco_unitario : null,
+    data_movimentacao: corpo.data_movimentacao,
+    descricao: descricao.valor,
   };
 
   if (
-    !Number.isInteger(idInvestimento) ||
-    idInvestimento <= 0 ||
+    idInvestimento === null ||
     !tiposMovimentacao.includes(dados.tipo) ||
     !valorValido(dados.valor) ||
-    (dados.id_conta !== null &&
-      (!Number.isInteger(dados.id_conta) || dados.id_conta <= 0)) ||
+    !conta.ok ||
+    !descricao.ok ||
     !decimalOpcionalValido(dados.quantidade, 8) ||
     !decimalOpcionalValido(dados.preco_unitario, 8) ||
-    !dataValida(dados.data_movimentacao) ||
-    (dados.descricao && dados.descricao.length > 255)
+    !dataValida(dados.data_movimentacao)
   ) {
     return res.status(400).json({
       erro: "Confira os dados da movimentação.",
@@ -699,7 +751,7 @@ router.post("/:id/movimentacoes", async (req, res) => {
     );
 
     if (investimentos.length === 0) {
-      throw new Error("Investimento não encontrado ou encerrado.");
+      throw new ErroValidacao("Investimento não encontrado ou encerrado.");
     }
 
     const investimento = investimentos[0];
@@ -729,7 +781,7 @@ router.post("/:id/movimentacoes", async (req, res) => {
       const valorMovimentacao = Number(dados.valor);
 
       if (saldoInvestido <= 0 || valorMovimentacao > saldoInvestido) {
-        throw new Error(
+        throw new ErroValidacao(
           `Saldo insuficiente no investimento. Disponível: R$ ${saldoInvestido.toFixed(2)}.`,
         );
       }
@@ -787,7 +839,7 @@ router.post("/:id/movimentacoes", async (req, res) => {
       );
 
       if (contas.length === 0) {
-        throw new Error("Selecione uma conta ativa válida.");
+        throw new ErroValidacao("Selecione uma conta ativa válida.");
       }
 
       const saldoConta = Number(contas[0].saldo_atual);
@@ -795,7 +847,7 @@ router.post("/:id/movimentacoes", async (req, res) => {
       // APORTE E TAXA SÃO SAÍDAS DA CONTA
       if (dados.tipo === "aporte" || dados.tipo === "taxa") {
         if (Number(dados.valor) > saldoConta) {
-          throw new Error(
+          throw new ErroValidacao(
             `Saldo insuficiente na conta. Disponível: R$ ${saldoConta.toFixed(2)}.`,
           );
         }
@@ -879,14 +931,18 @@ router.post("/:id/movimentacoes", async (req, res) => {
       id_movimentacao: resultado.insertId,
     });
   } catch (erro) {
-    if (conexao) {
-      await conexao.rollback();
+    await fazerRollbackSeguro(conexao);
+
+    if (erro instanceof ErroValidacao) {
+      return res.status(erro.status || 400).json({
+        erro: erro.message,
+      });
     }
 
-    console.error(erro);
+    console.error("Erro ao registrar movimentação:", erro);
 
-    res.status(400).json({
-      erro: erro.message || "Erro ao registrar movimentação.",
+    return res.status(500).json({
+      erro: "Erro ao registrar movimentação.",
     });
   } finally {
     if (conexao) {
