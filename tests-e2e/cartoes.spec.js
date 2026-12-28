@@ -670,6 +670,30 @@ test("cadastro, edição e desativação de cartão com validação inline e con
       erro.slice(1),
     );
   }
+  await expect(page.locator("#erroDiaFechamento")).toHaveText(
+    "Informe a data de fechamento.",
+  );
+  await expect(page.locator("#erroDiaVencimento")).toHaveText(
+    "Informe a data de vencimento.",
+  );
+  await expect(page.locator("#diaFechamento")).toHaveAttribute("type", "date");
+  await expect(page.locator("#diaVencimento")).toHaveAttribute("type", "date");
+  await expect(page.locator("#dicaDiaFechamento")).toBeVisible();
+  await expect(page.locator("#dicaDiaFechamento")).toContainText(
+    "É o dia em que a fatura fecha",
+  );
+  await expect(page.locator("#dicaDiaVencimento")).toBeVisible();
+  await expect(page.locator("#dicaDiaVencimento")).toContainText(
+    "É o dia em que você paga a fatura",
+  );
+  await expect(page.locator("#diaFechamento")).toHaveAttribute(
+    "aria-describedby",
+    /dicaDiaFechamento/,
+  );
+  await expect(page.locator("#diaVencimento")).toHaveAttribute(
+    "aria-describedby",
+    /dicaDiaVencimento/,
+  );
   expect(estado.postsCartao).toHaveLength(0);
 
   await page.locator("#nome").fill("Cartão viagem");
@@ -678,8 +702,8 @@ test("cadastro, edição e desativação de cartão com validação inline e con
   await page.locator("#ultimosDigitos").fill("0042");
   await page.locator("#limite").fill("250000");
   await expect(page.locator("#limite")).toHaveValue("R$ 2.500,00");
-  await page.locator("#diaFechamento").fill("5");
-  await page.locator("#diaVencimento").fill("12");
+  await page.locator("#diaFechamento").fill("2027-01-05");
+  await page.locator("#diaVencimento").fill("2027-01-12");
 
   // Erro 500 preserva o formulário e é recuperável
   await page.locator("#btnSalvar").click();
@@ -726,6 +750,8 @@ test("cadastro, edição e desativação de cartão com validação inline e con
   await expect(page.locator("#tituloModal")).toHaveText("Editar cartão");
   await expect(page.locator("#nome")).toHaveValue("Cartão principal");
   await expect(page.locator("#limite")).toHaveValue("R$ 5.000,00");
+  await expect(page.locator("#diaFechamento")).toHaveValue(/^\d{4}-\d{2}-10$/);
+  await expect(page.locator("#diaVencimento")).toHaveValue(/^\d{4}-\d{2}-17$/);
 
   await page.locator("#nome").fill("Cartão do dia a dia");
   await page.locator("#btnSalvar").click();

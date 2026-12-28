@@ -310,31 +310,39 @@
           </div>
         </div>
 
-        <div class="campos-duplos">
-          <div class="campo">
-            <label for="diaFechamento">Dia de fechamento</label>
-            <input
-              type="number"
-              id="diaFechamento"
-              min="1"
-              max="31"
-              inputmode="numeric"
-              aria-describedby="erroDiaFechamento"
-            />
-            <p class="campo-erro" id="erroDiaFechamento" hidden></p>
+        <div class="campos-datas-cartao">
+          <div class="campo-data-cartao">
+            <div class="campo">
+              <label for="diaFechamento">Data de fechamento</label>
+              <input
+                type="date"
+                id="diaFechamento"
+                aria-describedby="dicaDiaFechamento erroDiaFechamento"
+              />
+              <p class="campo-erro" id="erroDiaFechamento" hidden></p>
+            </div>
+
+            <p class="campo-dica" id="dicaDiaFechamento">
+              É o dia em que a fatura fecha. Compras depois dele vão para a
+              fatura seguinte. O dia escolhido se repete todo mês.
+            </p>
           </div>
 
-          <div class="campo">
-            <label for="diaVencimento">Dia de vencimento</label>
-            <input
-              type="number"
-              id="diaVencimento"
-              min="1"
-              max="31"
-              inputmode="numeric"
-              aria-describedby="erroDiaVencimento"
-            />
-            <p class="campo-erro" id="erroDiaVencimento" hidden></p>
+          <div class="campo-data-cartao">
+            <div class="campo">
+              <label for="diaVencimento">Data de vencimento</label>
+              <input
+                type="date"
+                id="diaVencimento"
+                aria-describedby="dicaDiaVencimento erroDiaVencimento"
+              />
+              <p class="campo-erro" id="erroDiaVencimento" hidden></p>
+            </div>
+
+            <p class="campo-dica" id="dicaDiaVencimento">
+              É o dia em que você paga a fatura para não pagar juros. O dia
+              escolhido se repete todo mês.
+            </p>
           </div>
         </div>
 

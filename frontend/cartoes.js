@@ -231,11 +231,11 @@ function dataLocalHoje() {
   return `${ano}-${mes}-${dia}`;
 }
 
-function calcularProximaData(diaInformado) {
+function obterProximaOcorrencia(diaInformado) {
   const dia = Number(diaInformado);
 
   if (!Number.isInteger(dia) || dia < 1 || dia > 31) {
-    return "—";
+    return null;
   }
 
   const hoje = new Date();
@@ -253,11 +253,58 @@ function calcularProximaData(diaInformado) {
     proximaData = criarData(hoje.getFullYear(), hoje.getMonth() + 1);
   }
 
-  const diaFormatado = String(proximaData.getDate()).padStart(2, "0");
-  const mesFormatado = String(proximaData.getMonth() + 1).padStart(2, "0");
-  const anoFormatado = proximaData.getFullYear();
+  return proximaData;
+}
 
-  return `${diaFormatado}/${mesFormatado}/${anoFormatado}`;
+function dataParaISO(data) {
+  if (!(data instanceof Date) || Number.isNaN(data.getTime())) {
+    return "";
+  }
+
+  const diaFormatado = String(data.getDate()).padStart(2, "0");
+  const mesFormatado = String(data.getMonth() + 1).padStart(2, "0");
+  return `${data.getFullYear()}-${mesFormatado}-${diaFormatado}`;
+}
+
+function calcularProximaData(diaInformado) {
+  const proximaData = obterProximaOcorrencia(diaInformado);
+  const dataISO = dataParaISO(proximaData);
+
+  if (!dataISO) {
+    return "—";
+  }
+
+  const [ano, mes, dia] = dataISO.split("-");
+  return `${dia}/${mes}/${ano}`;
+}
+
+function preencherCampoData(campo, diaInformado) {
+  const dataISO = dataParaISO(obterProximaOcorrencia(diaInformado));
+  campo.value = dataISO;
+
+  if (dataISO) {
+    campo.dataset.valorInicial = dataISO;
+    campo.dataset.diaOriginal = String(diaInformado);
+  } else {
+    delete campo.dataset.valorInicial;
+    delete campo.dataset.diaOriginal;
+  }
+}
+
+function obterDiaDoCampoData(campo) {
+  const diaOriginal = campo.dataset.diaOriginal;
+  const valorInicial = campo.dataset.valorInicial;
+
+  if (diaOriginal && valorInicial && campo.value === valorInicial) {
+    return Number(diaOriginal);
+  }
+
+  const partes = String(campo.value || "").split("-");
+  if (partes.length !== 3) {
+    return NaN;
+  }
+
+  return Number(partes[2]);
 }
 
 // =========================================================
@@ -1178,8 +1225,13 @@ function abrirModalCartao(cartao = null) {
     campoBandeira.value = cartao.bandeira || "";
     campoUltimosDigitos.value = cartao.ultimos_quatro_digitos || "";
     campoLimite.value = formatarValorExistente(cartao.limite);
-    campoDiaFechamento.value = cartao.dia_fechamento ?? "";
-    campoDiaVencimento.value = cartao.dia_vencimento ?? "";
+    preencherCampoData(campoDiaFechamento, cartao.dia_fechamento);
+    preencherCampoData(campoDiaVencimento, cartao.dia_vencimento);
+  } else {
+    delete campoDiaFechamento.dataset.valorInicial;
+    delete campoDiaFechamento.dataset.diaOriginal;
+    delete campoDiaVencimento.dataset.valorInicial;
+    delete campoDiaVencimento.dataset.diaOriginal;
   }
 
   MF.abrirDialogo(modalCartao, { focoInicial: "#nome" });
@@ -1234,8 +1286,8 @@ formularioCartao.addEventListener("submit", async (evento) => {
   const digitos = campoUltimosDigitos.value.trim();
   const limiteTexto = campoLimite.value.trim();
   const limite = converterMoedaParaNumero(limiteTexto);
-  const fechamento = Number(campoDiaFechamento.value);
-  const vencimento = Number(campoDiaVencimento.value);
+  const fechamento = obterDiaDoCampoData(campoDiaFechamento);
+  const vencimento = obterDiaDoCampoData(campoDiaVencimento);
 
   let primeiroInvalido = null;
 
@@ -1257,20 +1309,42 @@ formularioCartao.addEventListener("submit", async (evento) => {
     primeiroInvalido = primeiroInvalido || campoLimite;
   }
 
-  if (!Number.isInteger(fechamento) || fechamento < 1 || fechamento > 31) {
+  if (!campoDiaFechamento.value) {
     definirErroCampo(
       campoDiaFechamento,
       erroDiaFechamento,
-      "Informe um dia entre 1 e 31.",
+      "Informe a data de fechamento.",
+    );
+    primeiroInvalido = primeiroInvalido || campoDiaFechamento;
+  } else if (
+    !Number.isInteger(fechamento) ||
+    fechamento < 1 ||
+    fechamento > 31
+  ) {
+    definirErroCampo(
+      campoDiaFechamento,
+      erroDiaFechamento,
+      "Informe uma data de fechamento válida.",
     );
     primeiroInvalido = primeiroInvalido || campoDiaFechamento;
   }
 
-  if (!Number.isInteger(vencimento) || vencimento < 1 || vencimento > 31) {
+  if (!campoDiaVencimento.value) {
     definirErroCampo(
       campoDiaVencimento,
       erroDiaVencimento,
-      "Informe um dia entre 1 e 31.",
+      "Informe a data de vencimento.",
+    );
+    primeiroInvalido = primeiroInvalido || campoDiaVencimento;
+  } else if (
+    !Number.isInteger(vencimento) ||
+    vencimento < 1 ||
+    vencimento > 31
+  ) {
+    definirErroCampo(
+      campoDiaVencimento,
+      erroDiaVencimento,
+      "Informe uma data de vencimento válida.",
     );
     primeiroInvalido = primeiroInvalido || campoDiaVencimento;
   }
