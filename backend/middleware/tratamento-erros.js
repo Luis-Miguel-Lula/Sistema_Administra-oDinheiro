@@ -2,6 +2,25 @@
 // erros assíncronos).
 
 const { ErroValidacao } = require("../utils/erros");
+const { redigirSegredos } = require("./agente-seguranca");
+
+function descreverErroSeguro(erro) {
+  if (!erro || typeof erro !== "object") {
+    return redigirSegredos(String(erro || "erro desconhecido")).slice(0, 300);
+  }
+
+  const partes = [erro.name || "Error"];
+
+  if (erro.code) {
+    partes.push(`code=${String(erro.code).slice(0, 60)}`);
+  }
+
+  if (erro.message) {
+    partes.push(redigirSegredos(String(erro.message)).slice(0, 300));
+  }
+
+  return partes.join(": ");
+}
 
 function tratarErros(erro, req, res, next) {
   if (res.headersSent) {
@@ -34,7 +53,7 @@ function tratarErros(erro, req, res, next) {
     });
   }
 
-  console.error("Erro não tratado:", erro);
+  console.error("Erro não tratado:", descreverErroSeguro(erro));
 
   return res.status(500).json({
     erro: "Erro interno do servidor.",

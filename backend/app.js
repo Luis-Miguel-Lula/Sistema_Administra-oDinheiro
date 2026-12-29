@@ -6,6 +6,7 @@ const helmet = require("helmet");
 const { tratarErros } = require("./middleware/tratamento-erros");
 const { verificarOrigem } = require("./middleware/seguranca-http");
 const { criarLimitador } = require("./middleware/rate-limit");
+const { agenteSeguranca } = require("./middleware/agente-seguranca");
 const { interpretarTrustProxy } = require("./config/seguranca");
 
 const authRoutes = require("./routes/auth");
@@ -75,6 +76,10 @@ function criarApp() {
     );
     next();
   });
+
+  // Agente de segurança: bloqueia varreduras/ataques e protege todas as
+  // respostas contra vazamento de segredos e campos sensíveis.
+  app.use(agenteSeguranca);
 
   // Proteção adicional contra CSRF em requisições que alteram estado.
   app.use(verificarOrigem);

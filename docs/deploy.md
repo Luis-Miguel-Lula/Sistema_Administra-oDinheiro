@@ -83,9 +83,13 @@ plataforma de hospedagem.
 
 ## Verificação pós-deploy
 
+- Antes do deploy: `npm run security:check` e `npm test` passam; revisar o diff
+  com o subagente OpenCode `seguranca` quando houver mudanças de risco.
 - `https://SEU_DOMINIO/api/status` responde 200 com JSON.
+- `/.env`, `/.git/config`, `/backend/app.js` e `/database.sql` respondem 404, e
+  uma URL com assinatura de ataque (`union select`, por exemplo) responde 403.
 - Cookie de sessão possui `HttpOnly`, `Secure`, `SameSite=Strict`.
 - Página de login carrega sem erros de CSP no console do navegador.
 - Recuperação de senha envia link com o domínio de `APP_URL`.
 - Logs do processo não exibem segredos; erros internos retornam apenas
-  mensagens genéricas ao cliente.
+  mensagens genéricas ao cliente. Mais detalhes em `docs/seguranca.md`.

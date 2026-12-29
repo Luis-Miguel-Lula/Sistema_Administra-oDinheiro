@@ -10,6 +10,7 @@ Sistema web de gestão financeira pessoal com identidade **Leon$** (o tigre de t
 - `DESIGN.md` — sistema de design consolidado (tokens, componentes, acessibilidade).
 - `PRODUCT.md` — propósito, público, voz do Leon$ e escopo.
 - `docs/superpowers/plans/2026-12-25-refatoracao-frontend.md` — plano de refatoração executado.
+- `docs/seguranca.md` — agente de segurança (runtime e OpenCode), verificação de vazamentos e rotina de deploy.
 
 ## Funcionalidades
 
@@ -76,6 +77,7 @@ Sistema web de gestão financeira pessoal com identidade **Leon$** (o tigre de t
 | `npm run dev` | Inicia com `nodemon` |
 | `npm test` | Executa os testes automatizados (`node --test`) |
 | `npm run test:e2e` | Executa os testes E2E com Playwright (rodar com `--workers=2` para evitar contenção) |
+| `npm run security:check` | Verifica segredos/vazamentos versionados sem imprimir valores sensíveis |
 
 ## Estrutura
 
@@ -87,6 +89,9 @@ Sistema web de gestão financeira pessoal com identidade **Leon$** (o tigre de t
 - `backend/services/importacao-extrato.js` — leitura e normalização de extratos OFX/CSV (datas, valores, encoding e hash de deduplicação)
 - `backend/routes/importacao.js` — rota `POST /api/importacao/extrato` (corpo binário, limite de 2 MB, até 2.000 lançamentos por arquivo)
 - `backend/middleware/rate-limit.js` — limitador de requisições por IP
+- `backend/middleware/agente-seguranca.js` — agente de segurança em runtime: bloqueia varreduras/ataques e redige/bloqueia respostas com campos ou segredos sensíveis
+- `.opencode/agents/seguranca.md` — agente revisor de segurança do OpenCode (somente leitura, focado em vazamentos)
+- `scripts/verificar-seguranca.js` — verificação estática de segredos/vazamentos versionados
 - `backend/config/seguranca.js` — validação da chave JWT
 - `frontend/` — páginas estáticas, assets e scripts servidos por `express.static` (sem build/framework):
   - `index.html` — landing pública; `entrar.html` — login/cadastro; `recuperar-senha.html`, `redefinir-senha.html` — fluxo de senha
@@ -113,6 +118,8 @@ Sistema web de gestão financeira pessoal com identidade **Leon$** (o tigre de t
 - Origem validada em requisições que alteram estado (CSRF) e `TRUST_PROXY` configurável para proxy reverso
 - Suporte a TLS na conexão MySQL (`DB_SSL`, `DB_SSL_CA`) e validação de variáveis obrigatórias na inicialização
 - Encerramento gracioso em `SIGTERM`/`SIGINT` (para HTTP, processador de assinaturas e pool)
+- Agente de segurança em runtime bloqueia dotfiles, diretórios internos, traversal, agentes de varredura e assinaturas de SQLi/XSS, além de redigir campos sensíveis e segredos de ambiente em qualquer resposta JSON/texto/binária
+- `npm run security:check` e os testes automatizados verificam vazamentos acidentais no repositório; o subagente OpenCode `seguranca` (`.opencode/agents/seguranca.md`) revisa mudanças sem acesso a `.env` ou rede
 - Nunca versione o arquivo `.env` (já listado no `.gitignore`); rotacione chaves que tenham sido expostas
 
 ## Produção
