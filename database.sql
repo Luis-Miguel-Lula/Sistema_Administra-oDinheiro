@@ -20,7 +20,10 @@ CREATE TABLE usuarios (
     email VARCHAR(150) NOT NULL UNIQUE,
     senha_hash VARCHAR(255) NOT NULL,
     data_cadastro DATETIME DEFAULT CURRENT_TIMESTAMP,
-    status ENUM('ativo', 'inativo') DEFAULT 'ativo'
+    status ENUM('ativo', 'inativo') DEFAULT 'ativo',
+    termos_aceitos_em DATETIME NULL,
+    termos_versao VARCHAR(20) NULL,
+    sessao_versao INT NOT NULL DEFAULT 0
 );
 
 -- =====================================================

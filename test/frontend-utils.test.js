@@ -262,6 +262,58 @@ test("requisicao propaga a mensagem de erro enviada pela API", async () => {
   }
 });
 
+test("requisicao em 403 de termos pendentes redireciona para /aceitar-termos.html", async () => {
+  const fetchOriginal = globalThis.fetch;
+  const windowOriginal = globalThis.window;
+  const redirecionamentos = [];
+
+  globalThis.window = {
+    location: {
+      pathname: "/dashboard.html",
+      replace(destino) {
+        redirecionamentos.push(destino);
+      },
+    },
+  };
+
+  globalThis.fetch = async () => ({
+    status: 403,
+    ok: false,
+    headers: new Headers({ "content-type": "application/json" }),
+    async json() {
+      return {
+        erro: "É necessário aceitar os Termos de Uso.",
+        codigo: "TERMOS_PENDENTES",
+      };
+    },
+  });
+
+  try {
+    await assert.rejects(
+      () => requisicao("/api/contas"),
+      (erro) =>
+        erro instanceof ErroApi &&
+        erro.status === 403 &&
+        erro.dados.codigo === "TERMOS_PENDENTES",
+    );
+    assert.deepEqual(redirecionamentos, ["/aceitar-termos.html"]);
+
+    globalThis.window.location.pathname = "/aceitar-termos.html";
+    await assert.rejects(
+      () => requisicao("/api/auth/aceitar-termos", { method: "POST", body: {} }),
+      (erro) => erro instanceof ErroApi && erro.status === 403,
+    );
+    assert.deepEqual(
+      redirecionamentos,
+      ["/aceitar-termos.html"],
+      "não deve redirecionar em loop na própria tela de aceite",
+    );
+  } finally {
+    globalThis.fetch = fetchOriginal;
+    globalThis.window = windowOriginal;
+  }
+});
+
 test("requisicao em 401 nao recarrega a pagina quando ja esta em /entrar.html", async () => {
   const fetchOriginal = globalThis.fetch;
   const windowOriginal = globalThis.window;

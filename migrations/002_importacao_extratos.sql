@@ -2,8 +2,7 @@
 -- Adiciona o hash de deduplicação dos lançamentos importados de extratos
 -- (OFX/CSV) e o índice único por usuário. Vários NULL são permitidos,
 -- então lançamentos manuais continuam sem hash.
-
-USE gestao_financeira_pessoal;
+-- Execute com o banco da aplicação já selecionado (ex.: `mysql ... banco < arquivo`).
 
 SET @sql = (
   SELECT IF(

@@ -5,7 +5,7 @@
 let sequenciaLimitadores = 0;
 const MAXIMO_CHAVES_POR_LIMITADOR = 10000;
 
-function criarLimitador({ max, janelaMs, mensagem }) {
+function criarLimitador({ max, janelaMs, mensagem, obterIdentificador }) {
   const identificador = `limitador-${++sequenciaLimitadores}`;
   const janelas = new Map();
   let ultimaLimpeza = Date.now();
@@ -31,7 +31,20 @@ function criarLimitador({ max, janelaMs, mensagem }) {
 
     const ip =
       req.ip || (req.socket && req.socket.remoteAddress) || "desconhecido";
-    const chave = `${identificador}:${ip}`;
+    let identidade = ip;
+
+    if (typeof obterIdentificador === "function") {
+      try {
+        const valor = obterIdentificador(req);
+        if (typeof valor === "string" && valor.trim()) {
+          identidade = valor.trim().slice(0, 200);
+        }
+      } catch (erro) {
+        identidade = ip;
+      }
+    }
+
+    const chave = `${identificador}:${identidade}`;
 
     if (
       !janelas.has(chave) &&

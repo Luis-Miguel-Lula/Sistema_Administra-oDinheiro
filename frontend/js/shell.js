@@ -274,6 +274,17 @@
 
     try {
       const dados = await requisicao("/api/auth/me");
+
+      if (dados && dados.termos && dados.termos.pendente) {
+        if (
+          raiz.location &&
+          typeof raiz.location.replace === "function"
+        ) {
+          raiz.location.replace("/aceitar-termos.html");
+        }
+        return;
+      }
+
       const nome = dados && dados.usuario && dados.usuario.nome;
 
       if (nome) {

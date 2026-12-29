@@ -257,6 +257,26 @@
                 <p class="campo-erro" id="erroSenhaCadastro" hidden></p>
               </div>
 
+              <div class="campo campo-checkbox">
+                <div class="campo-checkbox-linha">
+                  <input
+                    type="checkbox"
+                    id="aceiteTermosCadastro"
+                    name="aceiteTermos"
+                    aria-describedby="erroTermosCadastro"
+                    required
+                  />
+                  <label for="aceiteTermosCadastro">
+                    Li e aceito os
+                    <a href="termos.html" target="_blank" rel="noopener noreferrer">Termos de Uso</a>
+                    e a
+                    <a href="privacidade.html" target="_blank" rel="noopener noreferrer">Política de Privacidade</a>
+                    do Leon$.
+                  </label>
+                </div>
+                <p class="campo-erro" id="erroTermosCadastro" hidden></p>
+              </div>
+
               <button
                 type="submit"
                 class="btn btn-primario auth-btn-enviar"
@@ -277,8 +297,9 @@
           </section>
 
           <p class="auth-rodape">
-            Ao continuar, você concorda em manter seus dados financeiros
-            organizados com o Leon$.
+            Ao criar sua conta, você declara que leu e aceitou os
+            <a class="auth-link" href="termos.html">Termos de Uso</a> e a
+            <a class="auth-link" href="privacidade.html">Política de Privacidade</a>.
             <a class="auth-link" href="index.html">Voltar para a página inicial</a>
           </p>
         </div>

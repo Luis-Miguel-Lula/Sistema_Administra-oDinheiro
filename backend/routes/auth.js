@@ -6,6 +6,7 @@ const { Resend } = require("resend");
 const { pool } = require("../database");
 const { criarLimitador } = require("../middleware/rate-limit");
 const { normalizarUrlAplicacao } = require("../config/seguranca");
+const { VERSAO_TERMOS } = require("../config/legal");
 const { escaparHtml } = require("../utils/html");
 const { senhaValida, senhaDentroDoLimite } = require("../utils/validacao");
 
@@ -23,6 +24,23 @@ const limiteLogin = criarLimitador({
   max: 10,
   janelaMs: 15 * 60 * 1000,
   mensagem: "Muitas tentativas de login. Aguarde alguns minutos.",
+});
+
+// Limite adicional por conta, para dificultar ataques distribuídos de força
+// bruta contra um mesmo e-mail a partir de vários IPs.
+const limiteLoginConta = criarLimitador({
+  max: 20,
+  janelaMs: 15 * 60 * 1000,
+  mensagem:
+    "Muitas tentativas de login para esta conta. Aguarde alguns minutos.",
+  obterIdentificador: (req) => {
+    const email =
+      req.body && typeof req.body.email === "string"
+        ? req.body.email.trim().toLowerCase()
+        : "";
+
+    return email ? `email:${email}` : null;
+  },
 });
 
 const limiteCadastro = criarLimitador({
@@ -60,6 +78,23 @@ const categoriasPadrao = [
   ["Outras despesas", "despesa"],
 ];
 
+function termosAceitos(usuario) {
+  return Boolean(
+    usuario &&
+      usuario.termos_aceitos_em &&
+      usuario.termos_versao === VERSAO_TERMOS,
+  );
+}
+
+function descreverTermos(usuario) {
+  return {
+    versaoAtual: VERSAO_TERMOS,
+    pendente: !termosAceitos(usuario),
+    aceitoEm: (usuario && usuario.termos_aceitos_em) || null,
+    versaoAceita: (usuario && usuario.termos_versao) || null,
+  };
+}
+
 // Impressão digital do hash da senha incluída no JWT. Quando a senha muda,
 // o hash muda e os tokens antigos deixam de ser aceitos.
 function gerarImpressaoSenha(senhaHash) {
@@ -83,10 +118,15 @@ function impressoesIguais(a, b) {
 }
 
 function criarSessao(usuario, res) {
+  const versao = Number.isInteger(usuario.sessao_versao)
+    ? usuario.sessao_versao
+    : 0;
+
   const token = jwt.sign(
     {
       id_usuario: usuario.id_usuario,
       imp: gerarImpressaoSenha(usuario.senha_hash),
+      versao,
     },
     process.env.JWT_SECRET,
     {
@@ -122,7 +162,7 @@ async function fazerRollbackSeguro(conexao) {
 
 // CADASTRO
 router.post("/cadastro", limiteCadastro, async (req, res) => {
-  const { nome, email, senha } = req.body || {};
+  const { nome, email, senha, aceiteTermos } = req.body || {};
 
   if (
     typeof nome !== "string" ||
@@ -156,6 +196,12 @@ router.post("/cadastro", limiteCadastro, async (req, res) => {
     });
   }
 
+  if (aceiteTermos !== true) {
+    return res.status(400).json({
+      erro: "É necessário ler e aceitar os Termos de Uso e a Política de Privacidade.",
+    });
+  }
+
   let conexao;
 
   try {
@@ -179,9 +225,10 @@ router.post("/cadastro", limiteCadastro, async (req, res) => {
     const senhaHash = await bcrypt.hash(senha, 12);
 
     const [resultado] = await conexao.execute(
-      `INSERT INTO usuarios (nome, email, senha_hash)
-       VALUES (?, ?, ?)`,
-      [nomeLimpo, emailLimpo, senhaHash],
+      `INSERT INTO usuarios
+         (nome, email, senha_hash, termos_aceitos_em, termos_versao)
+       VALUES (?, ?, ?, NOW(), ?)`,
+      [nomeLimpo, emailLimpo, senhaHash, VERSAO_TERMOS],
     );
 
     const idUsuario = resultado.insertId;
@@ -201,6 +248,7 @@ router.post("/cadastro", limiteCadastro, async (req, res) => {
       {
         id_usuario: idUsuario,
         senha_hash: senhaHash,
+        sessao_versao: 0,
       },
       res,
     );
@@ -235,7 +283,7 @@ router.post("/cadastro", limiteCadastro, async (req, res) => {
 });
 
 // LOGIN
-router.post("/login", limiteLogin, async (req, res) => {
+router.post("/login", limiteLogin, limiteLoginConta, async (req, res) => {
   const { email, senha } = req.body || {};
 
   if (
@@ -259,7 +307,8 @@ router.post("/login", limiteLogin, async (req, res) => {
 
   try {
     const [usuarios] = await pool.execute(
-      `SELECT id_usuario, nome, email, senha_hash
+      `SELECT id_usuario, nome, email, senha_hash, sessao_versao,
+              termos_aceitos_em, termos_versao
        FROM usuarios
        WHERE email = ? AND status = 'ativo'`,
       [emailNormalizado],
@@ -284,6 +333,7 @@ router.post("/login", limiteLogin, async (req, res) => {
         nome: usuario.nome,
         email: usuario.email,
       },
+      termos: descreverTermos(usuario),
     });
   } catch (erro) {
     console.error(erro);
@@ -531,11 +581,11 @@ router.post("/redefinir-senha", limiteRedefinicao, async (req, res) => {
   }
 });
 
-// VERIFICAR SESSAO
-router.get("/me", verificarSessao, async (req, res) => {
+// SESSAO DO USUARIO (dados basicos + estado dos termos)
+router.get("/me", verificarSessaoBasica, async (req, res) => {
   try {
     const [usuarios] = await pool.execute(
-      `SELECT id_usuario, nome, email
+      `SELECT id_usuario, nome, email, termos_aceitos_em, termos_versao
        FROM usuarios
        WHERE id_usuario = ? AND status = 'ativo'`,
       [req.usuario.id_usuario],
@@ -547,8 +597,15 @@ router.get("/me", verificarSessao, async (req, res) => {
       });
     }
 
+    const usuario = usuarios[0];
+
     res.json({
-      usuario: usuarios[0],
+      usuario: {
+        id_usuario: usuario.id_usuario,
+        nome: usuario.nome,
+        email: usuario.email,
+      },
+      termos: descreverTermos(usuario),
     });
   } catch (erro) {
     console.error("Erro ao consultar usuário:", erro);
@@ -559,8 +616,68 @@ router.get("/me", verificarSessao, async (req, res) => {
   }
 });
 
-// LOGOUT
-router.post("/logout", (req, res) => {
+// ACEITE DOS TERMOS DE USO E POLITICA DE PRIVACIDADE (usuario ja logado)
+router.post("/aceitar-termos", verificarSessaoBasica, async (req, res) => {
+  const { aceiteTermos } = req.body || {};
+
+  if (aceiteTermos !== true) {
+    return res.status(400).json({
+      erro: "Confirme o aceite dos Termos de Uso e da Política de Privacidade.",
+    });
+  }
+
+  try {
+    await pool.execute(
+      `UPDATE usuarios
+       SET termos_aceitos_em = NOW(), termos_versao = ?
+       WHERE id_usuario = ? AND status = 'ativo'`,
+      [VERSAO_TERMOS, req.usuario.id_usuario],
+    );
+
+    const [usuarios] = await pool.execute(
+      `SELECT termos_aceitos_em, termos_versao
+       FROM usuarios
+       WHERE id_usuario = ? AND status = 'ativo'`,
+      [req.usuario.id_usuario],
+    );
+
+    if (!usuarios || usuarios.length === 0) {
+      return res.status(401).json({
+        erro: "Usuário não encontrado.",
+      });
+    }
+
+    res.json({
+      mensagem: "Termos aceitos com sucesso.",
+      termos: descreverTermos(usuarios[0]),
+    });
+  } catch (erro) {
+    console.error("Erro ao registrar aceite dos termos:", erro);
+
+    res.status(500).json({
+      erro: "Não foi possível registrar o aceite agora.",
+    });
+  }
+});
+
+// LOGOUT (revoga o token no servidor incrementando a versao da sessao)
+router.post("/logout", async (req, res) => {
+  const token = req.cookies && req.cookies.sessao;
+  const payloadSessao = token ? validarTokenSessao(token) : null;
+
+  if (payloadSessao) {
+    try {
+      await pool.execute(
+        `UPDATE usuarios
+         SET sessao_versao = sessao_versao + 1
+         WHERE id_usuario = ? AND sessao_versao = ?`,
+        [payloadSessao.id_usuario, payloadSessao.versao],
+      );
+    } catch (erro) {
+      console.error("Erro ao revogar sessão:", erro);
+    }
+  }
+
   res.clearCookie("sessao", {
     httpOnly: true,
     secure: process.env.NODE_ENV === "production",
@@ -573,8 +690,44 @@ router.post("/logout", (req, res) => {
   });
 });
 
-// VERIFICAR SESSAO
-async function verificarSessao(req, res, next) {
+function validarPayloadSessao(payload) {
+  if (
+    !payload ||
+    !Number.isInteger(payload.id_usuario) ||
+    payload.id_usuario <= 0 ||
+    typeof payload.imp !== "string" ||
+    payload.imp.length !== 64
+  ) {
+    return null;
+  }
+
+  const versao = payload.versao === undefined ? 0 : payload.versao;
+
+  if (!Number.isInteger(versao) || versao < 0) {
+    return null;
+  }
+
+  return {
+    id_usuario: payload.id_usuario,
+    imp: payload.imp,
+    versao,
+  };
+}
+
+function validarTokenSessao(token) {
+  try {
+    const payload = jwt.verify(token, process.env.JWT_SECRET, {
+      algorithms: [ALGORITMO_JWT],
+    });
+
+    return validarPayloadSessao(payload);
+  } catch (erro) {
+    return null;
+  }
+}
+
+// VERIFICAR SESSAO BASICA (nao exige aceite dos termos)
+async function verificarSessaoBasica(req, res, next) {
   const token = req.cookies && req.cookies.sessao;
 
   if (!token) {
@@ -583,25 +736,9 @@ async function verificarSessao(req, res, next) {
     });
   }
 
-  let payload;
+  const payloadSessao = validarTokenSessao(token);
 
-  try {
-    payload = jwt.verify(token, process.env.JWT_SECRET, {
-      algorithms: [ALGORITMO_JWT],
-    });
-  } catch (erro) {
-    return res.status(401).json({
-      erro: "Sessão inválida ou expirada.",
-    });
-  }
-
-  if (
-    !payload ||
-    !Number.isInteger(payload.id_usuario) ||
-    payload.id_usuario <= 0 ||
-    typeof payload.imp !== "string" ||
-    payload.imp.length !== 64
-  ) {
+  if (!payloadSessao) {
     return res.status(401).json({
       erro: "Sessão inválida ou expirada.",
     });
@@ -609,33 +746,64 @@ async function verificarSessao(req, res, next) {
 
   try {
     const [usuarios] = await pool.execute(
-      `SELECT status, senha_hash
+      `SELECT status, senha_hash, sessao_versao, termos_aceitos_em, termos_versao
        FROM usuarios
        WHERE id_usuario = ?`,
-      [payload.id_usuario],
+      [payloadSessao.id_usuario],
     );
 
     const usuario = usuarios && usuarios[0];
+    const versaoBanco =
+      usuario && Number.isInteger(usuario.sessao_versao)
+        ? usuario.sessao_versao
+        : 0;
 
     if (
       !usuario ||
       usuario.status !== "ativo" ||
-      !impressoesIguais(payload.imp, gerarImpressaoSenha(usuario.senha_hash))
+      !impressoesIguais(
+        payloadSessao.imp,
+        gerarImpressaoSenha(usuario.senha_hash),
+      ) ||
+      versaoBanco !== payloadSessao.versao
     ) {
       return res.status(401).json({
         erro: "Sessão inválida ou expirada.",
       });
     }
+
+    req.usuario = { id_usuario: payloadSessao.id_usuario };
+    req.sessao = {
+      versao: payloadSessao.versao,
+      termosAceitos: termosAceitos(usuario),
+    };
   } catch (erro) {
     return next(erro);
   }
 
-  req.usuario = { id_usuario: payload.id_usuario };
-
   return next();
+}
+
+// VERIFICAR SESSAO (exige aceite da versao vigente dos termos)
+function verificarSessao(req, res, next) {
+  return verificarSessaoBasica(req, res, (erro) => {
+    if (erro) {
+      return next(erro);
+    }
+
+    if (!req.sessao || !req.sessao.termosAceitos) {
+      return res.status(403).json({
+        erro: "É necessário aceitar os Termos de Uso e a Política de Privacidade para continuar.",
+        codigo: "TERMOS_PENDENTES",
+      });
+    }
+
+    return next();
+  });
 }
 
 module.exports = {
   router,
   verificarSessao,
+  verificarSessaoBasica,
 };

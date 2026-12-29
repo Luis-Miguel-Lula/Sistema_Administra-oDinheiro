@@ -1,0 +1,239 @@
+/* =========================================================
+   Leon$ - Páginas legais (Termos de Uso e Privacidade)
+   Consome tokens.css e base.css. Sem cores hard-coded.
+   ========================================================= */
+
+.pagina-legal {
+  background: var(--cor-papel);
+  color: var(--cor-tinta);
+}
+
+.legal-topo {
+  border-bottom: 1px solid var(--cor-borda);
+  background: var(--cor-superficie);
+}
+
+.legal-topo-interno {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 24px;
+  width: min(960px, 100%);
+  margin: 0 auto;
+  padding: 14px 20px;
+}
+
+.legal-marca {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  text-decoration: none;
+  border-radius: var(--raio-controle);
+}
+
+.legal-marca img:first-child {
+  display: block;
+  width: 40px;
+  height: 40px;
+  border-radius: 11px;
+}
+
+.legal-marca img:last-child {
+  display: block;
+  width: 104px;
+  height: auto;
+}
+
+.legal-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 18px;
+  font-size: var(--texto-sm);
+  font-weight: 600;
+}
+
+.legal-nav a {
+  color: var(--cor-madeira);
+  text-decoration: none;
+}
+
+.legal-nav a:hover {
+  color: var(--cor-tigre-escuro);
+  text-decoration: underline;
+}
+
+.legal-principal {
+  width: min(880px, 100%);
+  margin: 0 auto;
+  padding: 40px 20px 48px;
+}
+
+.legal-cabecalho {
+  margin-bottom: 26px;
+}
+
+.legal-etiqueta {
+  margin-bottom: 8px;
+  color: var(--cor-tigre-escuro);
+  font-size: var(--texto-xs);
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.legal-cabecalho h1 {
+  color: var(--cor-carvao);
+  font-size: clamp(1.75rem, 4vw, var(--texto-2xl));
+}
+
+.legal-cabecalho p {
+  max-width: 68ch;
+  margin-top: 10px;
+  color: var(--cor-tinta-suave);
+  font-size: var(--texto-base);
+  line-height: 1.6;
+}
+
+.legal-conteudo {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.legal-secao {
+  padding: 22px;
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--raio-painel);
+  background: var(--cor-superficie);
+  box-shadow: var(--sombra-1);
+}
+
+.legal-secao h2 {
+  margin-bottom: 10px;
+  font-size: var(--texto-lg);
+}
+
+.legal-secao h3 {
+  margin: 16px 0 6px;
+  font-size: var(--texto-base);
+}
+
+.legal-secao p,
+.legal-secao li {
+  color: var(--cor-tinta);
+  font-size: var(--texto-base);
+  line-height: 1.65;
+}
+
+.legal-secao p + p {
+  margin-top: 10px;
+}
+
+.legal-secao ul,
+.legal-secao ol {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 10px;
+  padding-left: 1.35rem;
+}
+
+.legal-secao li {
+  padding-left: 2px;
+}
+
+.legal-secao a,
+.legal-rodape a {
+  color: var(--cor-tigre-escuro);
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 3px;
+}
+
+.legal-secao a:hover,
+.legal-rodape a:hover {
+  color: var(--cor-carvao);
+}
+
+.legal-aviso {
+  padding: 16px 18px;
+  border: 1px solid var(--cor-aviso);
+  border-radius: var(--raio-controle);
+  background: var(--cor-aviso-fundo);
+  color: var(--cor-aviso);
+  font-size: var(--texto-md);
+  line-height: 1.6;
+}
+
+.legal-aviso strong {
+  font-weight: 600;
+}
+
+.legal-rodape {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 10px 20px;
+  width: min(880px, 100%);
+  margin: 0 auto;
+  padding: 0 20px 40px;
+  color: var(--cor-tinta-suave);
+  font-size: var(--texto-xs);
+  line-height: 1.5;
+}
+
+.legal-rodape-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+}
+
+/* Card de aceite (página aceitar-termos.html) */
+
+.aceite-card {
+  padding: 22px;
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--raio-painel);
+  background: var(--cor-superficie);
+  box-shadow: var(--sombra-1);
+}
+
+.aceite-identificacao {
+  margin: 0 0 16px;
+  padding: 12px 14px;
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--raio-controle);
+  background: var(--cor-papel);
+  color: var(--cor-tinta-suave);
+  font-size: var(--texto-sm);
+  line-height: 1.5;
+}
+
+.aceite-identificacao strong {
+  color: var(--cor-carvao);
+}
+
+.aceite-acoes {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 16px;
+}
+
+@media (max-width: 560px) {
+  .legal-principal {
+    padding: 28px 14px 36px;
+  }
+
+  .legal-secao {
+    padding: 18px;
+  }
+
+  .legal-topo-interno {
+    padding: 12px 14px;
+  }
+}

@@ -260,10 +260,25 @@
       erro: campo("erroSenhaCadastro"),
       validar: validarSenha,
     },
+    {
+      campo: campo("aceiteTermosCadastro"),
+      erro: campo("erroTermosCadastro"),
+      validar: (marcado) =>
+        marcado
+          ? ""
+          : "É necessário ler e aceitar os Termos de Uso e a Política de Privacidade.",
+    },
   ];
 
+  function valorDoCampo(definicao) {
+    if (definicao.campo.type === "checkbox") {
+      return definicao.campo.checked;
+    }
+    return definicao.campo.value;
+  }
+
   function validarCampo(definicao) {
-    const mensagemErro = definicao.validar(definicao.campo.value);
+    const mensagemErro = definicao.validar(valorDoCampo(definicao));
 
     if (mensagemErro) {
       mostrarErroCampo(definicao.campo, definicao.erro, mensagemErro);
@@ -293,17 +308,24 @@
 
   function conectarValidacaoAoVivo(definicoes) {
     definicoes.forEach((definicao) => {
-      definicao.campo.addEventListener("blur", () => {
-        if (definicao.campo.value !== "") {
-          validarCampo(definicao);
-        }
-      });
+      const ehCheckbox = definicao.campo.type === "checkbox";
 
-      definicao.campo.addEventListener("input", () => {
+      if (!ehCheckbox) {
+        definicao.campo.addEventListener("blur", () => {
+          if (definicao.campo.value !== "") {
+            validarCampo(definicao);
+          }
+        });
+      }
+
+      const aoAlterar = () => {
         if (definicao.campo.getAttribute("aria-invalid") === "true") {
           validarCampo(definicao);
         }
-      });
+      };
+
+      definicao.campo.addEventListener("input", aoAlterar);
+      definicao.campo.addEventListener("change", aoAlterar);
     });
   }
 
@@ -385,9 +407,15 @@
     anunciarStatus(statusLogin, "Verificando seu acesso...");
 
     try {
-      await postar("/api/auth/login", { email, senha });
+      const resultado = await postar("/api/auth/login", { email, senha });
+      const termosPendentes = Boolean(
+        resultado && resultado.termos && resultado.termos.pendente,
+      );
+
       anunciarStatus(statusLogin, "Acesso liberado. Abrindo seu painel...");
-      window.location.href = "/dashboard.html";
+      window.location.href = termosPendentes
+        ? "/aceitar-termos.html"
+        : "/dashboard.html";
     } catch (erro) {
       mostrarErroFormulario(
         mensagemLogin,
@@ -418,6 +446,7 @@
     const nome = campo("nomeCadastro").value.trim();
     const email = campo("emailCadastro").value.trim();
     const senha = campo("senhaCadastro").value;
+    const aceiteTermos = campo("aceiteTermosCadastro").checked;
 
     await definirCarregando(
       btnCadastrar,
@@ -428,7 +457,7 @@
     anunciarStatus(statusCadastro, "Criando sua conta...");
 
     try {
-      await postar("/api/auth/cadastro", { nome, email, senha });
+      await postar("/api/auth/cadastro", { nome, email, senha, aceiteTermos });
       anunciarStatus(statusCadastro, "Conta criada. Abrindo seu painel...");
       window.location.href = "/dashboard.html";
     } catch (erro) {

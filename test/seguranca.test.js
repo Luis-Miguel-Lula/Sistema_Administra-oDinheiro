@@ -21,6 +21,7 @@ const {
   obterSslBanco,
 } = require("../backend/database");
 const { verificarSessao } = require("../backend/routes/auth");
+const { VERSAO_TERMOS } = require("../backend/config/legal");
 const { verificarOrigem } = require("../backend/middleware/seguranca-http");
 const { criarLimitador } = require("../backend/middleware/rate-limit");
 const {
@@ -63,8 +64,16 @@ function gerarTokenSessao({
   );
 }
 
+const SESSAO_TERMOS_ACEITOS = {
+  status: "ativo",
+  senha_hash: SENHA_HASH,
+  sessao_versao: 0,
+  termos_aceitos_em: "2026-12-29 12:00:00",
+  termos_versao: VERSAO_TERMOS,
+};
+
 function instalarPoolFalso({
-  sessao = { status: "ativo", senha_hash: SENHA_HASH },
+  sessao = SESSAO_TERMOS_ACEITOS,
   aoExecutar = null,
   aoQuery = null,
   aoConexao = null,
@@ -77,7 +86,7 @@ function instalarPoolFalso({
   const chamadas = [];
 
   pool.execute = async (sql, params) => {
-    if (/SELECT status,\s*senha_hash\s+FROM usuarios/i.test(String(sql))) {
+    if (/SELECT status,\s*senha_hash,\s*sessao_versao/i.test(String(sql))) {
       return [sessao ? [sessao] : []];
     }
 
@@ -273,8 +282,8 @@ test("verificarSessao aceita token HS256 válido e consulta usuário de forma pa
   pool.execute = async (sql, params) => {
     consultas.push({ sql: String(sql), params });
 
-    if (/SELECT status,\s*senha_hash\s+FROM usuarios/i.test(String(sql))) {
-      return [[{ status: "ativo", senha_hash: SENHA_HASH }]];
+    if (/SELECT status,\s*senha_hash,\s*sessao_versao/i.test(String(sql))) {
+      return [[SESSAO_TERMOS_ACEITOS]];
     }
 
     throw new Error("SQL inesperado");
@@ -288,11 +297,32 @@ test("verificarSessao aceita token HS256 válido e consulta usuário de forma pa
     assert.equal(resultado.chamouNext, true);
     assert.equal(resultado.erroNext, null);
     assert.deepEqual(resultado.req.usuario, { id_usuario: 42 });
+    assert.equal(resultado.req.sessao.termosAceitos, true);
     assert.equal(consultas.length, 1);
     assert.deepEqual(consultas[0].params, [42]);
     assert.match(consultas[0].sql, /id_usuario = \?/);
   } finally {
     pool.execute = original;
+  }
+});
+
+test("verificarSessao bloqueia rotas protegidas quando os termos estão pendentes", async () => {
+  const restaurador = instalarPoolFalso({
+    sessao: {
+      ...SESSAO_TERMOS_ACEITOS,
+      termos_aceitos_em: null,
+      termos_versao: null,
+    },
+  });
+
+  try {
+    const resultado = await executarVerificarSessao(gerarTokenSessao());
+
+    assert.equal(resultado.res.statusCode, 403);
+    assert.equal(resultado.res.body.codigo, "TERMOS_PENDENTES");
+    assert.equal(resultado.chamouNext, false);
+  } finally {
+    restaurador.restaurar();
   }
 });
 
@@ -600,6 +630,214 @@ test("login define cookie de sessão HttpOnly/SameSite=Strict e não expõe hash
   } finally {
     restaurador.restaurar();
     process.env.NODE_ENV = originalNodeEnv;
+  }
+});
+
+test("cadastro exige aceite explícito dos termos antes de acessar o banco", async () => {
+  const restaurador = instalarPoolFalso({
+    aoConexao: async () => {
+      throw new Error("O banco não deveria ser acessado sem aceite");
+    },
+  });
+
+  try {
+    await comApp(async (url) => {
+      const semAceite = await fetch(`${url}/api/auth/cadastro`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Origin: url },
+        body: JSON.stringify({
+          nome: "Maria Silva",
+          email: "maria@exemplo.com",
+          senha: "SenhaSegura123",
+        }),
+      });
+
+      assert.equal(semAceite.status, 400);
+      assert.match((await semAceite.json()).erro, /Termos de Uso/);
+    });
+
+    assert.equal(restaurador.chamadas.length, 0);
+  } finally {
+    restaurador.restaurar();
+  }
+});
+
+test("cadastro com aceite registra a versão dos termos no banco e cria sessão", async () => {
+  const operacoes = [];
+
+  const conexaoFalsa = {
+    async beginTransaction() {},
+    async commit() {
+      operacoes.push({ sql: "COMMIT", params: [] });
+    },
+    async rollback() {},
+    release() {},
+    async execute(sql, params) {
+      const texto = String(sql);
+
+      if (/SELECT id_usuario FROM usuarios WHERE email = \?/i.test(texto)) {
+        return [[]];
+      }
+
+      if (/INSERT INTO usuarios/i.test(texto)) {
+        operacoes.push({ sql: texto, params });
+        return [{ insertId: 99 }];
+      }
+
+      if (/INSERT INTO categorias/i.test(texto)) {
+        operacoes.push({ sql: texto, params });
+        return [{ affectedRows: 1 }];
+      }
+
+      throw new Error("SQL inesperado no cadastro");
+    },
+  };
+
+  const restaurador = instalarPoolFalso({
+    aoConexao: async () => conexaoFalsa,
+  });
+
+  try {
+    await comApp(async (url) => {
+      const resposta = await fetch(`${url}/api/auth/cadastro`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Origin: url },
+        body: JSON.stringify({
+          nome: "Maria Silva",
+          email: "Maria@Exemplo.com",
+          senha: "SenhaSegura123",
+          aceiteTermos: true,
+        }),
+      });
+
+      assert.equal(resposta.status, 201);
+      const corpo = await resposta.json();
+      assert.equal(corpo.usuario.id_usuario, 99);
+      assert.equal(corpo.usuario.email, "maria@exemplo.com");
+
+      const insertUsuario = operacoes.find((op) =>
+        /INSERT INTO usuarios/i.test(op.sql),
+      );
+      assert.ok(insertUsuario);
+      assert.match(insertUsuario.sql, /termos_aceitos_em/);
+      assert.match(insertUsuario.sql, /termos_versao/);
+      assert.match(insertUsuario.sql, /NOW\(\)/);
+      assert.deepEqual(insertUsuario.params, [
+        "Maria Silva",
+        "maria@exemplo.com",
+        insertUsuario.params[2],
+        VERSAO_TERMOS,
+      ]);
+      assert.match(insertUsuario.params[2], /^\$2[aby]\$12\$/);
+      assert.notEqual(insertUsuario.params[2], "SenhaSegura123");
+
+      const cookieSessao = resposta.headers
+        .getSetCookie()
+        .find((valor) => String(valor).startsWith("sessao="));
+      assert.ok(cookieSessao);
+      assert.match(cookieSessao, /HttpOnly/i);
+    });
+  } finally {
+    restaurador.restaurar();
+  }
+});
+
+test("usuario logado aceita termos pendentes e logout revoga a sessão no banco", async () => {
+  const token = gerarTokenSessao({ idUsuario: 7 });
+  const atualizacoes = [];
+  let termosAceitos = false;
+  let versaoSessao = 0;
+
+  const restaurador = instalarPoolFalso({
+    sessao: {
+      ...SESSAO_TERMOS_ACEITOS,
+      status: "ativo",
+      senha_hash: SENHA_HASH,
+      sessao_versao: 0,
+      termos_aceitos_em: null,
+      termos_versao: null,
+    },
+    aoExecutar: async (sql, params) => {
+      const texto = String(sql);
+
+      if (/UPDATE usuarios\s+SET termos_aceitos_em = NOW\(\)/i.test(texto)) {
+        atualizacoes.push({ sql: texto, params });
+        termosAceitos = true;
+        return [{ affectedRows: 1 }];
+      }
+
+      if (/SELECT termos_aceitos_em, termos_versao/i.test(texto)) {
+        return [
+          [
+            {
+              termos_aceitos_em: termosAceitos
+                ? "2026-12-29 12:00:00"
+                : null,
+              termos_versao: termosAceitos ? VERSAO_TERMOS : null,
+            },
+          ],
+        ];
+      }
+
+      if (/UPDATE usuarios\s+SET sessao_versao = sessao_versao \+ 1/i.test(texto)) {
+        atualizacoes.push({ sql: texto, params });
+        versaoSessao += 1;
+        return [{ affectedRows: 1 }];
+      }
+
+      throw new Error("SQL inesperado nos termos/logout");
+    },
+  });
+
+  try {
+    await comApp(async (url) => {
+      const semAceite = await fetch(`${url}/api/auth/aceitar-termos`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Cookie: `sessao=${token}`,
+          Origin: url,
+        },
+        body: JSON.stringify({ aceiteTermos: false }),
+      });
+      assert.equal(semAceite.status, 400);
+
+      const aceite = await fetch(`${url}/api/auth/aceitar-termos`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Cookie: `sessao=${token}`,
+          Origin: url,
+        },
+        body: JSON.stringify({ aceiteTermos: true }),
+      });
+
+      assert.equal(aceite.status, 200);
+      const corpoAceite = await aceite.json();
+      assert.equal(corpoAceite.termos.pendente, false);
+      assert.equal(corpoAceite.termos.versaoAceita, VERSAO_TERMOS);
+
+      const updateTermos = atualizacoes.find((op) =>
+        /termos_aceitos_em/i.test(op.sql),
+      );
+      assert.ok(updateTermos);
+      assert.deepEqual(updateTermos.params, [VERSAO_TERMOS, 7]);
+
+      const logout = await fetch(`${url}/api/auth/logout`, {
+        method: "POST",
+        headers: { Cookie: `sessao=${token}`, Origin: url },
+      });
+      assert.equal(logout.status, 200);
+
+      const updateSessao = atualizacoes.find((op) =>
+        /sessao_versao = sessao_versao \+ 1/i.test(op.sql),
+      );
+      assert.ok(updateSessao);
+      assert.deepEqual(updateSessao.params, [7, 0]);
+      assert.equal(versaoSessao, 1);
+    });
+  } finally {
+    restaurador.restaurar();
   }
 });
 

@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#2F2524" />
+    <meta
+      name="description"
+      content="Aceite os Termos de Uso e a Política de Privacidade atualizados do Leon$ para continuar usando sua conta."
+    />
+    <title>Aceitar Termos de Uso | Leon$</title>
+    <link rel="icon" type="image/svg+xml" href="assets/logo/leon-favicon.svg" />
+    <link rel="stylesheet" href="css/tokens.css" />
+    <link rel="stylesheet" href="css/base.css" />
+    <link rel="stylesheet" href="css/components.css" />
+    <link rel="stylesheet" href="css/legal.css" />
+  </head>
+
+  <body class="pagina-legal">
+    <a class="pular-link" href="#conteudoLegal">Pular para o conteúdo</a>
+
+    <header class="legal-topo">
+      <div class="legal-topo-interno">
+        <a class="legal-marca" href="index.html" aria-label="Leon$ — página inicial">
+          <img src="assets/mascote/leon-logo.svg" alt="" width="40" height="40" />
+          <img src="assets/logo/leon-wordmark.svg" alt="Leon$" width="104" height="37" />
+        </a>
+
+        <nav class="legal-nav" aria-label="Navegação legal">
+          <a href="termos.html">Termos de Uso</a>
+          <a href="privacidade.html">Política de Privacidade</a>
+        </nav>
+      </div>
+    </header>
+
+    <main class="legal-principal" id="conteudoLegal">
+      <header class="legal-cabecalho">
+        <p class="legal-etiqueta">Atualização dos documentos legais</p>
+        <h1>Revise e aceite os termos atualizados</h1>
+        <p>
+          Para continuar usando o Leon$, é necessário ler e aceitar a versão
+          vigente dos Termos de Uso e da Política de Privacidade. Seus dados
+          atuais continuam guardados com segurança.
+        </p>
+      </header>
+
+      <p class="aceite-identificacao" id="identificacaoConta" hidden>
+        Conta: <strong id="nomeConta"></strong>
+        <span id="emailConta"></span>
+      </p>
+
+      <form class="aceite-card" id="formAceite" novalidate>
+        <p id="mensagemAceite" class="alerta alerta-erro" role="alert" hidden></p>
+
+        <div class="campo campo-checkbox">
+          <div class="campo-checkbox-linha">
+            <input
+              type="checkbox"
+              id="aceiteTermos"
+              name="aceiteTermos"
+              aria-describedby="erroAceiteTermos"
+              required
+            />
+            <label for="aceiteTermos">
+              Li e concordo com os
+              <a href="termos.html" target="_blank" rel="noopener noreferrer">Termos de Uso</a>
+              e com a
+              <a href="privacidade.html" target="_blank" rel="noopener noreferrer">Política de Privacidade</a>
+              vigentes do Leon$.
+            </label>
+          </div>
+          <p class="campo-erro" id="erroAceiteTermos" hidden></p>
+        </div>
+
+        <div class="aceite-acoes">
+          <button type="submit" class="btn btn-primario" id="btnAceitarTermos">
+            Aceitar e continuar
+          </button>
+          <button type="button" class="btn btn-secundario" id="btnSairTermos">
+            Sair da conta
+          </button>
+        </div>
+
+        <p id="statusAceite" class="sr-only" role="status" aria-live="polite"></p>
+      </form>
+    </main>
+
+    <footer class="legal-rodape">
+      <span>Leon$ · Finanças pessoais</span>
+      <span class="legal-rodape-links">
+        <a href="termos.html">Termos de Uso</a>
+        <a href="privacidade.html">Política de Privacidade</a>
+        <a href="index.html">Página inicial</a>
+      </span>
+    </footer>
+
+    <script src="js/api.js"></script>
+    <script src="aceitar-termos.js"></script>
+  </body>
+</html>

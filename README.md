@@ -13,7 +13,8 @@ Sistema web de gestão financeira pessoal com identidade **Leon$** (o tigre de t
 
 ## Funcionalidades
 
-- Cadastro, login e recuperação de senha por e-mail (Resend)
+- Cadastro, login e recuperação de senha por e-mail (Resend), com aceite obrigatório e registrado de Termos de Uso e Política de Privacidade (versão vigente)
+- Páginas públicas `termos.html` e `privacidade.html` (LGPD) e tela de reaceite para contas existentes
 - Contas bancárias e saldo consolidado
 - Movimentações (receitas/despesas), categorias e fontes de renda
 - Importação de extratos bancários OFX e CSV com deduplicação automática
@@ -56,6 +57,7 @@ Sistema web de gestão financeira pessoal com identidade **Leon$** (o tigre de t
    # Para bancos existentes:
    mysql -u root -p < migrations/001_assinaturas_tentativas_falha.sql
    mysql -u root -p < migrations/002_importacao_extratos.sql
+   mysql -u root -p < migrations/003_termos_privacidade.sql
    ```
 
 4. Inicie o servidor:
@@ -102,7 +104,9 @@ Sistema web de gestão financeira pessoal com identidade **Leon$** (o tigre de t
 
 ## Segurança
 
-- Sessão em cookie `httpOnly`, `sameSite=strict` e `secure` em produção
+- Sessão em cookie `httpOnly`, `sameSite=strict` e `secure` em produção; logout revoga o token no servidor e páginas/rotas protegidas exigem aceite da versão vigente dos termos (`403 TERMOS_PENDENTES`)
+- Limite de login por IP e por conta, além de limite geral de requisições por IP na API
+- Cabeçalhos de segurança restritivos (CSP, `Permissions-Policy`, `X-Powered-By` removido) e cookie de sessão sem acesso por JavaScript
 - Senhas com `bcrypt` (custo 12), validadas em bytes UTF-8 para respeitar o limite de 72 bytes do bcrypt; tokens de recuperação armazenados apenas como hash SHA-256, com expiração e uso único
 - Consultas parametrizadas e isolamento de dados por `id_usuario`
 - Helmet com CSP restritiva (scripts e estilos apenas locais, `frame-ancestors 'none'`, `X-Powered-By` desativado) e limitador de requisições em rotas sensíveis

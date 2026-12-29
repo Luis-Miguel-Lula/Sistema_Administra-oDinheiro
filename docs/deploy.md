@@ -37,6 +37,7 @@ plataforma de hospedagem.
   ```bash
   mysql -u usuario -p banco < migrations/001_assinaturas_tentativas_falha.sql
   mysql -u usuario -p banco < migrations/002_importacao_extratos.sql
+  mysql -u usuario -p banco < migrations/003_termos_privacidade.sql
   ```
 
 - Use um usuário MySQL com privilégios apenas no banco da aplicação (não use

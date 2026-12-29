@@ -216,10 +216,71 @@
   color: var(--cor-despesa);
 }
 
+.rodape-legais {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+}
+
+.rodape-legais a {
+  color: var(--cor-tinta-suave);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.rodape-legais a:hover {
+  color: var(--cor-carvao);
+}
+
 .campo-dica {
   margin: 0;
   font-size: var(--texto-xs);
   color: var(--cor-tinta-suave);
+}
+
+/* ---------- Caixa de seleção com rótulo ---------- */
+
+.campo-checkbox-linha {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.campo-checkbox-linha input[type="checkbox"] {
+  flex: 0 0 auto;
+  width: 20px;
+  height: 20px;
+  min-height: 20px;
+  margin: 1px 0 0;
+  padding: 0;
+  accent-color: var(--cor-tigre);
+  cursor: pointer;
+}
+
+.campo-checkbox-linha label {
+  font-size: var(--texto-sm);
+  font-weight: 400;
+  line-height: 1.55;
+  color: var(--cor-tinta);
+  cursor: pointer;
+}
+
+.campo-checkbox-linha a {
+  color: var(--cor-tigre-escuro);
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 2px;
+}
+
+.campo-checkbox-linha a:hover {
+  color: var(--cor-carvao);
+}
+
+.campo-checkbox-linha input[type="checkbox"][aria-invalid="true"] {
+  outline: 2px solid var(--cor-despesa);
+  outline-offset: 2px;
 }
 
 /* ---------- Alertas ---------- */

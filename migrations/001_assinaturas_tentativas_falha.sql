@@ -1,7 +1,6 @@
 -- Migration idempotente para bancos já existentes.
 -- Adiciona controle de tentativas/erro ao processador de assinaturas.
-
-USE gestao_financeira_pessoal;
+-- Execute com o banco da aplicação já selecionado (ex.: `mysql ... banco < arquivo`).
 
 SET @sql = (
   SELECT IF(

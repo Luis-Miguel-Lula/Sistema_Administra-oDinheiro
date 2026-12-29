@@ -150,7 +150,12 @@ test("login com sucesso envia credenciais e navega para o dashboard", async ({
   let corpo = null;
   await page.route("**/api/auth/login", async (rota) => {
     corpo = rota.request().postDataJSON();
-    await rota.fulfill({ json: { mensagem: "Login realizado com sucesso." } });
+    await rota.fulfill({
+      json: {
+        mensagem: "Login realizado com sucesso.",
+        termos: { versaoAtual: "1.0", pendente: false },
+      },
+    });
   });
 
   await page.locator("#emailLogin").fill("maria@exemplo.com");
@@ -162,6 +167,82 @@ test("login com sucesso envia credenciais e navega para o dashboard", async ({
     email: "maria@exemplo.com",
     senha: "senha-segura-123",
   });
+});
+
+test("login com termos pendentes redireciona para a tela de aceite", async ({
+  page,
+}) => {
+  await prepararSemAlertas(page);
+  await page.route("**/aceitar-termos.html", (rota) =>
+    rota.fulfill({
+      status: 200,
+      contentType: "text/html; charset=utf-8",
+      body: "<!doctype html><html lang='pt-BR'><body><h1>Aceitar termos</h1></body></html>",
+    }),
+  );
+  await page.goto(`${servidor.url}/entrar.html`);
+
+  await page.route("**/api/auth/login", (rota) =>
+    rota.fulfill({
+      json: {
+        mensagem: "Login realizado com sucesso.",
+        termos: { versaoAtual: "1.0", pendente: true },
+      },
+    }),
+  );
+
+  await page.locator("#emailLogin").fill("maria@exemplo.com");
+  await page.locator("#senhaLogin").fill("senha-segura-123");
+  await page.locator("#btnEntrar").click();
+
+  await page.waitForURL("**/aceitar-termos.html");
+  await expect(page.getByRole("heading", { name: "Aceitar termos" })).toBeVisible();
+});
+
+test("contas existentes com termos pendentes aceitam e seguem para o dashboard", async ({
+  page,
+}) => {
+  await prepararSemAlertas(page);
+  await interceptarDashboard(page);
+  await page.route("**/api/auth/me", (rota) =>
+    rota.fulfill({
+      json: {
+        usuario: {
+          id_usuario: 7,
+          nome: "Maria Silva",
+          email: "maria@exemplo.com",
+        },
+        termos: { versaoAtual: "1.0", pendente: true },
+      },
+    }),
+  );
+
+  let corpo = null;
+  await page.route("**/api/auth/aceitar-termos", async (rota) => {
+    corpo = rota.request().postDataJSON();
+    await rota.fulfill({
+      json: {
+        mensagem: "Termos aceitos com sucesso.",
+        termos: { versaoAtual: "1.0", pendente: false },
+      },
+    });
+  });
+
+  await page.goto(`${servidor.url}/aceitar-termos.html`);
+
+  await expect(page.locator("#identificacaoConta")).toBeVisible();
+  await expect(page.locator("#nomeConta")).toHaveText("Maria Silva");
+
+  await page.locator("#btnAceitarTermos").click();
+  await expect(page.locator("#erroAceiteTermos")).toBeVisible();
+  await expect(page.locator("#aceiteTermos")).toBeFocused();
+
+  await page.locator("#aceiteTermos").check();
+  await page.locator("#btnAceitarTermos").click();
+
+  await page.waitForURL("**/dashboard.html");
+  expect(corpo).toEqual({ aceiteTermos: true });
+  expect(await page.evaluate(() => window.__alertas)).toEqual([]);
 });
 
 test("cadastro valida inline, envia payload correto e navega para o dashboard", async ({
@@ -177,6 +258,8 @@ test("cadastro valida inline, envia payload correto e navega para o dashboard", 
   await expect(page.locator("#nomeCadastro")).toHaveAttribute("aria-invalid", "true");
   await expect(page.locator("#emailCadastro")).toHaveAttribute("aria-invalid", "true");
   await expect(page.locator("#senhaCadastro")).toHaveAttribute("aria-invalid", "true");
+  await expect(page.locator("#aceiteTermosCadastro")).toHaveAttribute("aria-invalid", "true");
+  await expect(page.locator("#erroTermosCadastro")).toBeVisible();
   await expect(page.locator("#nomeCadastro")).toBeFocused();
 
   await page.locator("#nomeCadastro").fill("Maria Silva");
@@ -196,12 +279,18 @@ test("cadastro valida inline, envia payload correto e navega para o dashboard", 
 
   await page.locator("#senhaCadastro").fill("senha-segura-123");
   await btn.click();
+  await expect(page.locator("#erroTermosCadastro")).toBeVisible();
+  await expect(page.locator("#aceiteTermosCadastro")).toBeFocused();
+
+  await page.locator("#aceiteTermosCadastro").check();
+  await btn.click();
 
   await page.waitForURL("**/dashboard.html");
   expect(corpo).toEqual({
     nome: "Maria Silva",
     email: "maria@exemplo.com",
     senha: "senha-segura-123",
+    aceiteTermos: true,
   });
 
   const alertas = await page.evaluate(() => window.__alertas);
@@ -220,6 +309,7 @@ test("erro 500 no cadastro preserva os campos e mostra alerta inline", async ({
   await page.locator("#nomeCadastro").fill("Maria Silva");
   await page.locator("#emailCadastro").fill("maria@exemplo.com");
   await page.locator("#senhaCadastro").fill("senha-segura-123");
+  await page.locator("#aceiteTermosCadastro").check();
   await page.locator("#btnCadastrar").click();
 
   const alerta = page.locator("#mensagemCadastro");

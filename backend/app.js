@@ -5,6 +5,7 @@ const helmet = require("helmet");
 
 const { tratarErros } = require("./middleware/tratamento-erros");
 const { verificarOrigem } = require("./middleware/seguranca-http");
+const { criarLimitador } = require("./middleware/rate-limit");
 const { interpretarTrustProxy } = require("./config/seguranca");
 
 const authRoutes = require("./routes/auth");
@@ -66,6 +67,15 @@ function criarApp() {
     }),
   );
 
+  // Restringe recursos do navegador que o sistema não utiliza.
+  app.use((req, res, next) => {
+    res.setHeader(
+      "Permissions-Policy",
+      "camera=(), microphone=(), geolocation=(), payment=(), usb=(), interest-cohort=()",
+    );
+    next();
+  });
+
   // Proteção adicional contra CSRF em requisições que alteram estado.
   app.use(verificarOrigem);
 
@@ -80,11 +90,19 @@ function criarApp() {
     }),
   );
 
-  // Respostas da API não devem ser armazenadas em cache.
+  // Respostas da API não devem ser armazenadas em cache e recebem um limite
+  // geral de requisições por IP para conter abuso e varredura automatizada.
+  const limiteApi = criarLimitador({
+    max: 600,
+    janelaMs: 15 * 60 * 1000,
+    mensagem: "Muitas requisições. Aguarde alguns minutos e tente novamente.",
+  });
+
   app.use("/api", (req, res, next) => {
     res.setHeader("Cache-Control", "no-store");
     next();
   });
+  app.use("/api", limiteApi);
 
   // Rotas de autenticação
   app.use("/api/auth", authRoutes.router);

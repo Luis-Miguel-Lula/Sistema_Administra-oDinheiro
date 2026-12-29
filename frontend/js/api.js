@@ -46,6 +46,29 @@
     }
   }
 
+  function estaNaTelaDeTermos() {
+    const janela = raiz.window || raiz;
+    const caminho =
+      janela && janela.location && typeof janela.location.pathname === "string"
+        ? janela.location.pathname
+        : "";
+
+    return caminho.endsWith("/aceitar-termos.html");
+  }
+
+  function redirecionarParaTermos() {
+    const janela = raiz.window || raiz;
+
+    if (
+      janela &&
+      janela.location &&
+      typeof janela.location.replace === "function" &&
+      !estaNaTelaDeTermos()
+    ) {
+      janela.location.replace("/aceitar-termos.html");
+    }
+  }
+
   function possuiCabecalho(cabecalhos, nome) {
     const procurado = nome.toLowerCase();
     return Object.keys(cabecalhos).some(
@@ -162,6 +185,15 @@
     }
 
     if (!resposta.ok) {
+      if (
+        resposta.status === 403 &&
+        dados &&
+        typeof dados === "object" &&
+        dados.codigo === "TERMOS_PENDENTES"
+      ) {
+        redirecionarParaTermos();
+      }
+
       const mensagemApi =
         dados && typeof dados === "object"
           ? dados.erro || dados.mensagem
