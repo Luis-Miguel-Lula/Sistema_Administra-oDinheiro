@@ -11,7 +11,7 @@ test.afterAll(async () => {
   await servidor.fechar();
 });
 
-test("landing pública em / apresenta identidade Leon e CTAs para entrar", async ({
+test("landing pública em / apresenta identidade Leon$ e CTAs para entrar", async ({
   page,
 }) => {
   const erros = [];
@@ -19,7 +19,7 @@ test("landing pública em / apresenta identidade Leon e CTAs para entrar", async
 
   await page.goto(`${servidor.url}/`);
 
-  await expect(page).toHaveTitle(/Leon/);
+  await expect(page).toHaveTitle(/Leon\$/);
   await expect(page.locator("h1")).toContainText("Seu dinheiro em boas mãos");
   await expect(page.locator("header")).toBeVisible();
   await expect(page.locator("main")).toBeVisible();

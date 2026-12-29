@@ -1,5 +1,5 @@
 /* =========================================================
-   Leon — Diálogos acessíveis
+   Leon$ — Diálogos acessíveis
    Usa <dialog>.showModal() com fallback por atributo [open].
    ========================================================= */
 

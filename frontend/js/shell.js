@@ -1,5 +1,5 @@
 /* =========================================================
-   Leon — Shell único (sidebar, topo e menu mobile)
+   Leon$ — Shell único (sidebar, topo e menu mobile)
    Exposto em globalThis.MF no navegador e module.exports no Node.
    ========================================================= */
 
@@ -112,7 +112,7 @@
   function montarShell(opcoes = {}) {
     const {
       pagina = "",
-      titulo = "Leon",
+      titulo = "Leon$",
       subtitulo = "",
       usuario = false,
     } = opcoes;
@@ -126,7 +126,7 @@
       `<div class="shell-marca">` +
       `<img class="shell-marca-simbolo" src="assets/mascote/leon-logo.svg" alt="" width="40" height="40">` +
       `<div class="shell-marca-texto">` +
-      `<img class="shell-marca-wordmark" src="assets/logo/leon-wordmark-claro.svg" alt="Leon" width="104" height="38">` +
+      `<img class="shell-marca-wordmark" src="assets/logo/leon-wordmark-claro.svg" alt="Leon$" width="104" height="38">` +
       `<span class="shell-marca-descritor">Finanças pessoais</span>` +
       `</div>` +
       `</div>` +

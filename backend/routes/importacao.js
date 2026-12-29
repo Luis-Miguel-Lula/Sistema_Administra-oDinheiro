@@ -1,5 +1,5 @@
 /* =========================================================
-   Leon — Importação de extratos (OFX/CSV)
+   Leon$ — Importação de extratos (OFX/CSV)
    - POST /api/importacao/extrato?id_conta=...&nome_arquivo=...
      recebe o arquivo como corpo binário (application/octet-stream).
    - Exige sessão, valida a conta ativa do usuário e roda a

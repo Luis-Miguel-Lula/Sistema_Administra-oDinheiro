@@ -118,7 +118,7 @@ test("dashboard não exibe R$ 0,00 durante o carregamento e evita indicadores du
   expect(await page.evaluate(() => window.__alertas)).toEqual([]);
 });
 
-test("erro 500 no dashboard mostra estado de erro do Leon sem alert() e permite tentar novamente", async ({
+test("erro 500 no dashboard mostra estado de erro do Leon$ sem alert() e permite tentar novamente", async ({
   page,
 }) => {
   await prepararPagina(page);

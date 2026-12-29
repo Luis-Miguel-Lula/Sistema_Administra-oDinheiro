@@ -1,5 +1,5 @@
 /* =========================================================
-   Leon — Cartões, compras parceladas e faturas
+   Leon$ — Cartões, compras parceladas e faturas
    Usa MF.requisicao, MF.moedaBRL, MF.dataBR, MF.estados e
    MF.dialogos. Sem alert()/confirm(): validação inline e
    diálogos acessíveis. Dados do usuário renderizados via DOM API.

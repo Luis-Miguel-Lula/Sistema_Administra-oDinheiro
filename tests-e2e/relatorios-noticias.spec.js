@@ -442,7 +442,7 @@ function noticiasDeTeste() {
       {
         titulo: "Economia em alta no trimestre",
         descricao: "Resumo da notícia em texto simples.",
-        fonte: "Agência Leon",
+        fonte: "Agência Leon$",
         link: "https://exemplo.com/noticia",
         imagem: "",
         publicadoEm: "2026-12-19T10:30:00",
@@ -572,7 +572,7 @@ test("noticias: falha recuperável, estado vazio, atualização e saída para /e
         {
           titulo: "Mercado em recuperação",
           descricao: "Indicadores avançam no dia.",
-          fonte: "Agência Leon",
+          fonte: "Agência Leon$",
           link: "https://exemplo.com/mercado",
           imagem: "",
           publicadoEm: "2026-12-21",

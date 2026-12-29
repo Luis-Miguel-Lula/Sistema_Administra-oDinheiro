@@ -1,5 +1,5 @@
 /* =========================================================
-   Leon — Notícias do mercado
+   Leon$ — Notícias do mercado
    Usa MF.requisicao, MF.estados e MF.dialogos.
    URLs externas são sanitizadas e todo texto entra por DOM API.
    ========================================================= */

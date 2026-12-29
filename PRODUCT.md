@@ -1,15 +1,15 @@
-# PRODUCT.md — Leon
+# PRODUCT.md — Leon$
 
 > Fonte: consolidação de `docs/design/identidade-visual.md` e do plano
 > `docs/superpowers/plans/2026-12-25-refatoracao-frontend.md`.
 
 ## Propósito
 
-**Leon** é um aplicativo web de finanças pessoais que ajuda uma pessoa a
+**Leon$** é um aplicativo web de finanças pessoais que ajuda uma pessoa a
 responder, em poucos segundos, quatro perguntas: quanto tenho, para onde foi
 meu dinheiro, o que vence e estou no caminho das minhas metas.
 
-O produto e o mascote têm o mesmo nome. O Leon — um tigre de terno — é o guia
+O produto e o mascote têm o mesmo nome. O Leon$ — um tigre de terno — é o guia
 que orienta estados vazios, erros, sucessos e dicas com voz própria.
 
 ## Público e contexto
@@ -30,13 +30,13 @@ que orienta estados vazios, erros, sucessos e dicas com voz própria.
 - **Uma decisão por tela:** um botão primário laranja por tela, ações
   destrutivas sempre com confirmação em `<dialog>`.
 - **Estados ensinam:** toda lista/KPI tem carregando (skeleton), vazio (com o
-  Leon e próxima ação), erro (sem culpa + "Tentar novamente") e sucesso.
-- **Personagem orienta, não decora:** no máximo um Leon grande por tela/dobra;
+  Leon$ e próxima ação), erro (sem culpa + "Tentar novamente") e sucesso.
+- **Personagem orienta, não decora:** no máximo um Leon$ grande por tela/dobra;
   o resto é símbolo/avatar pequeno.
 - **Zero interrupção:** sem `alert()`/`confirm()`/`prompt()`; validação inline
   e diálogos acessíveis.
 
-## Voz do Leon
+## Voz do Leon$
 
 Personalidade: **Afiado · Caloroso · Destemido**. Fala como um amigo que
 entende de dinheiro, sem sermão e sem infantilizar.
@@ -54,7 +54,7 @@ entende de dinheiro, sem sermão e sem infantilizar.
 | Lista vazia | "Seu caderno está em branco." + próxima ação |
 | Erro de API | "Não consegui abrir seu painel agora." + "Tentar novamente" |
 | Sucesso | "Anotado! Movimentação registrada e saldo atualizado." |
-| Dica | Balão do Leon com orientação prática de educação financeira |
+| Dica | Balão do Leon$ com orientação prática de educação financeira |
 
 ## Escopo funcional
 

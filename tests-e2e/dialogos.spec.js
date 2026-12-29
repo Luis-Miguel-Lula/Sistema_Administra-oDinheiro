@@ -102,7 +102,7 @@ test("confirmarAcao resolve true ao confirmar e false ao cancelar", async ({ pag
   await expect.poll(() => page.evaluate(() => window.__resultado)).toBe(true);
 });
 
-test("estadoErro mostra o tom do Leon e o botão Tentar novamente dispara o callback", async ({ page }) => {
+test("estadoErro mostra o tom do Leon$ e o botão Tentar novamente dispara o callback", async ({ page }) => {
   await carregarComponentes(page);
 
   await page.evaluate(() => {

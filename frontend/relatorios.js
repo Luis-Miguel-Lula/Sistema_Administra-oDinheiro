@@ -1,5 +1,5 @@
 /* =========================================================
-   Leon — Relatórios financeiros
+   Leon$ — Relatórios financeiros
    Usa MF.requisicao, MF.moedaBRL, MF.estados e MF.dialogos.
    Gráficos via Chart.js (CDN permitido pela CSP) com tabela
    equivalente sempre disponível; sem alert()/confirm()/prompt().

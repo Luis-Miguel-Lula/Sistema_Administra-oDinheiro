@@ -1,5 +1,5 @@
 /* =========================================================
-   Leon — Autenticação (entrar / criar conta)
+   Leon$ — Autenticação (entrar / criar conta)
    Abas acessíveis, validação inline e chamadas via MF.requisicao.
    Sem alert()/confirm()/prompt().
    ========================================================= */
@@ -37,7 +37,7 @@
     cadastro: {
       titulo: "Vamos começar pelo começo",
       subtitulo:
-        "Crie sua conta gratuita e organize seu dinheiro com o Leon.",
+        "Crie sua conta gratuita e organize seu dinheiro com o Leon$.",
     },
   };
 

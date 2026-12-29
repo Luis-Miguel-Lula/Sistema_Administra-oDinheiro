@@ -1,7 +1,7 @@
 /* =========================================================
-   Leon — Dashboard
+   Leon$ — Dashboard
    Usa MF.requisicao, MF.moedaBRL, MF.dataBR e MF.estados.
-   Sem alert(): erros aparecem no estado de erro do Leon.
+   Sem alert(): erros aparecem no estado de erro do Leon$.
    ========================================================= */
 
 const SKELETON_INLINE =

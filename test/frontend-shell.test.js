@@ -49,11 +49,12 @@ test("montarShell gera exatamente 9 links de navegação e marca a página ativa
   );
 });
 
-test("montarShell usa a marca Leon, sem glifos antigos nem textos legados", () => {
+test("montarShell usa a marca Leon$, sem glifos antigos nem textos legados", () => {
   const html = montarShell({ pagina: "dashboard", titulo: "Dashboard" });
 
   assert.match(html, /assets\/mascote\/leon-logo\.svg/);
   assert.match(html, /assets\/logo\/leon-wordmark(-claro)?\.svg/);
+  assert.match(html, /alt="Leon\$"/);
   assert.match(html, /Finanças pessoais/);
 
   for (const glifo of GLIFOS_ANTIGOS) {
@@ -123,7 +124,7 @@ test("base.css define reset, tipografia, foco visível e reduced-motion", () => 
   assert.match(css, /prefers-reduced-motion:\s*reduce/);
 });
 
-test("as 9 páginas internas usam o shell único, tokens e assets da marca Leon", () => {
+test("as 9 páginas internas usam o shell único, tokens e assets da marca Leon$", () => {
   for (const pagina of PAGINAS) {
     const arquivo = `frontend/${pagina}.html`;
     const html = ler(arquivo);
@@ -142,7 +143,7 @@ test("as 9 páginas internas usam o shell único, tokens e assets da marca Leon"
       html.includes('meta name="theme-color" content="#2F2524"'),
       `${arquivo}: theme-color deveria ser carvão`,
     );
-    assert.match(html, /<title>[^<]*\|\s*Leon<\/title>/, `${arquivo}: título sem a marca Leon`);
+    assert.match(html, /<title>[^<]*\|\s*Leon\$<\/title>/, `${arquivo}: título sem a marca Leon$`);
 
     for (const css of ["css/tokens.css", "css/base.css", "css/components.css", "css/layout.css"]) {
       assert.ok(html.includes(css), `${arquivo}: falta ${css}`);

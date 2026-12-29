@@ -76,7 +76,7 @@ function criarApp() {
   // Teste da API
   app.get("/api/status", (req, res) => {
     res.json({
-      sistema: "Gestão Financeira Pessoal",
+      sistema: "Leon$",
       status: "online",
     });
   });

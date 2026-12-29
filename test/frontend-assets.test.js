@@ -69,7 +69,7 @@ function validarSvg(caminhoRelativo) {
   return svg;
 }
 
-test("assets do mascote Leon existem e são SVGs válidos", () => {
+test("assets do mascote Leon$ existem e são SVGs válidos", () => {
   for (const arquivo of MASCOTE) {
     assert.ok(
       fs.existsSync(path.join(assets, "mascote", arquivo)),
@@ -79,7 +79,7 @@ test("assets do mascote Leon existem e são SVGs válidos", () => {
   }
 });
 
-test("logotipo, símbolo e favicon da marca Leon usam a paleta aprovada", () => {
+test("logotipo, símbolo e favicon da marca Leon$ usam a paleta aprovada", () => {
   for (const arquivo of LOGO) {
     const caminho = path.join("logo", arquivo);
     assert.ok(fs.existsSync(path.join(assets, caminho)), `Asset ausente: logo/${arquivo}`);
@@ -109,11 +109,14 @@ test("símbolos das bandeiras de cartão existem em SVG", () => {
   }
 });
 
-test("wordmark Leon é vetorial e não depende de fonte instalada", () => {
-  const svg = validarSvg(path.join("logo", "leon-wordmark.svg"));
+test("wordmark Leon$ é vetorial, identifica a marca e não depende de fonte instalada", () => {
+  for (const arquivo of ["leon-wordmark.svg", "leon-wordmark-claro.svg"]) {
+    const svg = validarSvg(path.join("logo", arquivo));
 
-  assert.match(svg, /<path[\s>]/, "wordmark deve ser desenhado com paths");
-  assert.doesNotMatch(svg, /<text[\s>]/, "wordmark não deve depender de <text>");
+    assert.match(svg, /<path[\s>]/, "wordmark deve ser desenhado com paths");
+    assert.doesNotMatch(svg, /<text[\s>]/, "wordmark não deve depender de <text>");
+    assert.match(svg, /aria-label="Leon\$"/, "wordmark deve identificar a marca Leon$");
+  }
 });
 
 test("conjunto de ícones de navegação e ação existe em SVG", () => {

@@ -170,7 +170,7 @@ test("fecharDialogo sem diálogo aberto não lança erro", () => {
   assert.doesNotThrow(() => abrirDialogo(null));
 });
 
-test("estadoErro usa o tom de voz do Leon e dispara o callback de tentar novamente", () => {
+test("estadoErro usa o tom de voz do Leon$ e dispara o callback de tentar novamente", () => {
   let tentativas = 0;
   const html = estadoErro({
     aoTentarNovamente() {

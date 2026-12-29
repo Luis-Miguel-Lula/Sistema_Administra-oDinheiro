@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 116" width="320" height="116" role="img" aria-label="Leon">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 392 116" width="392" height="116" role="img" aria-label="Leon$">
   <g fill="none" stroke="#F4EEE7" stroke-width="22" stroke-linecap="round" stroke-linejoin="round">
     <path d="M38 18 V 88 H 82"/>
     <path d="M144 60 C 144 41 130 26 110 26 C 89 26 74 41 74 59 C 74 78 89 92 110 92 C 124 92 136 86 142 78"/>
@@ -6,5 +6,7 @@
     <ellipse cx="188" cy="59" rx="27" ry="33"/>
     <path d="M241 91 V 44"/>
     <path d="M241 54 C 241 35 258 25 273 32 C 285 38 287 52 287 68 V 91"/>
+    <path d="M350 14 V 102"/>
+    <path d="M370 38 C 364 22 328 20 328 42 C 328 58 370 56 370 78 C 370 98 332 100 324 84"/>
   </g>
 </svg>

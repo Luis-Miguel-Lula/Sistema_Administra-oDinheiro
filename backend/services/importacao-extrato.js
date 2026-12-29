@@ -1,5 +1,5 @@
 /* =========================================================
-   Leon — Importação de extratos bancários (OFX e CSV)
+   Leon$ — Importação de extratos bancários (OFX e CSV)
    - Lê OFX 1.x (SGML) e 2.x (XML) e CSV com delimitadores
      variáveis, datas BR/US e valores BR/US.
    - Não depende de bibliotecas externas.

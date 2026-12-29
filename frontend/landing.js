@@ -1,5 +1,5 @@
 /* =========================================================
-   Leon — Landing page
+   Leon$ — Landing page
    Menu mobile acessível: abre/fecha com aria-expanded, fecha
    com Escape e ao escolher um destino.
    ========================================================= */

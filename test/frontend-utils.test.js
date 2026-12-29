@@ -52,7 +52,7 @@ test("numeroMonetario interpreta valores no formato brasileiro", () => {
   assert.ok(Number.isNaN(numeroMonetario("abc")));
 });
 
-test("tokens.css define os tokens obrigatórios da identidade Leon", () => {
+test("tokens.css define os tokens obrigatórios da identidade Leon$", () => {
   const tokens = fs.readFileSync(
     path.join(raiz, "frontend", "css", "tokens.css"),
     "utf8",

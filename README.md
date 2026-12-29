@@ -1,6 +1,6 @@
-# Leon — Finanças pessoais
+# Leon$ — Finanças pessoais
 
-Sistema web de gestão financeira pessoal com identidade **Leon** (o tigre de terno), autenticação por sessão (JWT em cookie `httpOnly`), backend em Node.js/Express e banco de dados MySQL 8.
+Sistema web de gestão financeira pessoal com identidade **Leon$** (o tigre de terno), autenticação por sessão (JWT em cookie `httpOnly`), backend em Node.js/Express e banco de dados MySQL 8.
 
 > *Instinto e método para o seu dinheiro.*
 
@@ -8,7 +8,7 @@ Sistema web de gestão financeira pessoal com identidade **Leon** (o tigre de te
 
 - `docs/design/identidade-visual.md` — especificação normativa da marca, paleta, tipografia, mascote e regras de uso.
 - `DESIGN.md` — sistema de design consolidado (tokens, componentes, acessibilidade).
-- `PRODUCT.md` — propósito, público, voz do Leon e escopo.
+- `PRODUCT.md` — propósito, público, voz do Leon$ e escopo.
 - `docs/superpowers/plans/2026-12-25-refatoracao-frontend.md` — plano de refatoração executado.
 
 ## Funcionalidades
@@ -88,10 +88,10 @@ Sistema web de gestão financeira pessoal com identidade **Leon** (o tigre de te
 - `frontend/` — páginas estáticas, assets e scripts servidos por `express.static` (sem build/framework):
   - `index.html` — landing pública; `entrar.html` — login/cadastro; `recuperar-senha.html`, `redefinir-senha.html` — fluxo de senha
   - `dashboard.html`, `contas.html`, `movimentacoes.html`, `cartoes.html`, `assinaturas.html`, `investimentos.html`, `metas.html`, `relatorios.html`, `noticias.html` — telas internas com shell único (`js/shell.js`) e logout via `/api/auth/logout` → `/entrar.html`
-  - `css/tokens.css` — tokens da identidade Leon (fonte da verdade; nenhuma cor hard-coded fora dele); `css/base.css`, `css/components.css`, `css/layout.css` — fundação, componentes e shell
+  - `css/tokens.css` — tokens da identidade Leon$ (fonte da verdade; nenhuma cor hard-coded fora dele); `css/base.css`, `css/components.css`, `css/layout.css` — fundação, componentes e shell
   - `<modulo>.css` — estilos escopados em `body.pagina-<nome>`; `landing.css` e `style.css` — landing e autenticação
   - `js/` — utilitários UMD `formatacao.js`, `api.js` (`MF.requisicao`), `estados.js`, `dialogos.js`, `shell.js`; módulos `<modulo>.js` por página (sem `alert()`/`confirm()`/`prompt()`)
-  - `assets/` — fontes OFL self-hosted (`fonts/`), logo/wordmark/favicon (`logo/`), poses do Leon (`mascote/`) e ícones SVG próprios (`icones/`)
+  - `assets/` — fontes OFL self-hosted (`fonts/`), logo/wordmark/favicon (`logo/`), poses do Leon$ (`mascote/`) e ícones SVG próprios (`icones/`)
 - `test/` — testes unitários/estáticos (`node --test`)
 - `tests-e2e/` — testes Playwright em 3 viewports (360×780, 768×1024, 1440×900)
 - `database.sql` — definição completa do schema

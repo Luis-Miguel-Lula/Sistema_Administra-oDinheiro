@@ -1,5 +1,5 @@
 /* =========================================================
-   Leon — Recuperar senha
+   Leon$ — Recuperar senha
    Validação inline + MF.requisicao; mensagens em role=alert/status.
    ========================================================= */
 

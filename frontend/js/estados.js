@@ -1,7 +1,7 @@
 /* =========================================================
-   Leon — Estados de interface (vazio, erro, carregamento)
+   Leon$ — Estados de interface (vazio, erro, carregamento)
    Retornam HTML seguro (textos escapados) e usam as ilustrações
-   oficiais do Leon. Ações são registradas por delegação de clique.
+   oficiais do Leon$. Ações são registradas por delegação de clique.
    ========================================================= */
 
 (function (raiz, fabrica) {
@@ -104,7 +104,7 @@
   }
 
   /**
-   * Estado vazio com o mascote Leon.
+   * Estado vazio com o mascote Leon$.
    * @param {{ titulo?: string, descricao?: string, ilustracao?: string, acao?: { rotulo: string, href?: string, aoClicar?: Function } }} [opcoes]
    * @returns {string}
    */
@@ -144,7 +144,7 @@
   }
 
   /**
-   * Estado de erro recuperável no tom de voz do Leon.
+   * Estado de erro recuperável no tom de voz do Leon$.
    * @param {{ titulo?: string, descricao?: string, rotulo?: string, ilustracao?: string, aoTentarNovamente?: Function }} [opcoes]
    * @returns {string}
    */

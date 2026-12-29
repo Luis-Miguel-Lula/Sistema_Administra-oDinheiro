@@ -1,5 +1,5 @@
 /* =========================================================
-   Leon — Cliente HTTP padronizado
+   Leon$ — Cliente HTTP padronizado
    - Sempre envia credenciais same-origin.
    - Em 401, redireciona para a tela de login ("/entrar.html") e lança ErroApi.
    - Lança ErroApi com a mensagem de erro devolvida pela API.
@@ -74,7 +74,7 @@
   }
 
   /**
-   * Executa uma requisição à API do Leon.
+   * Executa uma requisição à API do Leon$.
    * @param {string} caminho
    * @param {RequestInit & { body?: unknown }} [opcoes]
    * @returns {Promise<unknown>}

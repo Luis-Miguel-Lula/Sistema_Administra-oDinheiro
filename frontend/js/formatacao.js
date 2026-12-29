@@ -1,5 +1,5 @@
 /* =========================================================
-   Leon — Utilitários de formatação (pt-BR)
+   Leon$ — Utilitários de formatação (pt-BR)
    Script clássico: expõe funções em globalThis.MF no navegador
    e module.exports no Node (para testes).
    ========================================================= */

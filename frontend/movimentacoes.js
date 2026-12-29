@@ -1,5 +1,5 @@
 /* =========================================================
-   Leon — Movimentações
+   Leon$ — Movimentações
    Usa MF.requisicao, MF.moedaBRL, MF.dataBR, MF.numeroMonetario,
    MF.estados e MF.dialogos. Sem alert()/confirm().
    ========================================================= */

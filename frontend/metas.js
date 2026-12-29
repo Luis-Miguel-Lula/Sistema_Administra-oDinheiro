@@ -1,5 +1,5 @@
 /* =========================================================
-   Leon — Metas financeiras
+   Leon$ — Metas financeiras
    Usa MF.requisicao, MF.moedaBRL, MF.dataBR, MF.estados e MF.dialogos.
    Sem alert()/confirm()/prompt(): validação inline e diálogos nativos.
    ========================================================= */

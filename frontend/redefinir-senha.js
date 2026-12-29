@@ -1,5 +1,5 @@
 /* =========================================================
-   Leon — Redefinir senha
+   Leon$ — Redefinir senha
    Valida o token, valida os campos inline e envia via MF.requisicao.
    ========================================================= */
 

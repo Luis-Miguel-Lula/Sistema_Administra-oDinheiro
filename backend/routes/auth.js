@@ -369,10 +369,10 @@ router.post("/esqueci-senha", limiteRecuperacao, async (req, res) => {
     const { error } = await resend.emails.send({
       from: process.env.RESEND_FROM,
       to: [usuario.email],
-      subject: "Recuperação de senha - Minha Gestão Financeira",
+      subject: "Recuperação de senha - Leon$",
       html: `
         <div style="font-family: Arial, sans-serif; max-width: 600px; margin: auto; padding: 25px; color: #26332b;">
-          <h2 style="color: #166534;">Minha Gestão Financeira</h2>
+          <h2 style="color: #166534;">Leon$</h2>
 
           <p>Olá, ${escaparHtml(usuario.nome)}!</p>
 
@@ -396,7 +396,7 @@ router.post("/esqueci-senha", limiteRecuperacao, async (req, res) => {
           <hr style="border: none; border-top: 1px solid #ddd; margin-top: 30px;">
 
           <p style="font-size: 12px; color: #78847b;">
-            Minha Gestão Financeira
+            Leon$
           </p>
         </div>
       `,

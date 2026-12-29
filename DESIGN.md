@@ -1,4 +1,4 @@
-# DESIGN.md — Sistema de design Leon
+# DESIGN.md — Sistema de design Leon$
 
 > Consolidado de `docs/design/identidade-visual.md`. Em caso de divergência,
 > `docs/design/identidade-visual.md` e `frontend/css/tokens.css` prevalecem.
@@ -7,7 +7,7 @@
 
 **"O caderno de campo do tigre de terno"** — papel quente e rabiscos à mão
 (leveza, proximidade) + números tabulares, réguas e precisão (confiança,
-método). A marca é **Leon** (mascote + wordmark), sem "Minha Gestão" na
+método). A marca é **Leon$** (mascote + wordmark), sem "Minha Gestão" na
 interface. Slogan: *"Instinto e método para o seu dinheiro."*
 
 ## Tokens normativos
@@ -31,7 +31,7 @@ tokens.
 | `--cor-tigre-escuro` | `#9A4A12` | links/ícones laranja em texto claro |
 | `--cor-tigre-claro` | `#F6D9BF` | fundos de destaque quente |
 | `--cor-madeira` | `#5F3624` | texto de apoio forte, ícones |
-| `--cor-pessego` | `#EDC9A9` | acolhimento, balões do Leon |
+| `--cor-pessego` | `#EDC9A9` | acolhimento, balões do Leon$ |
 | `--cor-tinta` | `#2F2524` | texto principal |
 | `--cor-tinta-suave` | `#6B5A52` | texto secundário |
 | `--cor-tinta-inversa` | `#FFFDFA` | texto sobre carvão |
@@ -58,7 +58,7 @@ Regras:
 | --- | --- | --- |
 | `--fonte-display` | `"Fraunces", Georgia, serif` | títulos, números-herói, marca |
 | `--fonte-ui` | `"Instrument Sans", "Segoe UI", system-ui, sans-serif` | interface, corpo, dados |
-| `--fonte-mao` | `"Caveat", "Segoe Script", cursive` | anotações/balões do Leon (restrito) |
+| `--fonte-mao` | `"Caveat", "Segoe Script", cursive` | anotações/balões do Leon$ (restrito) |
 
 Escala fixa: `--texto-xs` 12 px · `--texto-sm` 13 px · `--texto-md` 14 px ·
 `--texto-base` 16 px · `--texto-lg` 20 px · `--texto-xl` 26 px · `--texto-2xl`
@@ -121,19 +121,19 @@ Páginas de autenticação usam `style.css`; a landing usa `landing.css`.
   `MF.fecharDialogo` (foco preso, Escape fecha, foco retorna ao gatilho).
   Confirmações destrutivas usam `MF.confirmarAcao`/`.dialogo-confirmacao`.
 - **Estados:** `MF.skeleton`, `MF.estadoVazio`, `MF.estadoErro` — sempre com
-  texto (o Leon nunca é a única indicação de estado).
+  texto (o Leon$ nunca é a única indicação de estado).
 - **Alertas:** `.alerta` (`role="status"` ou `role="alert"`) e `#alertaPagina`
   no topo de cada módulo.
 
 ## Mascote e marca
 
-- Símbolo = rosto frontal do Leon (olhos grandes, contorno grosso arredondado,
-  laranja flat) + wordmark "Leon" em SVG (`assets/logo/`).
+- Símbolo = rosto frontal do Leon$ (olhos grandes, contorno grosso arredondado,
+  laranja flat) + wordmark "Leon$" em SVG (`assets/logo/`).
 - Poses em `frontend/assets/mascote/`: `leon-logo.svg`, `leon-avatar.svg`,
   `leon-hero.svg`, `leon-boas-vindas.svg`, `leon-vazio.svg`, `leon-erro.svg`,
   `leon-sucesso.svg`, `leon-carregando.svg`, `leon-dica.svg`.
 - Uso: hero 180–280 px; estado vazio 120–160 px; símbolo/avatar 40–48 px;
-  favicon 16/32 px. No máximo um Leon grande por tela/dobra.
+  favicon 16/32 px. No máximo um Leon$ grande por tela/dobra.
 - Ilustrações decorativas: `alt=""` + `aria-hidden="true"`.
 - Não fazer: recolorir terno/olhos, distorcer proporção, rotacionar além de
   ±8°, recortar orelhas/cauda, aplicar sombra/3D/gradiente, usar em aviso de

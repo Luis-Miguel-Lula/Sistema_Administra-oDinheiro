@@ -1,5 +1,5 @@
 /* =========================================================
-   Leon — Minhas contas
+   Leon$ — Minhas contas
    Usa MF.requisicao, MF.moedaBRL, MF.estados e MF.dialogos.
    Sem alert()/confirm(): validação inline e diálogos acessíveis.
    ========================================================= */
