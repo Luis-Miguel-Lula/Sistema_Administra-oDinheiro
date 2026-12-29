@@ -5,6 +5,7 @@ const helmet = require("helmet");
 
 const { tratarErros } = require("./middleware/tratamento-erros");
 const { verificarOrigem } = require("./middleware/seguranca-http");
+const { interpretarTrustProxy } = require("./config/seguranca");
 
 const authRoutes = require("./routes/auth");
 const dashboardRoutes = require("./routes/dashboard");
@@ -22,19 +23,42 @@ const importacaoRoutes = require("./routes/importacao");
 function criarApp() {
   const app = express();
 
+  app.disable("x-powered-by");
+
+  // Atrás de proxy reverso (Render, Railway, Fly, Nginx etc.), configurar
+  // TRUST_PROXY conforme a topologia para que req.ip e req.protocol reflitam
+  // o cliente real. Sem a variável, o Express ignora X-Forwarded-*.
+  const trustProxy = interpretarTrustProxy(process.env.TRUST_PROXY);
+
+  if (trustProxy !== false) {
+    app.set("trust proxy", trustProxy);
+  }
+
   app.use(
     helmet({
       contentSecurityPolicy: {
         directives: {
+          defaultSrc: ["'self'"],
+
           // Todo o JavaScript é servido localmente (Chart.js é versionado
           // em frontend/vendor), sem scripts inline nem CDNs externos.
           scriptSrc: ["'self'"],
           scriptSrcElem: ["'self'"],
+          scriptSrcAttr: ["'none'"],
+
+          // Estilos também são servidos localmente; não há <style> nem
+          // atributos style inline no HTML (ajustes dinâmicos usam CSSOM).
+          styleSrc: ["'self'"],
+          styleSrcElem: ["'self'"],
+          styleSrcAttr: ["'none'"],
 
           // Permite imagens do próprio sistema e de servidores externos HTTPS
           // (imagens das notícias financeiras).
           imgSrc: ["'self'", "data:", "https:"],
 
+          objectSrc: ["'none'"],
+          baseUri: ["'self'"],
+          formAction: ["'self'"],
           frameAncestors: ["'none'"],
         },
       },
@@ -48,8 +72,13 @@ function criarApp() {
   app.use(express.json({ limit: "10kb" }));
   app.use(cookieParser());
 
-  // Arquivos do frontend
-  app.use(express.static(path.join(__dirname, "../frontend")));
+  // Arquivos do frontend (sem expor arquivos ocultos, ex.: .env)
+  app.use(
+    express.static(path.join(__dirname, "../frontend"), {
+      dotfiles: "ignore",
+      index: "index.html",
+    }),
+  );
 
   // Respostas da API não devem ser armazenadas em cache.
   app.use("/api", (req, res, next) => {

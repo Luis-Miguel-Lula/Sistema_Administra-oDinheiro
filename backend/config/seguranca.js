@@ -25,6 +25,34 @@ function validarJwtSecret(secret) {
   );
 }
 
+// Interpreta a variável TRUST_PROXY para configurar o Express atrás de um
+// proxy reverso confiável (necessário para req.ip e req.protocol corretos).
+// Valores aceitos: vazio/false/0/off (desligado), true/on (confia em todos,
+// usar somente em rede controlada), número de saltos (ex.: 1), loopback,
+// linklocal, uniquelocal ou lista de IPs/sub-redes separada por vírgula.
+function interpretarTrustProxy(valor) {
+  if (valor === undefined || valor === null) {
+    return false;
+  }
+
+  const texto = String(valor).trim();
+
+  if (!texto || /^(false|0|off|nao|não)$/i.test(texto)) {
+    return false;
+  }
+
+  if (/^(true|on|sim)$/i.test(texto)) {
+    return true;
+  }
+
+  if (/^\d+$/.test(texto)) {
+    const saltos = Number(texto);
+    return Number.isSafeInteger(saltos) && saltos > 0 ? saltos : false;
+  }
+
+  return texto;
+}
+
 function normalizarUrlAplicacao(valor) {
   if (typeof valor !== "string") {
     return null;
@@ -53,4 +81,8 @@ function normalizarUrlAplicacao(valor) {
   }
 }
 
-module.exports = { validarJwtSecret, normalizarUrlAplicacao };
+module.exports = {
+  validarJwtSecret,
+  normalizarUrlAplicacao,
+  interpretarTrustProxy,
+};

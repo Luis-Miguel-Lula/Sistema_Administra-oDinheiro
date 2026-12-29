@@ -199,6 +199,13 @@
     return "";
   }
 
+  function tamanhoEmBytes(texto) {
+    if (typeof TextEncoder !== "undefined") {
+      return new TextEncoder().encode(texto).length;
+    }
+    return new Blob([texto]).size;
+  }
+
   function validarSenha(valor) {
     if (!valor) {
       return "Informe sua senha.";
@@ -206,7 +213,7 @@
     if (valor.length < 8) {
       return "A senha deve ter pelo menos 8 caracteres.";
     }
-    if (valor.length > 72) {
+    if (valor.length > 72 || tamanhoEmBytes(valor) > 72) {
       return "A senha deve ter no máximo 72 caracteres.";
     }
     return "";

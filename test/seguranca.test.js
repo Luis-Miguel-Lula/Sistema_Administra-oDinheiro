@@ -12,13 +12,26 @@ process.env.JWT_SECRET = "chave-de-teste-segura-com-mais-de-32-caracteres-012345
 process.env.APP_URL = "http://localhost:3000";
 process.env.NODE_ENV = "test";
 
+const os = require("node:os");
 const { criarApp } = require("../backend/app");
-const { pool } = require("../backend/database");
+const {
+  pool,
+  validarConfiguracaoBanco,
+  obterConfiguracaoBanco,
+  obterSslBanco,
+} = require("../backend/database");
 const { verificarSessao } = require("../backend/routes/auth");
 const { verificarOrigem } = require("../backend/middleware/seguranca-http");
 const { criarLimitador } = require("../backend/middleware/rate-limit");
-const { normalizarUrlAplicacao } = require("../backend/config/seguranca");
+const {
+  normalizarUrlAplicacao,
+  interpretarTrustProxy,
+} = require("../backend/config/seguranca");
 const { escaparHtml } = require("../backend/utils/html");
+const {
+  senhaValida,
+  senhaDentroDoLimite,
+} = require("../backend/utils/validacao");
 
 const RAIZ = path.join(__dirname, "..");
 const JWT_SECRET = process.env.JWT_SECRET;
@@ -1265,4 +1278,313 @@ test("backend não interpola dados de requisição diretamente em SQL e ignora .
   assert.doesNotMatch(envExample, /re_[A-Za-z0-9]{20,}/);
   assert.doesNotMatch(envExample, /JWT_SECRET=.{32,}/);
   assert.match(envExample, /JWT_SECRET=\s*$/m);
+});
+
+// =========================================================
+// HARDENING ADICIONAL
+// =========================================================
+
+test("interpretarTrustProxy converte valores seguros para o Express", () => {
+  assert.equal(interpretarTrustProxy(undefined), false);
+  assert.equal(interpretarTrustProxy(""), false);
+  assert.equal(interpretarTrustProxy("false"), false);
+  assert.equal(interpretarTrustProxy("0"), false);
+  assert.equal(interpretarTrustProxy("off"), false);
+  assert.equal(interpretarTrustProxy("true"), true);
+  assert.equal(interpretarTrustProxy("on"), true);
+  assert.equal(interpretarTrustProxy("1"), 1);
+  assert.equal(interpretarTrustProxy("2"), 2);
+  assert.equal(interpretarTrustProxy("loopback"), "loopback");
+  assert.equal(
+    interpretarTrustProxy("10.0.0.0/8, 192.168.0.0/16"),
+    "10.0.0.0/8, 192.168.0.0/16",
+  );
+
+  const original = process.env.TRUST_PROXY;
+
+  try {
+    process.env.TRUST_PROXY = "1";
+    assert.equal(criarApp().get("trust proxy"), 1);
+
+    delete process.env.TRUST_PROXY;
+    assert.equal(criarApp().get("trust proxy"), false);
+  } finally {
+    if (original === undefined) {
+      delete process.env.TRUST_PROXY;
+    } else {
+      process.env.TRUST_PROXY = original;
+    }
+  }
+});
+
+test("respostas removem X-Powered-By, restringem estilos e bloqueiam dotfiles", async () => {
+  await comApp(async (url) => {
+    const api = await fetch(`${url}/api/status`);
+    assert.equal(api.headers.get("x-powered-by"), null);
+
+    const csp = api.headers.get("content-security-policy");
+    assert.ok(csp);
+    assert.match(csp, /style-src 'self'/);
+    assert.doesNotMatch(csp, /style-src[^;]*unsafe-inline/);
+    assert.match(csp, /script-src-attr 'none'/);
+    assert.match(csp, /form-action 'self'/);
+    assert.match(csp, /base-uri 'self'/);
+    assert.match(csp, /object-src 'none'/);
+
+    const dotfile = await fetch(`${url}/.env`);
+    assert.equal(dotfile.status, 404);
+  });
+});
+
+test("validarConfiguracaoBanco exige variáveis obrigatórias, porta válida e senha em produção", () => {
+  const problemasVazios = validarConfiguracaoBanco({});
+  assert.ok(problemasVazios.some((m) => /DB_HOST/.test(m)));
+  assert.ok(problemasVazios.some((m) => /DB_USER/.test(m)));
+  assert.ok(problemasVazios.some((m) => /DB_NAME/.test(m)));
+
+  const portaInvalida = validarConfiguracaoBanco({
+    DB_HOST: "db",
+    DB_USER: "usuario",
+    DB_NAME: "banco",
+    DB_PORT: "99999",
+  });
+  assert.ok(portaInvalida.some((m) => /DB_PORT/.test(m)));
+
+  assert.deepEqual(
+    validarConfiguracaoBanco({
+      DB_HOST: "db",
+      DB_USER: "usuario",
+      DB_NAME: "banco",
+      DB_PORT: "3306",
+      NODE_ENV: "production",
+    }),
+    ["DB_PASSWORD é obrigatória em produção."],
+  );
+
+  assert.deepEqual(
+    validarConfiguracaoBanco({
+      DB_HOST: "db",
+      DB_USER: "usuario",
+      DB_NAME: "banco",
+      DB_PORT: "3306",
+      NODE_ENV: "production",
+      DB_PASSWORD: "segredo",
+    }),
+    [],
+  );
+
+  const config = obterConfiguracaoBanco({
+    DB_HOST: "db",
+    DB_USER: "usuario",
+    DB_PASSWORD: "segredo",
+    DB_NAME: "banco",
+    DB_PORT: "3307",
+  });
+  assert.equal(config.port, 3307);
+  assert.equal(config.ssl, undefined);
+});
+
+test("DB_SSL habilita TLS validando certificado e aceita CA própria", () => {
+  const arquivoCa = path.join(
+    os.tmpdir(),
+    `leon-ca-teste-${process.pid}-${Date.now()}.pem`,
+  );
+
+  fs.writeFileSync(
+    arquivoCa,
+    "-----BEGIN CERTIFICATE-----\nTESTE\n-----END CERTIFICATE-----\n",
+  );
+
+  try {
+    assert.deepEqual(
+      obterConfiguracaoBanco({
+        DB_HOST: "db",
+        DB_USER: "usuario",
+        DB_PASSWORD: "segredo",
+        DB_NAME: "banco",
+        DB_SSL: "true",
+      }).ssl,
+      { rejectUnauthorized: true },
+    );
+
+    const ssl = obterSslBanco({ DB_SSL: "required", DB_SSL_CA: arquivoCa });
+    assert.equal(ssl.rejectUnauthorized, true);
+    assert.match(ssl.ca, /BEGIN CERTIFICATE/);
+
+    assert.equal(obterSslBanco({ DB_SSL: "false" }), undefined);
+    assert.equal(obterSslBanco({}), undefined);
+    assert.equal(
+      obterSslBanco({ DB_SSL: "true", DB_SSL_REJECT_UNAUTHORIZED: "false" })
+        .rejectUnauthorized,
+      false,
+    );
+  } finally {
+    fs.unlinkSync(arquivoCa);
+  }
+});
+
+test("validação de senha respeita o limite de 72 bytes UTF-8 do bcrypt", async () => {
+  assert.equal(senhaValida("a".repeat(8)), true);
+  assert.equal(senhaValida("a".repeat(72)), true);
+  assert.equal(senhaValida("a".repeat(73)), false);
+  assert.equal(senhaValida("a".repeat(7)), false);
+  assert.equal(senhaValida("é".repeat(36)), true);
+  assert.equal(senhaValida("é".repeat(37)), false);
+  assert.equal(senhaDentroDoLimite("é".repeat(36)), true);
+  assert.equal(senhaDentroDoLimite("é".repeat(37)), false);
+
+  const restaurador = instalarPoolFalso();
+  const senhaMultibyte = "é".repeat(37); // 37 caracteres, 74 bytes
+
+  try {
+    await comApp(async (url) => {
+      const casos = [
+        [
+          "cadastro multibyte",
+          "/api/auth/cadastro",
+          { nome: "Maria", email: "maria@exemplo.com", senha: senhaMultibyte },
+        ],
+        [
+          "cadastro ASCII longo",
+          "/api/auth/cadastro",
+          {
+            nome: "Maria",
+            email: "maria@exemplo.com",
+            senha: "a".repeat(73),
+          },
+        ],
+        [
+          "redefinição multibyte",
+          "/api/auth/redefinir-senha",
+          { token: "a".repeat(64), senha: senhaMultibyte },
+        ],
+        [
+          "login multibyte",
+          "/api/auth/login",
+          { email: "maria@exemplo.com", senha: senhaMultibyte },
+        ],
+      ];
+
+      for (const [nome, rota, corpo] of casos) {
+        const resposta = await fetch(`${url}${rota}`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json", Origin: url },
+          body: JSON.stringify(corpo),
+        });
+
+        assert.equal(resposta.status, 400, nome);
+      }
+    });
+
+    assert.equal(
+      restaurador.chamadas.length,
+      0,
+      "Senhas fora do limite devem ser rejeitadas antes do banco",
+    );
+  } finally {
+    restaurador.restaurar();
+  }
+});
+
+test("hash fictício de login é um bcrypt válido de custo 12", () => {
+  const fonte = fs.readFileSync(
+    path.join(RAIZ, "backend", "routes", "auth.js"),
+    "utf8",
+  );
+  const correspondencia = fonte.match(
+    /HASH_SENHA_FICTICIO\s*=\s*\n?\s*"([^"]+)"/,
+  );
+
+  assert.ok(correspondencia, "HASH_SENHA_FICTICIO não encontrado");
+  const hash = correspondencia[1];
+
+  assert.match(hash, /^\$2[aby]\$\d{2}\$[./A-Za-z0-9]{53}$/);
+  assert.equal(hash.length, 60);
+  assert.equal(bcrypt.getRounds(hash), 12);
+});
+
+test("cookie de sessão recebe Secure em produção", async () => {
+  const originalNodeEnv = process.env.NODE_ENV;
+  process.env.NODE_ENV = "production";
+
+  const hash = bcrypt.hashSync("SenhaSegura123", 4);
+  const restaurador = instalarPoolFalso({
+    aoExecutar: async (sql) => {
+      if (/FROM usuarios\s+WHERE email = \?/i.test(String(sql))) {
+        return [
+          [
+            {
+              id_usuario: 7,
+              nome: "Maria",
+              email: "maria@exemplo.com",
+              senha_hash: hash,
+            },
+          ],
+        ];
+      }
+
+      throw new Error("SQL inesperado no login");
+    },
+  });
+
+  try {
+    await comApp(async (url) => {
+      const resposta = await fetch(`${url}/api/auth/login`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Origin: url },
+        body: JSON.stringify({
+          email: "maria@exemplo.com",
+          senha: "SenhaSegura123",
+        }),
+      });
+
+      assert.equal(resposta.status, 200);
+
+      const setCookie = resposta.headers.getSetCookie
+        ? resposta.headers.getSetCookie()
+        : [resposta.headers.get("set-cookie")];
+      const cookieSessao = setCookie.find((valor) =>
+        String(valor).startsWith("sessao="),
+      );
+
+      assert.ok(cookieSessao);
+      assert.match(cookieSessao, /;\s*Secure/i);
+      assert.match(cookieSessao, /HttpOnly/i);
+      assert.match(cookieSessao, /SameSite=Strict/i);
+    });
+  } finally {
+    restaurador.restaurar();
+    process.env.NODE_ENV = originalNodeEnv;
+  }
+});
+
+test("processador de assinaturas pode ser iniciado e encerrado graciosamente", async () => {
+  const originalQuery = pool.query;
+  const originalConsoleLog = console.log;
+  let consultas = 0;
+
+  pool.query = async () => {
+    consultas += 1;
+    return [[]];
+  };
+  console.log = () => {};
+
+  try {
+    const {
+      iniciarProcessadorAssinaturas,
+      pararProcessadorAssinaturas,
+    } = require("../backend/services/processar-assinaturas");
+
+    iniciarProcessadorAssinaturas();
+    await pararProcessadorAssinaturas();
+
+    assert.equal(consultas, 1);
+
+    // Chamar novamente não deve reativar o processamento.
+    await pararProcessadorAssinaturas();
+    assert.equal(consultas, 1);
+  } finally {
+    pool.query = originalQuery;
+    console.log = originalConsoleLog;
+  }
 });

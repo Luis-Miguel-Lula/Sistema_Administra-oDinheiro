@@ -7,15 +7,17 @@ const { pool } = require("../database");
 const { criarLimitador } = require("../middleware/rate-limit");
 const { normalizarUrlAplicacao } = require("../config/seguranca");
 const { escaparHtml } = require("../utils/html");
+const { senhaValida, senhaDentroDoLimite } = require("../utils/validacao");
 
 const router = express.Router();
 
 const ALGORITMO_JWT = "HS256";
 
-// Hash fictício usado para manter o tempo de resposta do login semelhante
-// quando o e-mail informado não existe (mitiga enumeração de usuários).
+// Hash fictício válido (bcrypt, custo 12) usado para manter o tempo de
+// resposta do login semelhante quando o e-mail informado não existe
+// (mitiga enumeração de usuários). A senha original é aleatória e desconhecida.
 const HASH_SENHA_FICTICIO =
-  "$2b$12$JoO1DPs.yFHzP8E8jWL6EeN5MPjLJnZQLZkAltTMpqGzd82xJPuHy";
+  "$2b$12$ikhWbN.xqm0RwQptQPsts.WD7j.4sNeeKulsh94MRq.LgBcf3NW9.";
 
 const limiteLogin = criarLimitador({
   max: 10,
@@ -148,7 +150,7 @@ router.post("/cadastro", limiteCadastro, async (req, res) => {
     });
   }
 
-  if (senha.length < 8 || senha.length > 72) {
+  if (!senhaValida(senha)) {
     return res.status(400).json({
       erro: "A senha deve ter entre 8 e 72 caracteres.",
     });
@@ -249,7 +251,7 @@ router.post("/login", limiteLogin, async (req, res) => {
 
   const emailNormalizado = email.trim().toLowerCase();
 
-  if (emailNormalizado.length > 150 || senha.length > 72) {
+  if (emailNormalizado.length > 150 || !senhaDentroDoLimite(senha)) {
     return res.status(400).json({
       erro: "E-mail ou senha inválidos.",
     });
@@ -445,7 +447,7 @@ router.post("/redefinir-senha", limiteRedefinicao, async (req, res) => {
     });
   }
 
-  if (senha.length < 8 || senha.length > 72) {
+  if (!senhaValida(senha)) {
     return res.status(400).json({
       erro: "A senha deve ter entre 8 e 72 caracteres.",
     });

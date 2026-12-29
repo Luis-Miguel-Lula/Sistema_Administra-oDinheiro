@@ -93,6 +93,26 @@ function inteiroEntre(valor, minimo, maximo) {
   return false;
 }
 
+// bcrypt considera no máximo 72 bytes UTF-8 da senha; limitar em bytes evita
+// que caracteres multibyte sejam truncados silenciosamente.
+const SENHA_MINIMO_CARACTERES = 8;
+const SENHA_MAXIMO_BYTES = 72;
+
+function senhaDentroDoLimite(senha) {
+  return (
+    typeof senha === "string" &&
+    Buffer.byteLength(senha, "utf8") <= SENHA_MAXIMO_BYTES
+  );
+}
+
+function senhaValida(senha) {
+  return (
+    typeof senha === "string" &&
+    senha.length >= SENHA_MINIMO_CARACTERES &&
+    senhaDentroDoLimite(senha)
+  );
+}
+
 module.exports = {
   idPositivo,
   idOpcional,
@@ -100,4 +120,6 @@ module.exports = {
   textoOpcional,
   numeroOuTextoNumerico,
   inteiroEntre,
+  senhaValida,
+  senhaDentroDoLimite,
 };

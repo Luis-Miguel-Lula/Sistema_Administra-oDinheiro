@@ -3,6 +3,8 @@ const { ErroValidacao } = require("../utils/erros");
 
 let processadorEmExecucao = false;
 let intervaloProcessador = null;
+let promessaProcessamento = null;
+let processamentoPausado = false;
 
 // =====================================================
 // FUNÇÕES AUXILIARES
@@ -496,37 +498,46 @@ async function processarUmaAssinatura(idAssinatura) {
 // PROCESSAR ASSINATURAS VENCIDAS
 // =====================================================
 
-async function processarAssinaturas() {
-  if (processadorEmExecucao) {
-    return;
+function processarAssinaturas() {
+  if (processadorEmExecucao || processamentoPausado) {
+    return promessaProcessamento || Promise.resolve();
   }
 
   processadorEmExecucao = true;
 
-  try {
-    const hoje = obterDataAtual();
+  promessaProcessamento = (async () => {
+    try {
+      const hoje = obterDataAtual();
 
-    const [assinaturas] = await pool.query(
-      `SELECT id_assinatura
-       FROM assinaturas
-       WHERE status = 'ativa'
-         AND proxima_cobranca <= ?
-       ORDER BY proxima_cobranca ASC`,
-      [hoje],
-    );
+      const [assinaturas] = await pool.query(
+        `SELECT id_assinatura
+         FROM assinaturas
+         WHERE status = 'ativa'
+           AND proxima_cobranca <= ?
+         ORDER BY proxima_cobranca ASC`,
+        [hoje],
+      );
 
-    for (const assinatura of assinaturas) {
-      await processarUmaAssinatura(assinatura.id_assinatura);
+      for (const assinatura of assinaturas) {
+        if (processamentoPausado) {
+          break;
+        }
+
+        await processarUmaAssinatura(assinatura.id_assinatura);
+      }
+    } catch (erro) {
+      console.error("Erro no processamento automático:", erro.message);
+    } finally {
+      processadorEmExecucao = false;
+      promessaProcessamento = null;
     }
-  } catch (erro) {
-    console.error("Erro no processamento automático:", erro.message);
-  } finally {
-    processadorEmExecucao = false;
-  }
+  })();
+
+  return promessaProcessamento;
 }
 
 // =====================================================
-// INICIAR PROCESSADOR AUTOMÁTICO
+// INICIAR / PARAR PROCESSADOR AUTOMÁTICO
 // =====================================================
 
 function iniciarProcessadorAssinaturas() {
@@ -534,6 +545,7 @@ function iniciarProcessadorAssinaturas() {
     return;
   }
 
+  processamentoPausado = false;
   console.log("Processador automático de assinaturas iniciado.");
 
   processarAssinaturas();
@@ -544,8 +556,27 @@ function iniciarProcessadorAssinaturas() {
     },
     5 * 60 * 1000,
   );
+
+  if (typeof intervaloProcessador.unref === "function") {
+    intervaloProcessador.unref();
+  }
+}
+
+async function pararProcessadorAssinaturas() {
+  processamentoPausado = true;
+
+  if (intervaloProcessador) {
+    clearInterval(intervaloProcessador);
+    intervaloProcessador = null;
+  }
+
+  if (promessaProcessamento) {
+    await promessaProcessamento;
+  }
 }
 
 module.exports = {
   iniciarProcessadorAssinaturas,
+  pararProcessadorAssinaturas,
+  processarAssinaturas,
 };

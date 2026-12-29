@@ -60,6 +60,13 @@
     }
   }
 
+  function tamanhoEmBytes(texto) {
+    if (typeof TextEncoder !== "undefined") {
+      return new TextEncoder().encode(texto).length;
+    }
+    return new Blob([texto]).size;
+  }
+
   function validarNovaSenha() {
     const senha = campoNovaSenha.value;
 
@@ -68,7 +75,7 @@
       return false;
     }
 
-    if (senha.length < 8 || senha.length > 72) {
+    if (senha.length < 8 || senha.length > 72 || tamanhoEmBytes(senha) > 72) {
       mostrarErroCampo(
         campoNovaSenha,
         erroNovaSenha,

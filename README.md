@@ -77,8 +77,9 @@ Sistema web de gestão financeira pessoal com identidade **Leon$** (o tigre de t
 
 ## Estrutura
 
-- `backend/server.js` — configuração do Express, Helmet/CSP, rotas e tratamento global de erros
-- `backend/database.js` — pool MySQL (`mysql2/promise`)
+- `backend/server.js` — inicialização, validação de ambiente, shutdown gracioso e job de assinaturas
+- `backend/app.js` — configuração do Express, Helmet/CSP, proxy confiável, rotas e tratamento global de erros
+- `backend/database.js` — pool MySQL (`mysql2/promise`), validação de variáveis e suporte a TLS (`DB_SSL`)
 - `backend/routes/` — rotas da API REST (`/api/...`)
 - `backend/services/processar-assinaturas.js` — job periódico de cobrança de assinaturas
 - `backend/services/importacao-extrato.js` — leitura e normalização de extratos OFX/CSV (datas, valores, encoding e hash de deduplicação)
@@ -96,11 +97,25 @@ Sistema web de gestão financeira pessoal com identidade **Leon$** (o tigre de t
 - `tests-e2e/` — testes Playwright em 3 viewports (360×780, 768×1024, 1440×900)
 - `database.sql` — definição completa do schema
 - `migrations/` — ajustes incrementais para bancos já existentes
+- `Dockerfile`, `docker-compose.yml`, `.dockerignore` — execução em container (Node 22 + MySQL 8)
+- `docs/deploy.md` — guia de produção, variáveis de ambiente e opções de hospedagem
 
 ## Segurança
 
 - Sessão em cookie `httpOnly`, `sameSite=strict` e `secure` em produção
-- Senhas com `bcrypt` (custo 12); tokens de recuperação armazenados apenas como hash SHA-256, com expiração e uso único
+- Senhas com `bcrypt` (custo 12), validadas em bytes UTF-8 para respeitar o limite de 72 bytes do bcrypt; tokens de recuperação armazenados apenas como hash SHA-256, com expiração e uso único
 - Consultas parametrizadas e isolamento de dados por `id_usuario`
-- Helmet com CSP e limitador de requisições em rotas sensíveis
+- Helmet com CSP restritiva (scripts e estilos apenas locais, `frame-ancestors 'none'`, `X-Powered-By` desativado) e limitador de requisições em rotas sensíveis
+- Origem validada em requisições que alteram estado (CSRF) e `TRUST_PROXY` configurável para proxy reverso
+- Suporte a TLS na conexão MySQL (`DB_SSL`, `DB_SSL_CA`) e validação de variáveis obrigatórias na inicialização
+- Encerramento gracioso em `SIGTERM`/`SIGINT` (para HTTP, processador de assinaturas e pool)
 - Nunca versione o arquivo `.env` (já listado no `.gitignore`); rotacione chaves que tenham sido expostas
+
+## Produção
+
+Consulte `docs/deploy.md` para o checklist de produção, variáveis de ambiente,
+migrações e deploy via Docker/PaaS. Resumo das variáveis novas:
+
+- `TRUST_PROXY` — configure atrás de proxy reverso (ex.: `1`) para que IP e protocolo reais sejam usados no rate limit e na validação de origem.
+- `DB_SSL`, `DB_SSL_CA`, `DB_SSL_REJECT_UNAUTHORIZED` — habilitam TLS na conexão com o MySQL.
+- `NODE_ENV=production` — ativa cookie `Secure` e exige `DB_PASSWORD`.
