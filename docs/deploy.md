@@ -42,6 +42,10 @@ plataforma de hospedagem.
 - Use um usuário MySQL com privilégios apenas no banco da aplicação (não use
   `root` em produção).
 - Habilite TLS na conexão (`DB_SSL=true`) quando suportado pelo provedor.
+  O MySQL 9 do Railway usa `caching_sha2_password`; na rede privada, use
+  `DB_SSL=true` e `DB_SSL_REJECT_UNAUTHORIZED=false` (conexão criptografada sem
+  validação do certificado interno do provedor). Se o banco fornecer uma CA
+  própria, prefira `DB_SSL_CA` com validação habilitada.
 - Faça backup regular do banco.
 
 ## Opção 1 — Docker / Docker Compose em VPS

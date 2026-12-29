@@ -113,6 +113,8 @@ Sistema web de gestão financeira pessoal com identidade **Leon$** (o tigre de t
 
 ## Produção
 
+Deploy atual (Railway): <https://web-production-9f1ddcd3.up.railway.app>
+
 Consulte `docs/deploy.md` para o checklist de produção, variáveis de ambiente,
 migrações e deploy via Docker/PaaS. Resumo das variáveis novas:
 
