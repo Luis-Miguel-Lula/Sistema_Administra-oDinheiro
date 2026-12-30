@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#2F2524" />
+    <meta
+      name="description"
+      content="Confirme seu e-mail para ativar os recursos da sua conta Leon$."
+    />
+    <title>Verificar e-mail | Leon$</title>
+    <link rel="icon" type="image/svg+xml" href="assets/logo/leon-favicon.svg" />
+    <link rel="stylesheet" href="css/tokens.css" />
+    <link rel="stylesheet" href="css/base.css" />
+    <link rel="stylesheet" href="css/components.css" />
+    <link rel="stylesheet" href="style.css" />
+  </head>
+
+  <body class="pagina-auth pagina-auth-redefinir">
+    <a class="pular-link" href="#conteudoAuth">Pular para o conteúdo</a>
+
+    <div class="auth">
+      <aside class="auth-hero" aria-label="Sobre o Leon$">
+        <a class="auth-hero-marca" href="index.html" aria-label="Leon$ - página inicial">
+          <img
+            class="auth-hero-simbolo"
+            src="assets/mascote/leon-logo.svg"
+            alt=""
+            width="48"
+            height="48"
+          />
+          <img
+            class="auth-hero-wordmark"
+            src="assets/logo/leon-wordmark-claro.svg"
+            alt="Leon$"
+            width="112"
+            height="40"
+          />
+        </a>
+
+        <div class="auth-hero-conteudo">
+          <h2 class="auth-hero-slogan">Instinto e método para o seu dinheiro.</h2>
+          <p class="auth-hero-texto">
+            Confirmar seu e-mail protege sua conta e libera o acesso aos seus
+            dados financeiros.
+          </p>
+
+          <figure class="auth-hero-palco">
+            <div class="auth-hero-folha" aria-hidden="true"></div>
+            <img
+              class="auth-hero-mascote"
+              src="assets/mascote/leon-boas-vindas.svg"
+              alt=""
+              aria-hidden="true"
+              width="230"
+              height="324"
+            />
+            <figcaption class="auth-hero-balao">
+              Um clique no link e o Leon$ cuida do resto.
+            </figcaption>
+          </figure>
+        </div>
+      </aside>
+
+      <main class="auth-painel auth-painel-simples" id="conteudoAuth">
+        <div class="auth-painel-interno">
+          <a class="auth-marca-mobile" href="index.html" aria-label="Leon$ - página inicial">
+            <img src="assets/mascote/leon-logo.svg" alt="" width="42" height="42" />
+            <img src="assets/logo/leon-wordmark.svg" alt="Leon$" width="104" height="37" />
+          </a>
+
+          <header class="auth-cabecalho">
+            <h1 id="tituloVerificacao">Confirme seu e-mail</h1>
+            <p id="subtituloVerificacao">
+              Enviamos um link de verificação para o endereço cadastrado.
+            </p>
+          </header>
+
+          <section class="auth-painel-form" aria-label="Verificação de e-mail">
+            <div class="auth-form">
+              <p
+                id="mensagemVerificacao"
+                class="alerta alerta-erro"
+                role="alert"
+                hidden
+              ></p>
+
+              <p
+                id="carregandoVerificacao"
+                class="campo-dica"
+                hidden
+              >
+                Verificando seu e-mail...
+              </p>
+
+              <div id="blocoPendente" hidden>
+                <p class="campo-dica">
+                  Enviamos um link de verificação para
+                  <strong id="emailPendente"></strong>. Abra o link no prazo de
+                  24 horas para liberar o acesso.
+                </p>
+
+                <div class="auth-etapa">
+                  <button
+                    type="button"
+                    class="btn btn-primario auth-btn-enviar"
+                    id="btnReenviar"
+                  >
+                    Reenviar link de verificação
+                  </button>
+
+                  <button
+                    type="button"
+                    class="btn btn-secundario auth-btn-enviar"
+                    id="btnJaVerifiquei"
+                  >
+                    Já verifiquei, continuar
+                  </button>
+
+                  <p class="campo-dica">
+                    Não recebeu? Confira a caixa de spam ou reenvie o link.
+                    O novo envio invalida links anteriores.
+                  </p>
+                </div>
+              </div>
+
+              <div id="blocoSucesso" hidden>
+                <p id="mensagemSucesso" class="auth-sucesso" role="status">
+                  E-mail verificado com sucesso!
+                </p>
+                <p class="auth-acoes-fim">
+                  <a class="btn btn-primario" href="entrar.html" id="linkEntrar">
+                    Entrar na minha conta
+                  </a>
+                </p>
+              </div>
+
+              <div id="blocoAcoes" hidden>
+                <p class="auth-acoes-fim">
+                  <a class="auth-link" href="verificar-email.html">
+                    Receber um novo link de verificação
+                  </a>
+                </p>
+                <p class="auth-acoes-fim">
+                  <a class="auth-link" href="entrar.html">Voltar para o login</a>
+                </p>
+              </div>
+
+              <p
+                id="statusVerificacao"
+                class="sr-only"
+                role="status"
+                aria-live="polite"
+              ></p>
+            </div>
+          </section>
+
+          <p class="auth-rodape">
+            <a class="auth-link" href="termos.html">Termos de Uso</a>
+            <span aria-hidden="true"> · </span>
+            <a class="auth-link" href="privacidade.html">Política de Privacidade</a>
+            <span aria-hidden="true"> · </span>
+            <a class="auth-link" href="index.html">Voltar para a página inicial</a>
+          </p>
+        </div>
+      </main>
+    </div>
+
+    <script src="js/api.js"></script>
+    <script src="verificar-email.js"></script>
+  </body>
+</html>

@@ -2,6 +2,7 @@ const express = require("express");
 const { pool } = require("../database");
 const { verificarSessao } = require("./auth");
 const { idPositivo } = require("../utils/validacao");
+const { registrarErro, registrarInfo, registrarAviso } = require("../utils/logger");
 
 const router = express.Router();
 
@@ -313,7 +314,7 @@ router.get("/", async (req, res) => {
       },
     });
   } catch (erro) {
-    console.error("Erro ao gerar relatórios:", erro);
+    registrarErro("Erro ao gerar relatórios:", erro);
 
     return res.status(500).json({
       erro: "Não foi possível gerar os relatórios.",

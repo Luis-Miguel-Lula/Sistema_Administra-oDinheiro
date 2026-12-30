@@ -35,7 +35,7 @@
 
     <main class="legal-principal" id="conteudoLegal">
       <header class="legal-cabecalho">
-        <p class="legal-etiqueta">Versão 1.0 · Vigente desde 29/12/2026</p>
+        <p class="legal-etiqueta">Versão 1.1 · Vigente desde 29/12/2026</p>
         <h1>Política de Privacidade do Leon$</h1>
         <p>
           Esta Política explica como o Leon$ trata dados pessoais e financeiros,
@@ -62,6 +62,15 @@
             <li>
               <strong>Dados de cadastro:</strong> nome, e-mail e senha (armazenada
               apenas como hash criptográfico, nunca em texto puro).
+            </li>
+            <li>
+              <strong>Dados de autenticação e segurança:</strong> data de
+              verificação do e-mail e hashes dos tokens de verificação enviados;
+              estado da autenticação em dois fatores (2FA), segredo TOTP
+              armazenado de forma criptografada, hash dos códigos de recuperação
+              e data do último código utilizado. Também registramos limites de
+              requisições com identificador técnico anonimizado (hash) para
+              prevenir abuso.
             </li>
             <li>
               <strong>Dados financeiros inseridos por você:</strong> contas e
@@ -107,9 +116,22 @@
               (base legal: legítimo interesse, art. 7º, IX, da LGPD);
             </li>
             <li>
-              <strong>Recuperação de senha</strong> — enviar o link de redefinição
-              ao e-mail cadastrado, quando solicitado por você (execução de
-              contrato);
+              <strong>Recuperação de senha e verificação de e-mail</strong> —
+              enviar ao e-mail cadastrado o link de redefinição de senha e o
+              link de confirmação do endereço, quando solicitados por você
+              (execução de contrato e segurança da conta);
+            </li>
+            <li>
+              <strong>Autenticação em dois fatores (2FA)</strong> — validar
+              códigos do aplicativo autenticador e códigos de recuperação, quando
+              ativados por você, para proteger o acesso à conta (execução de
+              contrato e legítimo interesse na segurança);
+            </li>
+            <li>
+              <strong>Portabilidade e eliminação de dados</strong> — gerar a
+              exportação em JSON e apagar definitivamente a conta e os dados
+              vinculados quando você solicitar na seção “Minha conta” (exercício
+              regular de direitos, art. 18 da LGPD);
             </li>
             <li>
               <strong>Cumprir obrigações legais</strong> — atender determinações de
@@ -152,8 +174,9 @@
               dados MySQL, com servidores localizados nos Estados Unidos;
             </li>
             <li>
-              <strong>Resend</strong> — envio de e-mails exclusivamente para
-              recuperação de senha, contendo nome, e-mail e o link de redefinição;
+              <strong>Resend</strong> — envio de e-mails transacionais
+              exclusivamente para recuperação de senha e verificação de e-mail,
+              contendo nome, e-mail e o respectivo link;
             </li>
             <li>
               <strong>NewsData</strong> — obtenção de notícias financeiras para a
@@ -177,13 +200,15 @@
             entre elas:
           </p>
           <ul>
-            <li>conexão criptografada por HTTPS e cabeçalhos de segurança no navegador;</li>
-            <li>senhas armazenadas com hash bcrypt de custo elevado e política de limite de tentativas;</li>
-            <li>sessão em cookie protegido contra leitura por scripts e contra envio em requisições entre sites;</li>
+            <li>conexão criptografada por HTTPS, política restritiva de conteúdo (CSP) e cabeçalhos de segurança no navegador;</li>
+            <li>política de senha forte para cadastro e redefinição, senhas armazenadas com hash bcrypt de custo elevado e limites persistentes de tentativas;</li>
+            <li>verificação de e-mail por link temporário, com token armazenado apenas como hash e validade de 24 horas;</li>
+            <li>autenticação em dois fatores (TOTP) opcional, com segredo criptografado e códigos de recuperação armazenados apenas como hash;</li>
+            <li>sessão em cookie HttpOnly, Secure em produção e SameSite=Strict, com revogação no logout, após troca de senha e ao alterar o 2FA;</li>
             <li>validação de origem das requisições que alteram dados e limitação de requisições;</li>
             <li>conexão com o banco de dados protegida por TLS e uso de usuário de banco com privilégios mínimos em produção;</li>
-            <li>consultas parametrizadas e isolamento dos dados por usuário autenticado;</li>
-            <li>revogação de sessões no logout e após alteração de senha;</li>
+            <li>consultas parametrizadas, isolamento dos dados por usuário autenticado e logs técnicos sem gravação de senhas ou tokens;</li>
+            <li>monitoramento técnico de falhas e bloqueios, com envio de alertas quando configurado;</li>
             <li>registro de aceite dos documentos legais e controle de acesso à infraestrutura.</li>
           </ul>
           <p>
@@ -204,7 +229,10 @@
             lei exigir ou autorizar a conservação por prazo determinado (por
             exemplo, para exercício regular de direitos ou cumprimento de
             obrigação legal). Tokens de recuperação de senha expiram em 30
-            minutos e são invalidados após o uso.
+            minutos, tokens de verificação de e-mail expiram em 24 horas e ambos
+            são invalidados após o uso. Você pode excluir sua conta e dados
+            imediatamente pela seção “Minha conta”, mediante confirmação de senha
+            e, se ativa, de código 2FA.
           </p>
         </section>
 
@@ -223,7 +251,10 @@
             <li>oposição a tratamento realizado com fundamento em outra hipótese legal, em caso de descumprimento da LGPD.</li>
           </ul>
           <p>
-            Para exercer seus direitos, envie a solicitação para
+            Você pode exercer diretamente na seção “Minha conta” o acesso, a
+            portabilidade (exportação em JSON, sem senha, segredo 2FA ou códigos
+            de recuperação) e a eliminação definitiva da conta e dos dados
+            vinculados. Para os demais pedidos, envie a solicitação para
             <a href="mailto:luismiguelms0503@gmail.com">luismiguelms0503@gmail.com</a>.
             Podemos pedir informações adicionais para confirmar sua identidade e
             responderemos nos prazos previstos na LGPD. Você também pode

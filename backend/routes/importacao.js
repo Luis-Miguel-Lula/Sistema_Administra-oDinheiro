@@ -17,6 +17,7 @@ const { verificarSessao } = require("./auth");
 const { criarLimitador } = require("../middleware/rate-limit");
 const { idPositivo } = require("../utils/validacao");
 const importacaoPadrao = require("../services/importacao-extrato");
+const { registrarErro, registrarInfo, registrarAviso } = require("../utils/logger");
 
 const EXTENSOES_PERMITIDAS = new Set([".ofx", ".qfx", ".csv", ".txt", ".xml"]);
 
@@ -56,10 +57,7 @@ function criarRotasImportacao({
       });
     }
 
-    console.error(
-      "Erro ao importar extrato:",
-      erro && erro.message ? erro.message : erro,
-    );
+    registrarErro("Erro ao importar extrato:", erro && erro.message ? erro.message : erro,);
 
     return res.status(500).json({
       erro: "Não consegui importar o extrato agora. Tente novamente.",

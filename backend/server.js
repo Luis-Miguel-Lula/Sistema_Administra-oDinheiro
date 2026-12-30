@@ -8,6 +8,8 @@ const {
   iniciarProcessadorAssinaturas,
   pararProcessadorAssinaturas,
 } = require("./services/processar-assinaturas");
+const { registrarErro, registrarInfo } = require("./utils/logger");
+const { alertarFalhaInicializacao } = require("./services/monitoramento");
 
 let servidor = null;
 let encerrando = false;
@@ -30,10 +32,10 @@ async function encerrarServidor(sinal) {
 
   encerrando = true;
 
-  console.log(`Recebido ${sinal}; encerrando o servidor com segurança...`);
+  registrarInfo(`Recebido ${sinal}; encerrando o servidor com segurança...`);
 
   const forcarEncerramento = setTimeout(() => {
-    console.error("Tempo esgotado ao encerrar; forçando saída.");
+    registrarErro("server", "Tempo esgotado ao encerrar; forçando saída.");
     process.exit(1);
   }, 10000);
 
@@ -55,7 +57,7 @@ async function encerrarServidor(sinal) {
     await pararProcessadorAssinaturas();
     await pool.end();
   } catch (erro) {
-    console.error("Erro durante o encerramento:", erro.message);
+    registrarErro("encerramento", erro);
   } finally {
     clearTimeout(forcarEncerramento);
     process.exit(0);
@@ -80,16 +82,17 @@ async function iniciarServidor() {
         ? "Servidor em produção iniciado."
         : `http://localhost:${PORT}`;
 
-    console.log("--------------------------------");
-    console.log("Sistema financeiro iniciado!");
-    console.log(enderecoPublico);
-    console.log("--------------------------------");
+    registrarInfo("--------------------------------");
+    registrarInfo("Sistema financeiro iniciado!");
+    registrarInfo(enderecoPublico);
+    registrarInfo("--------------------------------");
 
     iniciarProcessadorAssinaturas();
   });
 
-  servidor.on("error", (erro) => {
-    console.error("Erro no servidor HTTP:", erro.message);
+  servidor.on("error", async (erro) => {
+    registrarErro("servidor-http", erro);
+    await alertarFalhaInicializacao(erro);
     process.exit(1);
   });
 }
@@ -102,7 +105,8 @@ process.on("SIGINT", () => {
   encerrarServidor("SIGINT");
 });
 
-iniciarServidor().catch((erro) => {
-  console.error("Falha ao iniciar o sistema:", erro.message);
+iniciarServidor().catch(async (erro) => {
+  registrarErro("inicializacao", erro);
+  await alertarFalhaInicializacao(erro);
   process.exit(1);
 });

@@ -23,7 +23,12 @@ CREATE TABLE usuarios (
     status ENUM('ativo', 'inativo') DEFAULT 'ativo',
     termos_aceitos_em DATETIME NULL,
     termos_versao VARCHAR(20) NULL,
-    sessao_versao INT NOT NULL DEFAULT 0
+    sessao_versao INT NOT NULL DEFAULT 0,
+    email_verificado_em DATETIME NULL,
+    totp_segredo VARCHAR(512) NULL,
+    totp_ativo TINYINT(1) NOT NULL DEFAULT 0,
+    totp_codigos_recuperacao TEXT NULL,
+    totp_ultimo_passo BIGINT NULL
 );
 
 -- =====================================================
@@ -488,6 +493,45 @@ CREATE TABLE tokens_recuperacao_senha (
         REFERENCES usuarios(id_usuario),
 
     INDEX idx_tokens_usuario (id_usuario, data_utilizacao)
+);
+
+-- =====================================================
+-- 14.1 TOKENS DE VERIFICACAO DE E-MAIL
+-- =====================================================
+
+CREATE TABLE tokens_verificacao_email (
+    id_token INT AUTO_INCREMENT PRIMARY KEY,
+
+    id_usuario INT NOT NULL,
+
+    token_hash CHAR(64) NOT NULL UNIQUE,
+
+    data_expiracao DATETIME NOT NULL,
+
+    data_utilizacao DATETIME NULL,
+
+    data_solicitacao DATETIME DEFAULT CURRENT_TIMESTAMP,
+
+    FOREIGN KEY (id_usuario)
+        REFERENCES usuarios(id_usuario),
+
+    INDEX idx_tokens_email_usuario (id_usuario, data_utilizacao)
+);
+
+-- =====================================================
+-- 14.2 LIMITADOR DE REQUISICOES PERSISTENTE
+-- =====================================================
+
+CREATE TABLE rate_limits (
+    chave_hash CHAR(64) PRIMARY KEY,
+
+    contador INT NOT NULL DEFAULT 1,
+
+    reset_em DATETIME(3) NOT NULL,
+
+    atualizado_em DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+
+    INDEX idx_rate_limits_reset (reset_em)
 );
 
 -- =====================================================

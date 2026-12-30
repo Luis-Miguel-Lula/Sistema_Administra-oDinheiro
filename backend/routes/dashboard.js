@@ -1,6 +1,7 @@
 const express = require("express");
 const { pool } = require("../database");
 const { verificarSessao } = require("./auth");
+const { registrarErro, registrarInfo, registrarAviso } = require("../utils/logger");
 
 const router = express.Router();
 
@@ -135,7 +136,7 @@ router.get("/", verificarSessao, async (req, res) => {
       ultimas_movimentacoes: ultimas,
     });
   } catch (erro) {
-    console.error("Erro no dashboard:", erro);
+    registrarErro("Erro no dashboard:", erro);
 
     res.status(500).json({
       erro: "Não foi possível carregar o dashboard.",

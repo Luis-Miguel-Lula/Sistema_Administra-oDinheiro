@@ -1,26 +1,8 @@
-// Tratamento global de erros da API (inclui JSON inválido, payload grande e
-// erros assíncronos).
+// Tratamento global de erros da API (inclui JSON invalido, payload grande e
+// erros assincronos). Os detalhes internos ficam apenas no log sanitizado.
 
 const { ErroValidacao } = require("../utils/erros");
-const { redigirSegredos } = require("./agente-seguranca");
-
-function descreverErroSeguro(erro) {
-  if (!erro || typeof erro !== "object") {
-    return redigirSegredos(String(erro || "erro desconhecido")).slice(0, 300);
-  }
-
-  const partes = [erro.name || "Error"];
-
-  if (erro.code) {
-    partes.push(`code=${String(erro.code).slice(0, 60)}`);
-  }
-
-  if (erro.message) {
-    partes.push(redigirSegredos(String(erro.message)).slice(0, 300));
-  }
-
-  return partes.join(": ");
-}
+const { descreverErroSeguro, registrarErro } = require("../utils/logger");
 
 function tratarErros(erro, req, res, next) {
   if (res.headersSent) {
@@ -53,11 +35,11 @@ function tratarErros(erro, req, res, next) {
     });
   }
 
-  console.error("Erro não tratado:", descreverErroSeguro(erro));
+  registrarErro("erro-nao-tratado", erro);
 
   return res.status(500).json({
     erro: "Erro interno do servidor.",
   });
 }
 
-module.exports = { tratarErros };
+module.exports = { tratarErros, descreverErroSeguro };

@@ -9,6 +9,7 @@ const {
   numeroOuTextoNumerico,
   inteiroEntre,
 } = require("../utils/validacao");
+const { registrarErro, registrarInfo, registrarAviso } = require("../utils/logger");
 
 const router = express.Router();
 
@@ -167,7 +168,7 @@ router.get("/compras", async (req, res) => {
 
     return res.json(compras);
   } catch (erro) {
-    console.error("Erro ao listar compras:", erro);
+    registrarErro("Erro ao listar compras:", erro);
 
     return res.status(500).json({
       mensagem: "Erro ao carregar as compras.",
@@ -224,7 +225,7 @@ router.get("/faturas", async (req, res) => {
 
     return res.json(resultado);
   } catch (erro) {
-    console.error("Erro ao listar faturas:", erro);
+    registrarErro("Erro ao listar faturas:", erro);
 
     return res.status(500).json({
       mensagem: "Erro ao carregar as faturas.",
@@ -436,7 +437,7 @@ router.post("/compras", async (req, res) => {
       });
     }
 
-    console.error("Erro ao cadastrar compra:", erro);
+    registrarErro("Erro ao cadastrar compra:", erro);
 
     return res.status(500).json({
       mensagem: "Erro ao cadastrar a compra.",
@@ -725,7 +726,7 @@ router.post("/faturas/:id/pagamentos", async (req, res) => {
       });
     }
 
-    console.error("Erro ao pagar fatura:", erro);
+    registrarErro("Erro ao pagar fatura:", erro);
 
     return res.status(500).json({
       erro: "Não foi possível registrar o pagamento.",

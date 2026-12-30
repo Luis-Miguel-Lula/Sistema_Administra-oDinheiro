@@ -67,6 +67,26 @@
     return new Blob([texto]).size;
   }
 
+  const SENHAS_COMUNS = new Set([
+    "123456789012",
+    "1234567890123",
+    "12345678901234",
+    "111111111111",
+    "000000000000",
+    "senha1234567",
+    "senha12345678",
+    "senha123456789",
+    "senhasegura123",
+    "senhasegura1234",
+    "password1234",
+    "password12345",
+    "qwerty123456",
+    "administrador1",
+    "administrador123",
+    "leonfinancas",
+    "leonfinancas123",
+  ]);
+
   function validarNovaSenha() {
     const senha = campoNovaSenha.value;
 
@@ -75,11 +95,38 @@
       return false;
     }
 
-    if (senha.length < 8 || senha.length > 72 || tamanhoEmBytes(senha) > 72) {
+    if (senha.length < 12 || senha.length > 72 || tamanhoEmBytes(senha) > 72) {
       mostrarErroCampo(
         campoNovaSenha,
         erroNovaSenha,
-        "A senha deve ter entre 8 e 72 caracteres.",
+        "A senha deve ter entre 12 e 72 caracteres.",
+      );
+      return false;
+    }
+
+    if (!/[A-Za-zÀ-ÿ]/.test(senha) || !/\d/.test(senha)) {
+      mostrarErroCampo(
+        campoNovaSenha,
+        erroNovaSenha,
+        "A senha deve combinar letras e números.",
+      );
+      return false;
+    }
+
+    if (/^(.)\1+$/.test(senha)) {
+      mostrarErroCampo(
+        campoNovaSenha,
+        erroNovaSenha,
+        "A senha não pode ser composta por um único caractere repetido.",
+      );
+      return false;
+    }
+
+    if (SENHAS_COMUNS.has(senha.trim().toLowerCase())) {
+      mostrarErroCampo(
+        campoNovaSenha,
+        erroNovaSenha,
+        "Essa senha é muito comum. Escolha uma senha diferente.",
       );
       return false;
     }

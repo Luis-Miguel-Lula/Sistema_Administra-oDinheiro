@@ -53,6 +53,10 @@
 
     const ehLogin = alvo === "login";
 
+    if (!ehLogin) {
+      sairDaEtapaDoisFatores();
+    }
+
     abaLogin.setAttribute("aria-selected", String(ehLogin));
     abaLogin.tabIndex = ehLogin ? 0 : -1;
     abaCadastro.setAttribute("aria-selected", String(!ehLogin));
@@ -206,15 +210,53 @@
     return new Blob([texto]).size;
   }
 
-  function validarSenha(valor) {
+  const SENHAS_COMUNS = new Set([
+    "123456789012",
+    "1234567890123",
+    "12345678901234",
+    "111111111111",
+    "000000000000",
+    "senha1234567",
+    "senha12345678",
+    "senha123456789",
+    "senhasegura123",
+    "senhasegura1234",
+    "password1234",
+    "password12345",
+    "qwerty123456",
+    "administrador1",
+    "administrador123",
+    "leonfinancas",
+    "leonfinancas123",
+  ]);
+
+  // Login aceita senhas legadas curtas (a política forte vale para criar ou
+  // redefinir a senha); apenas impede abuso do limite do bcrypt.
+  function validarSenhaLogin(valor) {
     if (!valor) {
       return "Informe sua senha.";
     }
-    if (valor.length < 8) {
-      return "A senha deve ter pelo menos 8 caracteres.";
-    }
     if (valor.length > 72 || tamanhoEmBytes(valor) > 72) {
       return "A senha deve ter no máximo 72 caracteres.";
+    }
+    return "";
+  }
+
+  function validarSenhaForte(valor) {
+    if (!valor) {
+      return "Informe sua senha.";
+    }
+    if (valor.length < 12 || valor.length > 72 || tamanhoEmBytes(valor) > 72) {
+      return "A senha deve ter entre 12 e 72 caracteres.";
+    }
+    if (!/[A-Za-zÀ-ÿ]/.test(valor) || !/\d/.test(valor)) {
+      return "A senha deve combinar letras e números.";
+    }
+    if (/^(.)\1+$/.test(valor)) {
+      return "A senha não pode ser composta por um único caractere repetido.";
+    }
+    if (SENHAS_COMUNS.has(valor.trim().toLowerCase())) {
+      return "Essa senha é muito comum. Escolha uma senha diferente.";
     }
     return "";
   }
@@ -240,7 +282,7 @@
     {
       campo: campo("senhaLogin"),
       erro: campo("erroSenhaLogin"),
-      validar: validarSenha,
+      validar: validarSenhaLogin,
     },
   ];
 
@@ -258,7 +300,7 @@
     {
       campo: campo("senhaCadastro"),
       erro: campo("erroSenhaCadastro"),
-      validar: validarSenha,
+      validar: validarSenhaForte,
     },
     {
       campo: campo("aceiteTermosCadastro"),
@@ -391,10 +433,167 @@
 
   const formLogin = document.getElementById("formLogin");
   const btnEntrar = document.getElementById("btnEntrar");
+  const camposLogin = document.getElementById("camposLogin");
+  const etapaDoisFatores = document.getElementById("etapaDoisFatores");
+  const codigoDoisFatores = document.getElementById("codigoDoisFatores");
+  const erroCodigoDoisFatores = document.getElementById("erroCodigoDoisFatores");
+  const btnVerificarDoisFatores = document.getElementById("btnVerificarDoisFatores");
+  const btnVoltarLogin = document.getElementById("btnVoltarLogin");
+
+  let desafioDoisFatores = null;
+  let aguardandoDoisFatores = false;
+
+  function destinoPosLogin(resultado) {
+    if (resultado && resultado.termos && resultado.termos.pendente) {
+      return "/aceitar-termos.html";
+    }
+    if (
+      resultado &&
+      resultado.verificacaoEmail &&
+      resultado.verificacaoEmail.pendente
+    ) {
+      return "/verificar-email.html";
+    }
+    return "/dashboard.html";
+  }
+
+  function sairDaEtapaDoisFatores() {
+    aguardandoDoisFatores = false;
+    desafioDoisFatores = null;
+
+    if (etapaDoisFatores) {
+      etapaDoisFatores.hidden = true;
+    }
+    if (camposLogin) {
+      camposLogin.hidden = false;
+    }
+    if (codigoDoisFatores) {
+      codigoDoisFatores.value = "";
+      limparErroCampo(codigoDoisFatores, erroCodigoDoisFatores);
+    }
+  }
+
+  function iniciarEtapaDoisFatores(desafio) {
+    if (!etapaDoisFatores || !camposLogin || !codigoDoisFatores) {
+      return false;
+    }
+
+    aguardandoDoisFatores = true;
+    desafioDoisFatores = desafio;
+    camposLogin.hidden = true;
+    etapaDoisFatores.hidden = false;
+    codigoDoisFatores.value = "";
+    limparErroCampo(codigoDoisFatores, erroCodigoDoisFatores);
+    codigoDoisFatores.focus();
+    anunciarStatus(
+      statusLogin,
+      "Informe o código de verificação para concluir o login.",
+    );
+    return true;
+  }
+
+  if (btnVoltarLogin) {
+    btnVoltarLogin.addEventListener("click", () => {
+      sairDaEtapaDoisFatores();
+      limparMensagens();
+      if (campo("emailLogin")) {
+        campo("emailLogin").focus();
+      }
+    });
+  }
+
+  if (codigoDoisFatores) {
+    codigoDoisFatores.addEventListener("input", () => {
+      if (codigoDoisFatores.getAttribute("aria-invalid") === "true") {
+        limparErroCampo(codigoDoisFatores, erroCodigoDoisFatores);
+      }
+    });
+  }
+
+  async function concluirDoisFatores() {
+    const codigo = codigoDoisFatores ? codigoDoisFatores.value.trim() : "";
+
+    if (!codigo) {
+      mostrarErroCampo(
+        codigoDoisFatores,
+        erroCodigoDoisFatores,
+        "Informe o código de verificação.",
+      );
+      if (codigoDoisFatores) {
+        codigoDoisFatores.focus();
+      }
+      return;
+    }
+
+    limparErroCampo(codigoDoisFatores, erroCodigoDoisFatores);
+    await definirCarregando(
+      btnVerificarDoisFatores,
+      true,
+      "Verificar código",
+      "Verificando...",
+    );
+    anunciarStatus(statusLogin, "Verificando o código...");
+
+    try {
+      const resultado = await postar("/api/auth/2fa/verificar", {
+        desafio: desafioDoisFatores,
+        codigo,
+      });
+
+      anunciarStatus(statusLogin, "Código confirmado. Abrindo seu painel...");
+      window.location.href = destinoPosLogin(resultado);
+    } catch (erro) {
+      const codigoErro = erro && erro.dados && erro.dados.codigo;
+
+      if (codigoErro === "DOIS_FATORES_EXPIRADO") {
+        sairDaEtapaDoisFatores();
+        const senhaLogin = campo("senhaLogin");
+        if (senhaLogin) {
+          senhaLogin.value = "";
+        }
+        mostrarErroFormulario(
+          mensagemLogin,
+          mensagemDeErro(
+            erro,
+            "Desafio expirado ou inválido. Entre novamente.",
+          ),
+        );
+        anunciarStatus(statusLogin, "");
+        if (campo("senhaLogin")) {
+          campo("senhaLogin").focus();
+        }
+      } else {
+        mostrarErroCampo(
+          codigoDoisFatores,
+          erroCodigoDoisFatores,
+          mensagemDeErro(
+            erro,
+            "Não foi possível verificar o código agora. Tente novamente.",
+          ),
+        );
+        anunciarStatus(statusLogin, "");
+        if (codigoDoisFatores) {
+          codigoDoisFatores.focus();
+        }
+      }
+    } finally {
+      await definirCarregando(
+        btnVerificarDoisFatores,
+        false,
+        "Verificar código",
+        "Verificando...",
+      );
+    }
+  }
 
   formLogin.addEventListener("submit", async (evento) => {
     evento.preventDefault();
     limparMensagens();
+
+    if (aguardandoDoisFatores) {
+      await concluirDoisFatores();
+      return;
+    }
 
     if (!validarFormulario(CAMPOS_LOGIN)) {
       return;
@@ -408,14 +607,24 @@
 
     try {
       const resultado = await postar("/api/auth/login", { email, senha });
-      const termosPendentes = Boolean(
-        resultado && resultado.termos && resultado.termos.pendente,
-      );
+
+      if (
+        resultado &&
+        resultado.doisFatores &&
+        resultado.doisFatores.necessario &&
+        resultado.doisFatores.desafio
+      ) {
+        if (!iniciarEtapaDoisFatores(resultado.doisFatores.desafio)) {
+          mostrarErroFormulario(
+            mensagemLogin,
+            "Não foi possível iniciar a verificação em dois fatores.",
+          );
+        }
+        return;
+      }
 
       anunciarStatus(statusLogin, "Acesso liberado. Abrindo seu painel...");
-      window.location.href = termosPendentes
-        ? "/aceitar-termos.html"
-        : "/dashboard.html";
+      window.location.href = destinoPosLogin(resultado);
     } catch (erro) {
       mostrarErroFormulario(
         mensagemLogin,
@@ -457,9 +666,26 @@
     anunciarStatus(statusCadastro, "Criando sua conta...");
 
     try {
-      await postar("/api/auth/cadastro", { nome, email, senha, aceiteTermos });
-      anunciarStatus(statusCadastro, "Conta criada. Abrindo seu painel...");
-      window.location.href = "/dashboard.html";
+      const resultado = await postar("/api/auth/cadastro", {
+        nome,
+        email,
+        senha,
+        aceiteTermos,
+      });
+      const emailPendente = Boolean(
+        resultado &&
+          resultado.verificacaoEmail &&
+          resultado.verificacaoEmail.pendente,
+      );
+      anunciarStatus(
+        statusCadastro,
+        emailPendente
+          ? "Conta criada. Confirme seu e-mail para continuar..."
+          : "Conta criada. Abrindo seu painel...",
+      );
+      window.location.href = emailPendente
+        ? "/verificar-email.html"
+        : "/dashboard.html";
     } catch (erro) {
       mostrarErroFormulario(
         mensagemCadastro,

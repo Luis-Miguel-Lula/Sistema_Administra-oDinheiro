@@ -22,9 +22,15 @@ gerenciado (ou container MySQL em VPS).
 | `DB_SSL_CA` | `/etc/ssl/mysql-ca.pem` | Opcional: CA personalizada em PEM. |
 | `DB_SSL_REJECT_UNAUTHORIZED` | `true` | Só use `false` em último caso. |
 | `TRUST_PROXY` | `1` | Defina quando houver proxy reverso confiável (Render/Railway/Fly/Nginx). Sem isso, `req.ip` e `req.protocol` veem o proxy. |
-| `RESEND_API_KEY` | `re_...` | Necessária para recuperação de senha por e-mail. |
+| `RESEND_API_KEY` | `re_...` | Necessária para recuperação de senha e verificação de e-mail. |
 | `RESEND_FROM` | `Leon$ <nao-responda@seudominio.com>` | Remetente verificado no Resend. |
 | `NEWSDATA_API_KEY` | chave | Necessária para a tela de notícias. |
+| `TOTP_ENCRYPTION_KEY` | 32+ bytes aleatórios | Opcional; criptografa os segredos 2FA. Se ausente, deriva de `JWT_SECRET`. Recomendado ter chave própria e guardá-la com backup seguro. |
+| `RATE_LIMIT_STORE` | `mysql` | Padrão em produção (armazenamento persistente). `memoria` só para desenvolvimento/testes. |
+| `ALERT_WEBHOOK_URL` | `https://hooks.slack.com/...` | Opcional; destino dos alertas de monitoramento (Slack, Discord ou webhook genérico). |
+| `ALERT_5XX_THRESHOLD` | `5` | Respostas 5xx em 5 minutos para disparar alerta. |
+| `ALERT_BLOCK_THRESHOLD` | `50` | Respostas 403/429 em 5 minutos para disparar alerta. |
+| `ALERT_COOLDOWN_MS` | `600000` | Intervalo mínimo (ms) entre alertas do mesmo tipo. |
 
 Nunca envie `.env` ao Git nem para imagens Docker. Use os segredos da própria
 plataforma de hospedagem.
@@ -38,6 +44,18 @@ plataforma de hospedagem.
   mysql -u usuario -p banco < migrations/001_assinaturas_tentativas_falha.sql
   mysql -u usuario -p banco < migrations/002_importacao_extratos.sql
   mysql -u usuario -p banco < migrations/003_termos_privacidade.sql
+  mysql -u usuario -p banco < migrations/004_seguranca_avancada.sql
+  ```
+
+- **Ordem de deploy:** aplique sempre `migrations/004_seguranca_avancada.sql`
+  antes de publicar o código novo. Ela adiciona as colunas de verificação de
+  e-mail/2FA, marca contas existentes como verificadas e cria as tabelas
+  `tokens_verificacao_email` e `rate_limits`.
+- Verifique/garanta os privilégios do usuário da aplicação nas tabelas novas:
+
+  ```sql
+  GRANT SELECT, INSERT, UPDATE, DELETE ON railway.* TO 'leon_app'@'%';
+  FLUSH PRIVILEGES;
   ```
 
 - Use um usuário MySQL com privilégios apenas no banco da aplicação (não use
@@ -47,7 +65,9 @@ plataforma de hospedagem.
   `DB_SSL=true` e `DB_SSL_REJECT_UNAUTHORIZED=false` (conexão criptografada sem
   validação do certificado interno do provedor). Se o banco fornecer uma CA
   própria, prefira `DB_SSL_CA` com validação habilitada.
-- Faça backup regular do banco.
+- Faça backup regular do banco e teste a restauração periodicamente. Rotina,
+  monitoramento, TLS/CA e rotação de credenciais estão detalhados em
+  `docs/operacao.md`.
 
 ## Opção 1 — Docker / Docker Compose em VPS
 
@@ -65,7 +85,9 @@ plataforma de hospedagem.
 5. Para atualizar o schema de um volume já criado, aplique as migrações:
 
    ```bash
-   docker compose exec -T mysql mysql -uroot -p"$MYSQL_ROOT_PASSWORD" gestao_financeira_pessoal < migrations/001_assinaturas_tentativas_falha.sql
+   for migracao in migrations/00*.sql; do
+     docker compose exec -T mysql mysql -uroot -p"$MYSQL_ROOT_PASSWORD" gestao_financeira_pessoal < "$migracao"
+   done
    ```
 
 ## Opção 2 — Plataforma PaaS (Render, Railway, Fly.io etc.)
@@ -83,13 +105,24 @@ plataforma de hospedagem.
 
 ## Verificação pós-deploy
 
-- Antes do deploy: `npm run security:check` e `npm test` passam; revisar o diff
-  com o subagente OpenCode `seguranca` quando houver mudanças de risco.
+- Antes do deploy: `npm run security:check`, `npm test` e `npm audit --omit=dev`
+  passam; revisar o diff com o subagente OpenCode `seguranca` quando houver
+  mudanças de risco.
+- Banco: migração `004_seguranca_avancada.sql` aplicada e grants conferidos.
 - `https://SEU_DOMINIO/api/status` responde 200 com JSON.
 - `/.env`, `/.git/config`, `/backend/app.js` e `/database.sql` respondem 404, e
   uma URL com assinatura de ataque (`union select`, por exemplo) responde 403.
 - Cookie de sessão possui `HttpOnly`, `Secure`, `SameSite=Strict`.
-- Página de login carrega sem erros de CSP no console do navegador.
-- Recuperação de senha envia link com o domínio de `APP_URL`.
+- Página de login carrega sem erros de CSP no console do navegador; imagens de
+  notícias são carregadas via `/api/noticias/imagem` (CSP sem hosts externos).
+- Recuperação de senha e verificação de e-mail enviam link com o domínio de
+  `APP_URL` e remetente verificado no Resend.
+- Cadastro novo cai na tela de verificação de e-mail; login de conta verificada
+  funciona; é possível ativar 2FA em `conta.html` e ver os códigos de
+  recuperação uma única vez.
+- `POST /api/auth/exportar` exige senha e código 2FA (quando ativo) e retorna
+  JSON sem senha/segredo 2FA; exclusão de conta exige senha,
+  `confirmacao: "EXCLUIR"` e código 2FA quando ativo.
 - Logs do processo não exibem segredos; erros internos retornam apenas
-  mensagens genéricas ao cliente. Mais detalhes em `docs/seguranca.md`.
+  mensagens genéricas ao cliente. Mais detalhes em `docs/seguranca.md` e
+  `docs/operacao.md`.

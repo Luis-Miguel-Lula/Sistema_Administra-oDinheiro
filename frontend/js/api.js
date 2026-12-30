@@ -69,6 +69,41 @@
     }
   }
 
+  function estaNaTelaDeVerificacaoEmail() {
+    const janela = raiz.window || raiz;
+    const caminho =
+      janela && janela.location && typeof janela.location.pathname === "string"
+        ? janela.location.pathname
+        : "";
+
+    return caminho.endsWith("/verificar-email.html");
+  }
+
+  function redirecionarParaVerificacaoEmail() {
+    const janela = raiz.window || raiz;
+
+    if (
+      janela &&
+      janela.location &&
+      typeof janela.location.replace === "function" &&
+      !estaNaTelaDeVerificacaoEmail()
+    ) {
+      janela.location.replace("/verificar-email.html");
+    }
+  }
+
+  // Rotas de reautenticação usam 401 para senha/código incorretos; nelas o
+  // 401 não significa sessão expirada e deve chegar como erro ao formulário.
+  function ehRotaReautenticacao(caminho) {
+    const caminhoTexto = String(caminho || "").split("?")[0];
+
+    return (
+      caminhoTexto.endsWith("/api/auth/2fa/desativar") ||
+      caminhoTexto.endsWith("/api/auth/conta") ||
+      caminhoTexto.endsWith("/api/auth/exportar")
+    );
+  }
+
   function possuiCabecalho(cabecalhos, nome) {
     const procurado = nome.toLowerCase();
     return Object.keys(cabecalhos).some(
@@ -158,7 +193,11 @@
     // 401 fora da tela de login = sessão expirada: volta para entrar.
     // Na própria tela de login, o 401 é credencial inválida e segue para
     // a leitura normal da mensagem devolvida pela API.
-    if (resposta.status === 401 && !estaNaTelaDeLogin()) {
+    if (
+      resposta.status === 401 &&
+      !estaNaTelaDeLogin() &&
+      !ehRotaReautenticacao(caminho)
+    ) {
       redirecionarParaLogin();
       throw new ErroApi(
         "Sua sessão expirou. Entre novamente para continuar.",
@@ -192,6 +231,13 @@
         dados.codigo === "TERMOS_PENDENTES"
       ) {
         redirecionarParaTermos();
+      } else if (
+        resposta.status === 403 &&
+        dados &&
+        typeof dados === "object" &&
+        dados.codigo === "EMAIL_NAO_VERIFICADO"
+      ) {
+        redirecionarParaVerificacaoEmail();
       }
 
       const mensagemApi =

@@ -1,0 +1,206 @@
+/* =========================================================
+   Leon$ - Minha conta (segurança, 2FA, LGPD)
+   Consome tokens.css, base.css, components.css e layout.css.
+   Nenhuma cor hard-coded: apenas tokens (e color-mix deles).
+   ========================================================= */
+
+.pagina-conta .conteudo {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.conta-secao {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.conta-secao h2 {
+  margin: 0;
+  font-family: var(--fonte-display);
+  font-size: var(--texto-lg);
+  font-weight: 600;
+  line-height: 1.2;
+  color: var(--cor-carvao);
+}
+
+.conta-secao h3 {
+  margin: 0;
+  font-family: var(--fonte-ui);
+  font-size: var(--texto-md);
+  font-weight: 600;
+  color: var(--cor-carvao);
+}
+
+.conta-descricao {
+  margin: 0;
+  max-width: 68ch;
+  font-size: var(--texto-md);
+  line-height: 1.55;
+  color: var(--cor-tinta-suave);
+}
+
+.conta-cabecalho {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.conta-cabecalho p {
+  margin: 6px 0 0;
+  font-size: var(--texto-md);
+  line-height: 1.5;
+  color: var(--cor-tinta-suave);
+}
+
+.conta-mascote {
+  display: block;
+  flex: none;
+  width: 76px;
+  height: auto;
+}
+
+.conta-dados {
+  display: grid;
+  gap: 12px;
+  margin: 0;
+}
+
+.conta-dado {
+  display: grid;
+  grid-template-columns: minmax(0, 220px) minmax(0, 1fr);
+  gap: 8px 16px;
+  align-items: center;
+  padding: 10px 0;
+  border-top: 1px solid var(--cor-borda);
+}
+
+.conta-dado dt {
+  font-size: var(--texto-sm);
+  font-weight: 600;
+  color: var(--cor-madeira);
+}
+
+.conta-dado dd {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  min-width: 0;
+  font-size: var(--texto-md);
+  color: var(--cor-tinta);
+  overflow-wrap: anywhere;
+}
+
+.conta-bloco {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.conta-form {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  max-width: 460px;
+}
+
+.conta-botoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.conta-chave {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 14px 16px;
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--raio-controle);
+  background: var(--cor-papel);
+}
+
+.conta-chave-rotulo {
+  font-size: var(--texto-xs);
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--cor-madeira);
+}
+
+.conta-chave code {
+  font-family: ui-monospace, "Cascadia Code", Consolas, monospace;
+  font-size: var(--texto-lg);
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  color: var(--cor-carvao);
+  overflow-wrap: anywhere;
+}
+
+.conta-codigos-box {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 16px;
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--raio-painel);
+  background: var(--cor-papel);
+}
+
+.conta-codigos {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.conta-codigos li {
+  padding: 8px 10px;
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--raio-controle);
+  background: var(--cor-superficie);
+  font-family: ui-monospace, "Cascadia Code", Consolas, monospace;
+  font-size: var(--texto-sm);
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: var(--cor-carvao);
+  text-align: center;
+}
+
+.conta-zona-perigo {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-top: 8px;
+  padding: 16px;
+  border: 1px solid var(--cor-despesa);
+  border-radius: var(--raio-painel);
+  background: var(--cor-despesa-fundo);
+}
+
+.conta-zona-perigo .conta-descricao {
+  color: var(--cor-tinta);
+}
+
+@media (max-width: 640px) {
+  .conta-dado {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .conta-mascote {
+    width: 56px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pagina-conta * {
+    transition: none !important;
+    animation: none !important;
+  }
+}

@@ -9,6 +9,7 @@ const {
   textoOpcional,
   numeroOuTextoNumerico,
 } = require("../utils/validacao");
+const { registrarErro, registrarInfo, registrarAviso } = require("../utils/logger");
 
 const router = express.Router();
 
@@ -126,7 +127,7 @@ router.get("/categorias", async (req, res) => {
 
     res.json(categorias);
   } catch (erro) {
-    console.error(erro);
+    registrarErro("lancamentos", erro);
     res.status(500).json({
       erro: "Erro ao carregar categorias.",
     });
@@ -149,7 +150,7 @@ router.get("/fontes-renda", async (req, res) => {
 
     res.json(fontes);
   } catch (erro) {
-    console.error(erro);
+    registrarErro("lancamentos", erro);
     res.status(500).json({
       erro: "Erro ao carregar fontes de renda.",
     });
@@ -223,7 +224,7 @@ router.get("/", async (req, res) => {
 
     res.json(lancamentos);
   } catch (erro) {
-    console.error(erro);
+    registrarErro("lancamentos", erro);
     res.status(500).json({
       erro: "Erro ao carregar movimentações.",
     });
@@ -365,7 +366,7 @@ router.post("/", async (req, res) => {
       });
     }
 
-    console.error("Erro ao cadastrar movimentação:", erro);
+    registrarErro("Erro ao cadastrar movimentação:", erro);
 
     return res.status(500).json({
       erro: "Erro ao cadastrar movimentação.",
@@ -477,7 +478,7 @@ router.put("/:id", async (req, res) => {
       });
     }
 
-    console.error("Erro ao editar movimentação:", erro);
+    registrarErro("Erro ao editar movimentação:", erro);
 
     return res.status(500).json({
       erro: "Erro ao editar movimentação.",
@@ -520,7 +521,7 @@ router.patch("/:id/cancelar", async (req, res) => {
       mensagem: "Movimentação cancelada com sucesso!",
     });
   } catch (erro) {
-    console.error(erro);
+    registrarErro("lancamentos", erro);
 
     res.status(500).json({
       erro: "Erro ao cancelar movimentação.",

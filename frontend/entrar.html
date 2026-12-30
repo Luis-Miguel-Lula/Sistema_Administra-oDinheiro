@@ -136,49 +136,90 @@
                 hidden
               ></p>
 
-              <div class="campo">
-                <label for="emailLogin">E-mail</label>
-                <input
-                  type="email"
-                  id="emailLogin"
-                  name="email"
-                  placeholder="voce@exemplo.com"
-                  autocomplete="email"
-                  inputmode="email"
-                  maxlength="150"
-                  aria-describedby="erroEmailLogin"
-                  required
-                />
-                <p class="campo-erro" id="erroEmailLogin" hidden></p>
-              </div>
-
-              <div class="campo">
-                <div class="auth-campo-topo">
-                  <label for="senhaLogin">Senha</label>
-                  <a class="auth-link" href="recuperar-senha.html">
-                    Esqueci minha senha
-                  </a>
+              <div id="camposLogin">
+                <div class="campo">
+                  <label for="emailLogin">E-mail</label>
+                  <input
+                    type="email"
+                    id="emailLogin"
+                    name="email"
+                    placeholder="voce@exemplo.com"
+                    autocomplete="email"
+                    inputmode="email"
+                    maxlength="150"
+                    aria-describedby="erroEmailLogin"
+                    required
+                  />
+                  <p class="campo-erro" id="erroEmailLogin" hidden></p>
                 </div>
-                <input
-                  type="password"
-                  id="senhaLogin"
-                  name="senha"
-                  placeholder="Sua senha"
-                  autocomplete="current-password"
-                  maxlength="72"
-                  aria-describedby="erroSenhaLogin"
-                  required
-                />
-                <p class="campo-erro" id="erroSenhaLogin" hidden></p>
+
+                <div class="campo">
+                  <div class="auth-campo-topo">
+                    <label for="senhaLogin">Senha</label>
+                    <a class="auth-link" href="recuperar-senha.html">
+                      Esqueci minha senha
+                    </a>
+                  </div>
+                  <input
+                    type="password"
+                    id="senhaLogin"
+                    name="senha"
+                    placeholder="Sua senha"
+                    autocomplete="current-password"
+                    maxlength="72"
+                    aria-describedby="erroSenhaLogin"
+                    required
+                  />
+                  <p class="campo-erro" id="erroSenhaLogin" hidden></p>
+                </div>
+
+                <button
+                  type="submit"
+                  class="btn btn-primario auth-btn-enviar"
+                  id="btnEntrar"
+                >
+                  Entrar na minha conta
+                </button>
               </div>
 
-              <button
-                type="submit"
-                class="btn btn-primario auth-btn-enviar"
-                id="btnEntrar"
-              >
-                Entrar na minha conta
-              </button>
+              <div id="etapaDoisFatores" class="auth-etapa" hidden>
+                <p class="campo-dica" id="dicaDoisFatores">
+                  Abra seu aplicativo autenticador e digite o código de 6
+                  dígitos. Se perdeu o aplicativo, use um código de recuperação.
+                </p>
+
+                <div class="campo">
+                  <label for="codigoDoisFatores">Código de verificação</label>
+                  <input
+                    type="text"
+                    id="codigoDoisFatores"
+                    name="codigo"
+                    placeholder="123456"
+                    inputmode="numeric"
+                    autocomplete="one-time-code"
+                    maxlength="20"
+                    aria-describedby="erroCodigoDoisFatores"
+                    required
+                  />
+                  <p class="campo-erro" id="erroCodigoDoisFatores" hidden></p>
+                </div>
+
+                <button
+                  type="submit"
+                  class="btn btn-primario auth-btn-enviar"
+                  id="btnVerificarDoisFatores"
+                >
+                  Verificar código
+                </button>
+
+                <button
+                  type="button"
+                  class="auth-link auth-link-botao auth-voltar-login"
+                  id="btnVoltarLogin"
+                >
+                  Voltar para o início do login
+                </button>
+              </div>
 
               <p id="statusLogin" class="sr-only" role="status" aria-live="polite"></p>
             </form>
@@ -244,15 +285,15 @@
                   type="password"
                   id="senhaCadastro"
                   name="senha"
-                  placeholder="Mínimo de 8 caracteres"
+                  placeholder="Mínimo de 12 caracteres"
                   autocomplete="new-password"
-                  minlength="8"
+                  minlength="12"
                   maxlength="72"
                   aria-describedby="dicaSenhaCadastro erroSenhaCadastro"
                   required
                 />
                 <p class="campo-dica" id="dicaSenhaCadastro">
-                  Use entre 8 e 72 caracteres.
+                  Use de 12 a 72 caracteres, combinando letras e números.
                 </p>
                 <p class="campo-erro" id="erroSenhaCadastro" hidden></p>
               </div>

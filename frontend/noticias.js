@@ -209,8 +209,32 @@ function criarFallbackImagem() {
   return alternativa;
 }
 
+/**
+ * Imagens externas nunca são carregadas diretamente pelo navegador: passam
+ * pelo proxy autenticado do backend (/api/noticias/imagem), que valida a URL,
+ * bloqueia destinos internos e evita expor o IP do usuário a terceiros.
+ */
+function obterUrlImagem(noticia) {
+  const proxy = noticia && noticia.imagemProxy;
+
+  if (
+    typeof proxy === "string" &&
+    proxy.startsWith("/api/noticias/imagem?url=")
+  ) {
+    return proxy;
+  }
+
+  const direta = sanitizarUrl(noticia && noticia.imagem);
+
+  if (!direta) {
+    return "";
+  }
+
+  return `/api/noticias/imagem?url=${encodeURIComponent(direta)}`;
+}
+
 function anexarImagem(card, noticia) {
-  const url = sanitizarUrl(noticia && noticia.imagem);
+  const url = obterUrlImagem(noticia);
 
   if (!url) {
     card.appendChild(criarFallbackImagem());

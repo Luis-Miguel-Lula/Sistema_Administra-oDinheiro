@@ -8,6 +8,7 @@ const { verificarOrigem } = require("./middleware/seguranca-http");
 const { criarLimitador } = require("./middleware/rate-limit");
 const { agenteSeguranca } = require("./middleware/agente-seguranca");
 const { interpretarTrustProxy } = require("./config/seguranca");
+const { criarMonitoramentoHttp } = require("./services/monitoramento");
 
 const authRoutes = require("./routes/auth");
 const dashboardRoutes = require("./routes/dashboard");
@@ -54,9 +55,9 @@ function criarApp() {
           styleSrcElem: ["'self'"],
           styleSrcAttr: ["'none'"],
 
-          // Permite imagens do próprio sistema e de servidores externos HTTPS
-          // (imagens das notícias financeiras).
-          imgSrc: ["'self'", "data:", "https:"],
+          // Imagens externas das notícias passam pelo proxy do backend
+          // (/api/noticias/imagem), então o navegador só acessa a própria origem.
+          imgSrc: ["'self'", "data:"],
 
           objectSrc: ["'none'"],
           baseUri: ["'self'"],
@@ -80,6 +81,9 @@ function criarApp() {
   // Agente de segurança: bloqueia varreduras/ataques e protege todas as
   // respostas contra vazamento de segredos e campos sensíveis.
   app.use(agenteSeguranca);
+
+  // Monitoramento HTTP leve: conta 5xx e 403/429 e alerta via webhook.
+  app.use(criarMonitoramentoHttp());
 
   // Proteção adicional contra CSRF em requisições que alteram estado.
   app.use(verificarOrigem);

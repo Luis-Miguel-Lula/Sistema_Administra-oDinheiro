@@ -1,0 +1,417 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#2F2524" />
+    <meta
+      name="description"
+      content="Gerencie a segurança, a privacidade e os dados da sua conta Leon$."
+    />
+    <title>Minha conta | Leon$</title>
+    <link rel="icon" type="image/svg+xml" href="assets/logo/leon-favicon.svg" />
+    <link rel="stylesheet" href="css/tokens.css" />
+    <link rel="stylesheet" href="css/base.css" />
+    <link rel="stylesheet" href="css/components.css" />
+    <link rel="stylesheet" href="dashboard.css" />
+    <link rel="stylesheet" href="conta.css" />
+    <link rel="stylesheet" href="css/layout.css" />
+  </head>
+
+  <body class="pagina-conta">
+    <a class="pular-link" href="#conteudo">Pular para o conteúdo</a>
+
+    <div class="layout">
+      <div
+        id="shell"
+        data-pagina="conta"
+        data-titulo="Minha conta"
+        data-subtitulo="Gerencie sua segurança, privacidade e dados pessoais."
+        data-usuario="1"
+      ></div>
+
+      <main class="conteudo" id="conteudo">
+        <div id="alertaPagina" class="alerta alerta-erro" role="alert" hidden></div>
+        <div
+          id="statusPagina"
+          class="status-pagina"
+          role="status"
+          aria-live="polite"
+          hidden
+        ></div>
+
+        <section class="painel conta-secao" aria-labelledby="tituloResumo">
+          <header class="conta-cabecalho">
+            <div>
+              <h2 id="tituloResumo">Sua conta</h2>
+              <p>Informações de identificação e situação de segurança.</p>
+            </div>
+            <img
+              class="conta-mascote"
+              src="assets/mascote/leon-dica.svg"
+              alt=""
+              aria-hidden="true"
+              width="76"
+              height="90"
+            />
+          </header>
+
+          <dl class="conta-dados">
+            <div class="conta-dado">
+              <dt>Nome</dt>
+              <dd id="nomeConta">Carregando...</dd>
+            </div>
+            <div class="conta-dado">
+              <dt>E-mail</dt>
+              <dd id="emailConta">Carregando...</dd>
+            </div>
+            <div class="conta-dado">
+              <dt>Verificação de e-mail</dt>
+              <dd>
+                <span id="statusEmail" class="badge badge-neutro">Consultando</span>
+                <button
+                  type="button"
+                  id="btnReenviarConta"
+                  class="btn btn-secundario btn-pequeno"
+                  hidden
+                >
+                  Reenviar verificação
+                </button>
+              </dd>
+            </div>
+            <div class="conta-dado">
+              <dt>Autenticação em dois fatores</dt>
+              <dd>
+                <span id="status2fa" class="badge badge-neutro">Consultando</span>
+              </dd>
+            </div>
+            <div class="conta-dado">
+              <dt>Termos de uso</dt>
+              <dd id="statusTermos">Consultando...</dd>
+            </div>
+          </dl>
+        </section>
+
+        <section class="painel conta-secao" aria-labelledby="tituloDoisFatores">
+          <h2 id="tituloDoisFatores">Autenticação em dois fatores</h2>
+          <p class="conta-descricao">
+            Adicione uma camada extra de proteção. Além da senha, será pedido
+            um código gerado por um aplicativo autenticador sempre que você
+            entrar.
+          </p>
+
+          <div id="doisFatoresInativo" hidden>
+            <p class="conta-descricao" id="textoDoisFatoresInativo">
+              A autenticação em dois fatores está desativada.
+            </p>
+            <button
+              type="button"
+              id="btnConfigurar2fa"
+              class="btn btn-primario"
+            >
+              Configurar autenticação em dois fatores
+            </button>
+          </div>
+
+          <div id="doisFatoresConfigurando" class="conta-bloco" hidden>
+            <p class="conta-descricao">
+              No aplicativo autenticador (Google Authenticator, Authy, 1Password
+              ou similar), adicione uma conta e informe a chave abaixo. Depois,
+              digite o código de 6 dígitos gerado para concluir.
+            </p>
+
+            <div class="conta-chave">
+              <span class="conta-chave-rotulo">Chave manual</span>
+              <code id="chaveManual" aria-label="Chave manual do autenticador"></code>
+              <span class="campo-dica">
+                Conta: <span id="contaAutenticador"></span>
+              </span>
+            </div>
+
+            <form id="formAtivar2fa" class="conta-form" novalidate>
+              <p
+                id="mensagemAtivar2fa"
+                class="alerta alerta-erro"
+                role="alert"
+                hidden
+              ></p>
+
+              <div class="campo">
+                <label for="codigoAtivar2fa">Código de 6 dígitos</label>
+                <input
+                  type="text"
+                  id="codigoAtivar2fa"
+                  name="codigo"
+                  inputmode="numeric"
+                  autocomplete="one-time-code"
+                  maxlength="6"
+                  placeholder="123456"
+                  aria-describedby="erroCodigoAtivar2fa"
+                  required
+                />
+                <p class="campo-erro" id="erroCodigoAtivar2fa" hidden></p>
+              </div>
+
+              <div class="conta-botoes">
+                <button type="submit" id="btnAtivar2fa" class="btn btn-primario">
+                  Ativar 2FA
+                </button>
+                <button
+                  type="button"
+                  id="btnCancelarConfigurar2fa"
+                  class="btn btn-secundario"
+                >
+                  Cancelar
+                </button>
+              </div>
+            </form>
+          </div>
+
+          <div id="doisFatoresAtivo" hidden>
+            <p class="conta-descricao">
+              A autenticação em dois fatores está ativa. Para desativá-la,
+              confirme sua senha e informe um código do aplicativo autenticador
+              ou um código de recuperação.
+            </p>
+
+            <form id="formDesativar2fa" class="conta-form" novalidate>
+              <p
+                id="mensagemDesativar2fa"
+                class="alerta alerta-erro"
+                role="alert"
+                hidden
+              ></p>
+
+              <div class="campo">
+                <label for="senhaDesativar2fa">Senha atual</label>
+                <input
+                  type="password"
+                  id="senhaDesativar2fa"
+                  name="senha"
+                  autocomplete="current-password"
+                  maxlength="72"
+                  aria-describedby="erroSenhaDesativar2fa"
+                  required
+                />
+                <p class="campo-erro" id="erroSenhaDesativar2fa" hidden></p>
+              </div>
+
+              <div class="campo">
+                <label for="codigoDesativar2fa">Código de verificação</label>
+                <input
+                  type="text"
+                  id="codigoDesativar2fa"
+                  name="codigo"
+                  inputmode="text"
+                  autocomplete="one-time-code"
+                  maxlength="40"
+                  placeholder="123456 ou código de recuperação"
+                  aria-describedby="erroCodigoDesativar2fa"
+                  required
+                />
+                <p class="campo-erro" id="erroCodigoDesativar2fa" hidden></p>
+              </div>
+
+              <div class="conta-botoes">
+                <button type="submit" id="btnDesativar2fa" class="btn btn-perigo">
+                  Desativar 2FA
+                </button>
+              </div>
+              <p class="campo-dica">
+                Ao desativar, sua sessão atual será encerrada e você precisará
+                entrar novamente.
+              </p>
+            </form>
+          </div>
+
+          <div id="codigosRecuperacaoBox" class="conta-codigos-box" hidden>
+            <h3>Seus códigos de recuperação</h3>
+            <p class="alerta alerta-aviso">
+              Guarde estes códigos em local seguro. Cada um pode ser usado uma
+              única vez e eles não serão exibidos novamente.
+            </p>
+            <ul id="listaCodigosRecuperacao" class="conta-codigos"></ul>
+            <div class="conta-botoes">
+              <button
+                type="button"
+                id="btnCopiarCodigos"
+                class="btn btn-secundario"
+              >
+                Copiar códigos
+              </button>
+            </div>
+            <p
+              id="statusCodigos"
+              class="campo-dica"
+              role="status"
+              aria-live="polite"
+            ></p>
+          </div>
+        </section>
+
+        <section class="painel conta-secao" aria-labelledby="tituloPrivacidade">
+          <h2 id="tituloPrivacidade">Privacidade e seus dados</h2>
+          <p class="conta-descricao">
+            Você pode baixar uma cópia dos dados da sua conta ou excluí-la
+            definitivamente, conforme previsto na LGPD.
+          </p>
+
+          <div class="conta-bloco">
+            <h3>Baixar meus dados</h3>
+            <p class="conta-descricao">
+              A exportação inclui seus dados cadastrais e financeiros em
+              formato JSON. Senhas, segredo do 2FA e códigos de recuperação
+              nunca são incluídos. Por segurança, confirme sua senha atual
+              (e o código do autenticador, se o 2FA estiver ativo).
+            </p>
+            <form id="formExportarDados" class="conta-form" novalidate>
+              <div class="campo">
+                <label for="senhaExportacao">Senha atual</label>
+                <input
+                  type="password"
+                  id="senhaExportacao"
+                  name="senha"
+                  autocomplete="current-password"
+                  maxlength="72"
+                  aria-describedby="erroSenhaExportacao"
+                  required
+                />
+                <p class="campo-erro" id="erroSenhaExportacao" hidden></p>
+              </div>
+
+              <div class="campo" id="campoExportacaoCodigo" hidden>
+                <label for="codigoExportacao">Código do autenticador</label>
+                <input
+                  type="text"
+                  id="codigoExportacao"
+                  name="codigo"
+                  inputmode="text"
+                  autocomplete="one-time-code"
+                  maxlength="40"
+                  placeholder="123456 ou código de recuperação"
+                  aria-describedby="erroCodigoExportacao"
+                />
+                <p class="campo-erro" id="erroCodigoExportacao" hidden></p>
+              </div>
+
+              <button
+                type="submit"
+                id="btnExportarDados"
+                class="btn btn-secundario"
+              >
+                Baixar cópia dos meus dados
+              </button>
+            </form>
+            <p
+              id="statusExportacao"
+              class="campo-dica"
+              role="status"
+              aria-live="polite"
+            ></p>
+          </div>
+
+          <div class="conta-zona-perigo">
+            <h3>Excluir minha conta</h3>
+            <p class="conta-descricao">
+              Esta ação é permanente. Contas, movimentações, cartões,
+              investimentos, assinaturas, metas e todos os demais dados
+              vinculados à sua conta serão apagados e não poderão ser
+              recuperados.
+            </p>
+            <button
+              type="button"
+              id="btnAbrirExclusao"
+              class="btn btn-perigo"
+              aria-expanded="false"
+              aria-controls="formExcluirConta"
+            >
+              Quero excluir minha conta
+            </button>
+
+            <form id="formExcluirConta" class="conta-form" novalidate hidden>
+              <p
+                id="mensagemExclusao"
+                class="alerta alerta-erro"
+                role="alert"
+                hidden
+              ></p>
+
+              <div class="campo">
+                <label for="senhaExclusao">Senha atual</label>
+                <input
+                  type="password"
+                  id="senhaExclusao"
+                  name="senha"
+                  autocomplete="current-password"
+                  maxlength="72"
+                  aria-describedby="erroSenhaExclusao"
+                  required
+                />
+                <p class="campo-erro" id="erroSenhaExclusao" hidden></p>
+              </div>
+
+              <div class="campo" id="campoCodigoExclusao" hidden>
+                <label for="codigoExclusao">Código do autenticador</label>
+                <input
+                  type="text"
+                  id="codigoExclusao"
+                  name="codigo"
+                  inputmode="text"
+                  autocomplete="one-time-code"
+                  maxlength="40"
+                  placeholder="123456 ou código de recuperação"
+                  aria-describedby="erroCodigoExclusao"
+                />
+                <p class="campo-erro" id="erroCodigoExclusao" hidden></p>
+              </div>
+
+              <div class="campo">
+                <label for="confirmacaoExclusao">Confirmação</label>
+                <input
+                  type="text"
+                  id="confirmacaoExclusao"
+                  name="confirmacao"
+                  autocomplete="off"
+                  maxlength="10"
+                  placeholder="Digite EXCLUIR"
+                  aria-describedby="dicaConfirmacaoExclusao erroConfirmacaoExclusao"
+                  required
+                />
+                <p class="campo-dica" id="dicaConfirmacaoExclusao">
+                  Digite EXCLUIR em letras maiúsculas para confirmar.
+                </p>
+                <p class="campo-erro" id="erroConfirmacaoExclusao" hidden></p>
+              </div>
+
+              <div class="conta-botoes">
+                <button type="submit" id="btnExcluirConta" class="btn btn-perigo">
+                  Excluir conta permanentemente
+                </button>
+                <button
+                  type="button"
+                  id="btnCancelarExclusao"
+                  class="btn btn-secundario"
+                >
+                  Cancelar
+                </button>
+              </div>
+            </form>
+          </div>
+        </section>
+
+        <footer class="rodape">
+          <span>Leon$ · Finanças pessoais</span>
+          <span>Instinto e método para o seu dinheiro.</span>
+          <nav class="rodape-legais" aria-label="Documentos legais">
+            <a href="termos.html">Termos de Uso</a>
+            <a href="privacidade.html">Política de Privacidade</a>
+          </nav>
+        </footer>
+      </main>
+    </div>
+
+    <script src="js/api.js"></script>
+    <script src="js/shell.js"></script>
+    <script src="conta.js"></script>
+  </body>
+</html>

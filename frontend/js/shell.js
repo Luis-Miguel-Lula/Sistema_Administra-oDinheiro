@@ -25,6 +25,7 @@
     { id: "noticias", href: "noticias.html", rotulo: "Notícias do Mercado", icone: "noticias" },
     { id: "relatorios", href: "relatorios.html", rotulo: "Relatórios", icone: "relatorios" },
     { id: "metas", href: "metas.html", rotulo: "Metas financeiras", icone: "metas" },
+    { id: "conta", href: "conta.html", rotulo: "Minha conta", icone: "conta" },
   ];
 
   const ICONES = {
@@ -38,6 +39,7 @@
     relatorios: '<path d="M4 20V5"/><path d="M4 20h16"/><path d="M8.5 16.5V12"/><path d="M13 16.5V8"/><path d="M17.5 16.5v-6"/>',
     metas: '<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1.2" fill="currentColor" stroke="none"/>',
     sair: '<path d="M10 5H6a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h4"/><path d="M15 8l4 4-4 4"/><path d="M19 12H9"/>',
+    conta: '<circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.5-7 8-7s8 3 8 7"/>',
     menu: '<path d="M4 7h16"/><path d="M4 12h16"/><path d="M4 17h16"/>',
   };
 
@@ -281,6 +283,26 @@
           typeof raiz.location.replace === "function"
         ) {
           raiz.location.replace("/aceitar-termos.html");
+        }
+        return;
+      }
+
+      if (
+        dados &&
+        dados.verificacaoEmail &&
+        dados.verificacaoEmail.pendente
+      ) {
+        const caminho =
+          raiz.location && typeof raiz.location.pathname === "string"
+            ? raiz.location.pathname
+            : "";
+
+        if (
+          !caminho.endsWith("/verificar-email.html") &&
+          raiz.location &&
+          typeof raiz.location.replace === "function"
+        ) {
+          raiz.location.replace("/verificar-email.html");
         }
         return;
       }

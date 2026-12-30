@@ -36,7 +36,7 @@ const {
 
 const RAIZ = path.join(__dirname, "..");
 const JWT_SECRET = process.env.JWT_SECRET;
-const SENHA_HASH = bcrypt.hashSync("SenhaSegura123", 4);
+const SENHA_HASH = bcrypt.hashSync("Cacau-Forte-4821", 4);
 
 function gerarImpressao(senhaHash, segredo = JWT_SECRET) {
   return crypto
@@ -57,6 +57,7 @@ function gerarTokenSessao({
     {
       id_usuario: idUsuario,
       imp: gerarImpressao(senhaHash, segredo),
+      finalidade: "sessao",
       ...payloadExtra,
     },
     segredo,
@@ -365,6 +366,45 @@ test("verificarSessao invalida sessão após troca de senha e para usuário inat
   }
 });
 
+test("verificarSessao rejeita desafio 2FA e token sem finalidade de sessão", async () => {
+  const restaurador = instalarPoolFalso();
+
+  try {
+    const desafio2fa = jwt.sign(
+      {
+        id_usuario: 1,
+        imp: gerarImpressao(SENHA_HASH),
+        versao: 0,
+        finalidade: "2fa",
+      },
+      JWT_SECRET,
+      { algorithm: "HS256", expiresIn: "5m" },
+    );
+    const semFinalidade = jwt.sign(
+      {
+        id_usuario: 1,
+        imp: gerarImpressao(SENHA_HASH),
+        versao: 0,
+      },
+      JWT_SECRET,
+      { algorithm: "HS256", expiresIn: "1h" },
+    );
+
+    for (const [rotulo, token] of [
+      ["desafio de 2FA", desafio2fa],
+      ["token sem finalidade", semFinalidade],
+    ]) {
+      const resultado = await executarVerificarSessao(token);
+      assert.equal(resultado.res.statusCode, 401, rotulo);
+      assert.equal(resultado.chamouNext, false, rotulo);
+    }
+
+    assert.equal(restaurador.chamadas.length, 0);
+  } finally {
+    restaurador.restaurar();
+  }
+});
+
 test("verificarSessao rejeita payload sem id_usuario ou impressão válidos", async () => {
   const restaurador = instalarPoolFalso();
 
@@ -566,7 +606,7 @@ test("login define cookie de sessão HttpOnly/SameSite=Strict e não expõe hash
   const originalNodeEnv = process.env.NODE_ENV;
   process.env.NODE_ENV = "test";
 
-  const hash = bcrypt.hashSync("SenhaSegura123", 4);
+  const hash = bcrypt.hashSync("Cacau-Forte-4821", 4);
   const restaurador = instalarPoolFalso({
     aoExecutar: async (sql) => {
       if (/FROM usuarios\s+WHERE email = \?/i.test(String(sql))) {
@@ -593,7 +633,7 @@ test("login define cookie de sessão HttpOnly/SameSite=Strict e não expõe hash
         headers: { "Content-Type": "application/json", Origin: url },
         body: JSON.stringify({
           email: "maria@exemplo.com",
-          senha: "SenhaSegura123",
+          senha: "Cacau-Forte-4821",
         }),
       });
 
@@ -648,7 +688,7 @@ test("cadastro exige aceite explícito dos termos antes de acessar o banco", asy
         body: JSON.stringify({
           nome: "Maria Silva",
           email: "maria@exemplo.com",
-          senha: "SenhaSegura123",
+          senha: "Cacau-Forte-4821",
         }),
       });
 
@@ -689,6 +729,11 @@ test("cadastro com aceite registra a versão dos termos no banco e cria sessão"
         return [{ affectedRows: 1 }];
       }
 
+      if (/INSERT INTO tokens_verificacao_email/i.test(texto)) {
+        operacoes.push({ sql: texto, params });
+        return [{ affectedRows: 1 }];
+      }
+
       throw new Error("SQL inesperado no cadastro");
     },
   };
@@ -705,7 +750,7 @@ test("cadastro com aceite registra a versão dos termos no banco e cria sessão"
         body: JSON.stringify({
           nome: "Maria Silva",
           email: "Maria@Exemplo.com",
-          senha: "SenhaSegura123",
+          senha: "Cacau-Forte-4821",
           aceiteTermos: true,
         }),
       });
@@ -729,7 +774,7 @@ test("cadastro com aceite registra a versão dos termos no banco e cria sessão"
         VERSAO_TERMOS,
       ]);
       assert.match(insertUsuario.params[2], /^\$2[aby]\$12\$/);
-      assert.notEqual(insertUsuario.params[2], "SenhaSegura123");
+      assert.notEqual(insertUsuario.params[2], "Cacau-Forte-4821");
 
       const cookieSessao = resposta.headers
         .getSetCookie()
@@ -842,7 +887,7 @@ test("usuario logado aceita termos pendentes e logout revoga a sessão no banco"
 });
 
 test("login responde igual para e-mail inexistente e senha errada e usa erro genérico em falha interna", async () => {
-  const hash = bcrypt.hashSync("SenhaSegura123", 4);
+  const hash = bcrypt.hashSync("Cacau-Forte-4821", 4);
   let modo = "inexistente";
 
   const restaurador = instalarPoolFalso({
@@ -893,7 +938,7 @@ test("login responde igual para e-mail inexistente e senha errada e usa erro gen
 
       modo = "falha";
       const falha = await semLogsDeErro(() =>
-        tentar("maria@exemplo.com", "SenhaSegura123"),
+        tentar("maria@exemplo.com", "Cacau-Forte-4821"),
       );
       assert.equal(falha.status, 500);
       assert.doesNotMatch(JSON.stringify(falha.body), /SEGREDO_BANCO_LOGIN/);
@@ -918,7 +963,7 @@ test("redefinir senha valida token e senha antes de acessar o banco", async () =
 
       const tokenInvalido = await postar({
         token: "abc",
-        senha: "SenhaSegura123",
+        senha: "Cacau-Forte-4821",
       });
       assert.equal(tokenInvalido.status, 400);
 
@@ -930,7 +975,7 @@ test("redefinir senha valida token e senha antes de acessar o banco", async () =
 
       const tiposInvalidos = await postar({
         token: ["a".repeat(64)],
-        senha: "SenhaSegura123",
+        senha: "Cacau-Forte-4821",
       });
       assert.equal(tiposInvalidos.status, 400);
 
@@ -1661,13 +1706,19 @@ test("DB_SSL habilita TLS validando certificado e aceita CA própria", () => {
   }
 });
 
-test("validação de senha respeita o limite de 72 bytes UTF-8 do bcrypt", async () => {
-  assert.equal(senhaValida("a".repeat(8)), true);
-  assert.equal(senhaValida("a".repeat(72)), true);
-  assert.equal(senhaValida("a".repeat(73)), false);
-  assert.equal(senhaValida("a".repeat(7)), false);
-  assert.equal(senhaValida("é".repeat(36)), true);
-  assert.equal(senhaValida("é".repeat(37)), false);
+test("validação de senha aplica política forte e respeita o limite de 72 bytes UTF-8 do bcrypt", async () => {
+  assert.equal(senhaValida("Cacau-Forte-4821"), true);
+  assert.equal(senhaValida("a".repeat(12)), false);
+  assert.equal(senhaValida("a".repeat(12) + "1"), true);
+  assert.equal(senhaValida("a".repeat(72) + "1"), false);
+  assert.equal(senhaValida("a".repeat(11) + "1"), true);
+  assert.equal(senhaValida("a".repeat(10) + "1"), false);
+  assert.equal(senhaValida("123456789012"), false);
+  assert.equal(senhaValida("Abcdefghijkl"), false);
+  assert.equal(senhaValida("Senha1234567"), false);
+  assert.equal(senhaValida("é".repeat(35) + "1"), true);
+  assert.equal(senhaValida("é".repeat(35) + "12"), true);
+  assert.equal(senhaValida("é".repeat(36) + "1"), false);
   assert.equal(senhaDentroDoLimite("é".repeat(36)), true);
   assert.equal(senhaDentroDoLimite("é".repeat(37)), false);
 
@@ -1741,11 +1792,137 @@ test("hash fictício de login é um bcrypt válido de custo 12", () => {
   assert.equal(bcrypt.getRounds(hash), 12);
 });
 
+test("exportação LGPD exige senha, usa verificarSessao e colunas explícitas", async () => {
+  const consultasExportacao = [];
+
+  const usuarioExportacao = {
+    id_usuario: 42,
+    nome: "Maria",
+    email: "maria@exemplo.com",
+    data_cadastro: "2026-01-01 10:00:00",
+    status: "ativo",
+    termos_aceitos_em: "2026-12-29 12:00:00",
+    termos_versao: VERSAO_TERMOS,
+    email_verificado_em: "2026-12-29 12:00:00",
+    totp_ativo: 0,
+    senha_hash: SENHA_HASH,
+    totp_segredo: null,
+    totp_codigos_recuperacao: null,
+    totp_ultimo_passo: null,
+  };
+
+  const restaurador = instalarPoolFalso({
+    aoExecutar: async (sql) => {
+      const texto = String(sql);
+
+      if (
+        /FROM usuarios\s+WHERE id_usuario = \? AND status = 'ativo'/i.test(
+          texto,
+        )
+      ) {
+        return [[usuarioExportacao]];
+      }
+
+      if (/FROM `contas`/i.test(texto)) {
+        consultasExportacao.push(texto);
+        return [
+          [
+            {
+              id_conta: 1,
+              id_usuario: 42,
+              nome: "Conta principal",
+              senha_hash: "nao-deve-sair",
+              totp_segredo: "nao-deve-sair",
+            },
+          ],
+        ];
+      }
+
+      if (/FROM `[a-z_]+` WHERE id_usuario = \?/i.test(texto)) {
+        consultasExportacao.push(texto);
+        return [[]];
+      }
+
+      if (/FROM historico_metas/i.test(texto)) {
+        return [[]];
+      }
+
+      throw new Error(`SQL inesperado na exportação: ${texto}`);
+    },
+  });
+
+  try {
+    await comApp(async (url) => {
+      const token = gerarTokenSessao({ idUsuario: 42 });
+
+      const semSenha = await fetch(`${url}/api/auth/exportar`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Origin: url,
+          Cookie: `sessao=${token}`,
+        },
+        body: JSON.stringify({}),
+      });
+      assert.equal(semSenha.status, 400);
+      assert.equal(consultasExportacao.length, 0);
+
+      const senhaErrada = await fetch(`${url}/api/auth/exportar`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Origin: url,
+          Cookie: `sessao=${token}`,
+        },
+        body: JSON.stringify({ senha: "Senha-Errada-999" }),
+      });
+      assert.equal(senhaErrada.status, 401);
+      assert.equal(consultasExportacao.length, 0);
+
+      const getAntigo = await fetch(`${url}/api/auth/exportar`, {
+        headers: { Cookie: `sessao=${token}` },
+      });
+      assert.equal(getAntigo.status, 404);
+
+      const resposta = await fetch(`${url}/api/auth/exportar`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Origin: url,
+          Cookie: `sessao=${token}`,
+        },
+        body: JSON.stringify({ senha: "Cacau-Forte-4821" }),
+      });
+
+      assert.equal(resposta.status, 200);
+      assert.match(resposta.headers.get("cache-control") || "", /no-store/i);
+
+      const corpo = await resposta.json();
+      assert.equal(corpo.usuario.id_usuario, 42);
+      assert.equal(corpo.dados.contas[0].nome, "Conta principal");
+      const serializado = JSON.stringify(corpo);
+      assert.doesNotMatch(serializado, /senha_hash|totp_segredo/);
+      assert.doesNotMatch(serializado, /nao-deve-sair/);
+
+      assert.ok(consultasExportacao.length >= 15);
+      for (const consulta of consultasExportacao) {
+        assert.doesNotMatch(consulta, /SELECT\s+\*/i);
+        assert.doesNotMatch(
+          consulta,
+          /senha_hash|totp_segredo|totp_codigos_recuperacao/,
+        );
+      }
+    });
+  } finally {
+    restaurador.restaurar();
+  }
+});
+
 test("cookie de sessão recebe Secure em produção", async () => {
   const originalNodeEnv = process.env.NODE_ENV;
   process.env.NODE_ENV = "production";
 
-  const hash = bcrypt.hashSync("SenhaSegura123", 4);
+  const hash = bcrypt.hashSync("Cacau-Forte-4821", 4);
   const restaurador = instalarPoolFalso({
     aoExecutar: async (sql) => {
       if (/FROM usuarios\s+WHERE email = \?/i.test(String(sql))) {
@@ -1772,7 +1949,7 @@ test("cookie de sessão recebe Secure em produção", async () => {
         headers: { "Content-Type": "application/json", Origin: url },
         body: JSON.stringify({
           email: "maria@exemplo.com",
-          senha: "SenhaSegura123",
+          senha: "Cacau-Forte-4821",
         }),
       });
 

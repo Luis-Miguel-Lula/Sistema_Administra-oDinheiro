@@ -47,9 +47,11 @@ const PALAVRAS_CHAVE_SENSIVEIS =
 
 const VARIAVEIS_SEGREDAS = [
   "JWT_SECRET",
+  "TOTP_ENCRYPTION_KEY",
   "DB_PASSWORD",
   "RESEND_API_KEY",
   "NEWSDATA_API_KEY",
+  "ALERT_WEBHOOK_URL",
   "MYSQL_ROOT_PASSWORD",
   "MYSQLPASSWORD",
   "MYSQL_PASSWORD",
@@ -58,17 +60,18 @@ const VARIAVEIS_SEGREDAS = [
 ];
 
 const PADRAO_NOME_SEGREDO =
-  /(?:SECRET|PASSWORD|PASSWD|TOKEN|API_KEY|APIKEY|PRIVATE_KEY|DATABASE_URL|DB_URL|CREDENTIAL)/i;
+  /(?:SECRET|PASSWORD|PASSWD|TOKEN|API_KEY|APIKEY|PRIVATE_KEY|DATABASE_URL|DB_URL|CREDENTIAL|WEBHOOK_URL|(?:^|_)KEY(?:_|$))/i;
 
 let totalEventos = 0;
 
 function registrarEvento(req, evento, detalhe) {
   totalEventos += 1;
 
-  const rota = String((req && req.path) || "/")
-    .replace(/[\r\n\t]/g, "")
-    .slice(0, 160);
-  const sufixo = detalhe ? ` detalhe=${String(detalhe).slice(0, 120)}` : "";
+  const limparCampo = (valor, limite) =>
+    redigirSegredos(String(valor).replace(/[\r\n\t]+/g, " ")).slice(0, limite);
+
+  const rota = limparCampo((req && req.path) || "/", 160);
+  const sufixo = detalhe ? ` detalhe=${limparCampo(detalhe, 120)}` : "";
 
   console.warn(
     `[agente-seguranca] evento=${evento} metodo=${req && req.method ? req.method : "?"} rota=${rota}${sufixo}`,

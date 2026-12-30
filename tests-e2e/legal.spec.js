@@ -53,7 +53,12 @@ test("landing e telas de autenticação linkam Termos e Privacidade", async ({
     page.locator('.landing-rodape-nav a[href="privacidade.html"]'),
   ).toBeVisible();
 
-  for (const rota of ["/entrar.html", "/recuperar-senha.html", "/redefinir-senha.html"]) {
+  for (const rota of [
+    "/entrar.html",
+    "/recuperar-senha.html",
+    "/redefinir-senha.html",
+    "/verificar-email.html",
+  ]) {
     await page.goto(`${servidor.url}${rota}`);
     await expect(page.locator('.auth-rodape a[href="termos.html"]')).toBeVisible();
     await expect(

@@ -8,6 +8,7 @@ const {
   textoOpcional,
   numeroOuTextoNumerico,
 } = require("../utils/validacao");
+const { registrarErro, registrarInfo, registrarAviso } = require("../utils/logger");
 
 const router = express.Router();
 
@@ -440,7 +441,7 @@ router.get("/", async (req, res) => {
 
     res.json(resultado);
   } catch (erro) {
-    console.error(erro);
+    registrarErro("investimentos", erro);
 
     res.status(500).json({
       erro: "Não foi possível carregar os investimentos.",
@@ -503,7 +504,7 @@ router.post("/", async (req, res) => {
       id_investimento: resultado.insertId,
     });
   } catch (erro) {
-    console.error(erro);
+    registrarErro("investimentos", erro);
 
     res.status(500).json({
       erro: "Erro ao cadastrar investimento.",
@@ -575,7 +576,7 @@ router.put("/:id", async (req, res) => {
       mensagem: "Investimento atualizado com sucesso!",
     });
   } catch (erro) {
-    console.error(erro);
+    registrarErro("investimentos", erro);
 
     res.status(500).json({
       erro: "Erro ao atualizar investimento.",
@@ -616,7 +617,7 @@ router.patch("/:id/encerrar", async (req, res) => {
       mensagem: "Investimento encerrado com sucesso!",
     });
   } catch (erro) {
-    console.error(erro);
+    registrarErro("investimentos", erro);
 
     res.status(500).json({
       erro: "Erro ao encerrar investimento.",
@@ -666,7 +667,7 @@ router.get("/:id/movimentacoes", async (req, res) => {
 
     res.json(movimentacoes);
   } catch (erro) {
-    console.error(erro);
+    registrarErro("investimentos", erro);
 
     res.status(500).json({
       erro: "Erro ao carregar movimentações do investimento.",
@@ -939,7 +940,7 @@ router.post("/:id/movimentacoes", async (req, res) => {
       });
     }
 
-    console.error("Erro ao registrar movimentação:", erro);
+    registrarErro("Erro ao registrar movimentação:", erro);
 
     return res.status(500).json({
       erro: "Erro ao registrar movimentação.",

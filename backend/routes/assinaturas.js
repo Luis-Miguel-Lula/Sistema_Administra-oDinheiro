@@ -8,6 +8,7 @@ const {
   textoOpcional,
   numeroOuTextoNumerico,
 } = require("../utils/validacao");
+const { registrarErro, registrarInfo, registrarAviso } = require("../utils/logger");
 
 const router = express.Router();
 
@@ -234,7 +235,7 @@ router.get("/", async (req, res) => {
 
     return res.json(assinaturas);
   } catch (erro) {
-    console.error("Erro ao listar assinaturas:", erro);
+    registrarErro("Erro ao listar assinaturas:", erro);
 
     return res.status(500).json({
       mensagem: "Erro ao carregar as assinaturas.",
@@ -303,7 +304,7 @@ router.post("/", async (req, res) => {
       });
     }
 
-    console.error("Erro ao cadastrar assinatura:", erro);
+    registrarErro("Erro ao cadastrar assinatura:", erro);
 
     return res.status(500).json({
       mensagem: "Erro ao cadastrar a assinatura.",
@@ -439,7 +440,7 @@ router.put("/:id", async (req, res) => {
       });
     }
 
-    console.error("Erro ao editar assinatura:", erro);
+    registrarErro("Erro ao editar assinatura:", erro);
 
     return res.status(500).json({
       mensagem: "Erro ao editar a assinatura.",
@@ -558,7 +559,7 @@ router.patch("/:id/status", async (req, res) => {
       });
     }
 
-    console.error("Erro ao alterar status da assinatura:", erro);
+    registrarErro("Erro ao alterar status da assinatura:", erro);
 
     return res.status(500).json({
       mensagem: "Erro ao alterar a assinatura.",
@@ -606,7 +607,7 @@ router.get("/:id/cobrancas", async (req, res) => {
 
     return res.json(cobrancas);
   } catch (erro) {
-    console.error("Erro ao listar cobranças:", erro);
+    registrarErro("Erro ao listar cobranças:", erro);
 
     return res.status(500).json({
       mensagem: "Erro ao carregar o histórico de cobranças.",

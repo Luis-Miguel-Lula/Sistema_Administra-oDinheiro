@@ -307,6 +307,17 @@
   cursor: pointer;
 }
 
+.auth-etapa {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.auth-voltar-login {
+  align-self: center;
+  margin-top: 4px;
+}
+
 .auth-troca {
   margin-top: 16px;
   padding-top: 14px;

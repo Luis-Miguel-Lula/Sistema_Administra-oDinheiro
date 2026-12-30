@@ -1,5 +1,6 @@
 const { pool } = require("../database");
 const { ErroValidacao } = require("../utils/erros");
+const { registrarErro, registrarInfo, registrarAviso } = require("../utils/logger");
 
 let processadorEmExecucao = false;
 let intervaloProcessador = null;
@@ -443,7 +444,7 @@ async function processarUmaAssinatura(idAssinatura) {
 
     await conexao.commit();
 
-    console.log(`Assinatura ${assinatura.id_assinatura}: cobrança gerada.`);
+    registrarInfo(`Assinatura ${assinatura.id_assinatura}: cobrança gerada.`);
   } catch (erro) {
     try {
       await conexao.rollback();
@@ -451,10 +452,7 @@ async function processarUmaAssinatura(idAssinatura) {
       // Mantém o erro original.
     }
 
-    console.error(
-      `Erro ao processar assinatura ${idAssinatura}:`,
-      erro && erro.message,
-    );
+    registrarErro(`processar-assinatura ${idAssinatura}`, erro);
 
     const mensagemSegura =
       erro instanceof ErroValidacao
@@ -483,9 +481,9 @@ async function processarUmaAssinatura(idAssinatura) {
           ],
         );
       } catch (erroRegistro) {
-        console.error(
-          `Não foi possível registrar a falha da assinatura ${idAssinatura}:`,
-          erroRegistro.message,
+        registrarErro(
+          `registrar-falha-assinatura ${idAssinatura}`,
+          erroRegistro,
         );
       }
     }
@@ -526,7 +524,7 @@ function processarAssinaturas() {
         await processarUmaAssinatura(assinatura.id_assinatura);
       }
     } catch (erro) {
-      console.error("Erro no processamento automático:", erro.message);
+      registrarErro("processamento-automatico-assinaturas", erro);
     } finally {
       processadorEmExecucao = false;
       promessaProcessamento = null;
@@ -546,7 +544,7 @@ function iniciarProcessadorAssinaturas() {
   }
 
   processamentoPausado = false;
-  console.log("Processador automático de assinaturas iniciado.");
+  registrarInfo("Processador automático de assinaturas iniciado.");
 
   processarAssinaturas();
 

@@ -348,3 +348,105 @@ test("requisicao em 401 nao recarrega a pagina quando ja esta em /entrar.html", 
     globalThis.window = windowOriginal;
   }
 });
+
+test("requisicao em 403 de e-mail nao verificado redireciona para /verificar-email.html", async () => {
+  const fetchOriginal = globalThis.fetch;
+  const windowOriginal = globalThis.window;
+  const redirecionamentos = [];
+
+  globalThis.window = {
+    location: {
+      pathname: "/dashboard.html",
+      replace(destino) {
+        redirecionamentos.push(destino);
+      },
+    },
+  };
+
+  globalThis.fetch = async () => ({
+    status: 403,
+    ok: false,
+    headers: new Headers({ "content-type": "application/json" }),
+    async json() {
+      return {
+        erro: "Confirme seu e-mail para continuar.",
+        codigo: "EMAIL_NAO_VERIFICADO",
+      };
+    },
+  });
+
+  try {
+    await assert.rejects(
+      () => requisicao("/api/contas"),
+      (erro) =>
+        erro instanceof ErroApi &&
+        erro.status === 403 &&
+        erro.dados.codigo === "EMAIL_NAO_VERIFICADO",
+    );
+    assert.deepEqual(redirecionamentos, ["/verificar-email.html"]);
+
+    globalThis.window.location.pathname = "/verificar-email.html";
+    await assert.rejects(
+      () => requisicao("/api/contas"),
+      (erro) => erro instanceof ErroApi && erro.status === 403,
+    );
+    assert.deepEqual(
+      redirecionamentos,
+      ["/verificar-email.html"],
+      "não deve redirecionar em loop na própria tela de verificação",
+    );
+  } finally {
+    globalThis.fetch = fetchOriginal;
+    globalThis.window = windowOriginal;
+  }
+});
+
+test("requisicao em 401 nas rotas de reautenticacao nao redireciona para login", async () => {
+  const fetchOriginal = globalThis.fetch;
+  const windowOriginal = globalThis.window;
+  const redirecionamentos = [];
+
+  globalThis.window = {
+    location: {
+      pathname: "/conta.html",
+      replace(destino) {
+        redirecionamentos.push(destino);
+      },
+    },
+  };
+
+  globalThis.fetch = async () => ({
+    status: 401,
+    ok: false,
+    headers: new Headers({ "content-type": "application/json" }),
+    async json() {
+      return { erro: "Senha incorreta." };
+    },
+  });
+
+  try {
+    for (const [caminho, opcoes] of [
+      ["/api/auth/2fa/desativar", { method: "POST", body: {} }],
+      ["/api/auth/conta", { method: "DELETE", body: {} }],
+      ["/api/auth/exportar", { method: "POST", body: {} }],
+    ]) {
+      await assert.rejects(
+        () => requisicao(caminho, opcoes),
+        (erro) =>
+          erro instanceof ErroApi &&
+          erro.status === 401 &&
+          erro.mensagem === "Senha incorreta.",
+      );
+    }
+    assert.deepEqual(redirecionamentos, []);
+
+    await assert.rejects(
+      () => requisicao("/api/contas"),
+      (erro) => erro instanceof ErroApi && erro.status === 401,
+    );
+    assert.deepEqual(redirecionamentos, ["/entrar.html"]);
+  } finally {
+    globalThis.fetch = fetchOriginal;
+    globalThis.window = windowOriginal;
+  }
+});

@@ -1,6 +1,11 @@
 const express = require("express");
 const { verificarSessao } = require("./auth");
 const { criarLimitador } = require("../middleware/rate-limit");
+const {
+  buscarImagemSegura,
+  validarUrlImagem,
+} = require("../services/proxy-imagem");
+const { registrarErro } = require("../utils/logger");
 
 const router = express.Router();
 
@@ -8,6 +13,12 @@ const limiteNoticias = criarLimitador({
   max: 20,
   janelaMs: 5 * 60 * 1000,
   mensagem: "Muitas consultas de notícias. Aguarde alguns minutos.",
+});
+
+const limiteImagens = criarLimitador({
+  max: 120,
+  janelaMs: 5 * 60 * 1000,
+  mensagem: "Muitas imagens solicitadas. Aguarde alguns minutos.",
 });
 
 // Palavras e expressões que identificam notícias financeiras
@@ -109,12 +120,35 @@ function tituloFinanceiro(titulo) {
   });
 }
 
+// Proxy autenticado de imagens das notícias: evita que o navegador conecte
+// diretamente a servidores de terceiros e bloqueia SSRF/URLs internas.
+router.get("/imagem", verificarSessao, limiteImagens, async (req, res) => {
+  const url = validarUrlImagem(req.query && req.query.url);
+
+  if (!url) {
+    return res.status(400).json({ erro: "URL de imagem inválida." });
+  }
+
+  try {
+    const imagem = await buscarImagemSegura(url.href);
+
+    res.setHeader("Content-Type", imagem.contentType);
+    res.setHeader("Content-Length", String(imagem.buffer.length));
+    res.setHeader("X-Content-Type-Options", "nosniff");
+    res.setHeader("Cache-Control", "private, max-age=1800");
+    return res.send(imagem.buffer);
+  } catch (erro) {
+    registrarErro("noticias-imagem", "Falha ao carregar imagem de notícia.");
+    return res.status(502).json({ erro: "Imagem indisponível." });
+  }
+});
+
 router.get("/", verificarSessao, limiteNoticias, async (req, res) => {
   try {
     const apiKey = process.env.NEWSDATA_API_KEY;
 
     if (!apiKey) {
-      console.error("NEWSDATA_API_KEY não configurada.");
+      registrarErro("noticias", "NEWSDATA_API_KEY não configurada.");
 
       return res.status(503).json({
         erro: "As notícias financeiras estão indisponíveis no momento.",
@@ -143,7 +177,7 @@ router.get("/", verificarSessao, limiteNoticias, async (req, res) => {
     try {
       dados = await resposta.json();
     } catch (erro) {
-      console.error("Resposta inválida da NewsData.io.");
+      registrarErro("noticias", "Resposta inválida da NewsData.io.");
 
       return res.status(502).json({
         erro: "Não foi possível consultar as notícias financeiras.",
@@ -156,9 +190,9 @@ router.get("/", verificarSessao, limiteNoticias, async (req, res) => {
       typeof dados !== "object" ||
       dados.status !== "success"
     ) {
-      console.error(
-        "Erro NewsData.io:",
-        dados && typeof dados === "object" ? dados.status : "resposta inválida",
+      registrarErro(
+        "noticias",
+        `NewsData.io respondeu status=${dados && typeof dados === "object" ? String(dados.status || "invalido").slice(0, 40) : "invalido"}`,
       );
 
       return res.status(502).json({
@@ -191,6 +225,9 @@ router.get("/", verificarSessao, limiteNoticias, async (req, res) => {
             ? noticia.source
             : {};
 
+        const imagem =
+          urlHttpSegura(media.image_url) || urlHttpSegura(noticia.image_url);
+
         return {
           titulo: String(noticia.title || "Sem título").slice(0, 200),
 
@@ -202,8 +239,11 @@ router.get("/", verificarSessao, limiteNoticias, async (req, res) => {
 
           link: urlHttpSegura(noticia.url) || "",
 
-          imagem:
-            urlHttpSegura(media.image_url) || urlHttpSegura(noticia.image_url),
+          imagem,
+
+          imagemProxy: imagem
+            ? `/api/noticias/imagem?url=${encodeURIComponent(imagem)}`
+            : null,
 
           fonte: String(fonte.name || "Fonte não identificada").slice(0, 100),
 
@@ -222,7 +262,7 @@ router.get("/", verificarSessao, limiteNoticias, async (req, res) => {
         "Conteúdo informativo. Não constitui recomendação de investimento.",
     });
   } catch (erro) {
-    console.error("Erro ao buscar notícias:", erro && erro.message);
+    registrarErro("noticias", erro);
 
     return res.status(502).json({
       erro: "Não foi possível consultar as notícias financeiras.",

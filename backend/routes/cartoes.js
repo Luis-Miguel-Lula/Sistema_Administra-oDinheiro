@@ -6,6 +6,7 @@ const {
   numeroOuTextoNumerico,
   inteiroEntre,
 } = require("../utils/validacao");
+const { registrarErro, registrarInfo, registrarAviso } = require("../utils/logger");
 
 const router = express.Router();
 
@@ -72,7 +73,7 @@ router.get("/", async (req, res) => {
 
     return res.json(resultado);
   } catch (erro) {
-    console.error("Erro ao listar cartões:", erro);
+    registrarErro("Erro ao listar cartões:", erro);
     return res.status(500).json({
       mensagem: "Erro ao carregar os cartões.",
     });
@@ -199,7 +200,7 @@ router.post("/", async (req, res) => {
       id_cartao: resultado.insertId,
     });
   } catch (erro) {
-    console.error("Erro ao cadastrar cartão:", erro);
+    registrarErro("Erro ao cadastrar cartão:", erro);
     return res.status(500).json({
       mensagem: "Erro ao cadastrar o cartão.",
     });
@@ -255,7 +256,7 @@ router.put("/:id", async (req, res) => {
       mensagem: "Cartão atualizado com sucesso!",
     });
   } catch (erro) {
-    console.error("Erro ao editar cartão:", erro);
+    registrarErro("Erro ao editar cartão:", erro);
     return res.status(500).json({
       mensagem: "Erro ao atualizar o cartão.",
     });
@@ -292,7 +293,7 @@ router.patch("/:id/desativar", async (req, res) => {
       mensagem: "Cartão desativado com sucesso!",
     });
   } catch (erro) {
-    console.error("Erro ao desativar cartão:", erro);
+    registrarErro("Erro ao desativar cartão:", erro);
     return res.status(500).json({
       mensagem: "Erro ao desativar o cartão.",
     });

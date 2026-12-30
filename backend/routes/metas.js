@@ -6,6 +6,7 @@ const {
   numeroOuTextoNumerico,
   textoOpcional,
 } = require("../utils/validacao");
+const { registrarErro, registrarInfo, registrarAviso } = require("../utils/logger");
 
 const router = express.Router();
 
@@ -108,7 +109,7 @@ router.get("/", async (req, res) => {
 
     return res.json(metas);
   } catch (erro) {
-    console.error("Erro ao listar metas:", erro);
+    registrarErro("Erro ao listar metas:", erro);
 
     return res.status(500).json({
       erro: "Não foi possível listar as metas.",
@@ -223,7 +224,7 @@ router.post("/", async (req, res) => {
       status: status,
     });
   } catch (erro) {
-    console.error("Erro ao cadastrar meta:", erro);
+    registrarErro("Erro ao cadastrar meta:", erro);
 
     return res.status(500).json({
       erro: "Não foi possível cadastrar a meta.",
@@ -346,7 +347,7 @@ router.put("/:id", async (req, res) => {
       status: novoStatus,
     });
   } catch (erro) {
-    console.error("Erro ao editar meta:", erro);
+    registrarErro("Erro ao editar meta:", erro);
 
     return res.status(500).json({
       erro: "Não foi possível editar a meta.",
@@ -483,7 +484,7 @@ router.patch("/:id/adicionar", async (req, res) => {
       await conexao.rollback();
     }
 
-    console.error("Erro ao adicionar valor à meta:", erro);
+    registrarErro("Erro ao adicionar valor à meta:", erro);
 
     return res.status(500).json({
       erro: "Não foi possível adicionar o valor à meta.",
@@ -544,7 +545,7 @@ router.get("/:id/historico", async (req, res) => {
       historico: historico,
     });
   } catch (erro) {
-    console.error("Erro ao consultar histórico:", erro);
+    registrarErro("Erro ao consultar histórico:", erro);
 
     return res.status(500).json({
       erro: "Não foi possível consultar o histórico.",
@@ -587,7 +588,7 @@ router.patch("/:id/cancelar", async (req, res) => {
       mensagem: "Meta cancelada com sucesso.",
     });
   } catch (erro) {
-    console.error("Erro ao cancelar meta:", erro);
+    registrarErro("Erro ao cancelar meta:", erro);
 
     return res.status(500).json({
       erro: "Não foi possível cancelar a meta.",
@@ -626,7 +627,7 @@ router.delete("/:id", async (req, res) => {
       mensagem: "Meta excluída com sucesso.",
     });
   } catch (erro) {
-    console.error("Erro ao excluir meta:", erro);
+    registrarErro("Erro ao excluir meta:", erro);
 
     return res.status(500).json({
       erro: "Não foi possível excluir a meta.",

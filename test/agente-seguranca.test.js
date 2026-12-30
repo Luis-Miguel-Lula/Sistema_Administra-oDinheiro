@@ -125,6 +125,36 @@ test("agente redige campos sensíveis e valores de segredos em respostas JSON", 
   assert.equal(redigirSegredos(`x ${SEGREDO_BANCO} y`), "x [conteúdo sensível removido] y");
 });
 
+test("redigirSegredos cobre TOTP_ENCRYPTION_KEY e variaveis com _KEY", () => {
+  const originalTotp = process.env.TOTP_ENCRYPTION_KEY;
+  const originalChave = process.env.SERVICO_KEY_SENSIVEL;
+  const segredoTotp = "segredo-totp-teste-1234567890";
+  const segredoChave = "chave-generica-teste-0987654321";
+
+  process.env.TOTP_ENCRYPTION_KEY = segredoTotp;
+  process.env.SERVICO_KEY_SENSIVEL = segredoChave;
+
+  try {
+    const redigido = redigirSegredos(
+      `totp=${segredoTotp} key=${segredoChave}`,
+    );
+    assert.ok(!redigido.includes(segredoTotp));
+    assert.ok(!redigido.includes(segredoChave));
+    assert.match(redigido, /\[conteúdo sensível removido\]/);
+  } finally {
+    if (originalTotp === undefined) {
+      delete process.env.TOTP_ENCRYPTION_KEY;
+    } else {
+      process.env.TOTP_ENCRYPTION_KEY = originalTotp;
+    }
+    if (originalChave === undefined) {
+      delete process.env.SERVICO_KEY_SENSIVEL;
+    } else {
+      process.env.SERVICO_KEY_SENSIVEL = originalChave;
+    }
+  }
+});
+
 test("limparDados trata referências circulares sem lançar erro", () => {
   const dados = { nome: "ok" };
   dados.self = dados;

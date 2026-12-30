@@ -18,6 +18,7 @@ const PAGINAS = [
   "noticias",
   "relatorios",
   "metas",
+  "conta",
 ];
 
 function ler(arquivo) {
@@ -26,7 +27,7 @@ function ler(arquivo) {
 
 const GLIFOS_ANTIGOS = ["⌂", "▤", "⇄", "▣", "↻", "↗", "▧", "▥", "◎", "＋", "↪"];
 
-test("montarShell gera exatamente 9 links de navegação e marca a página ativa", () => {
+test("montarShell gera exatamente 10 links de navegação e marca a página ativa", () => {
   const html = montarShell({
     pagina: "movimentacoes",
     titulo: "Movimentações",
@@ -34,8 +35,8 @@ test("montarShell gera exatamente 9 links de navegação e marca a página ativa
     usuario: true,
   });
 
-  assert.equal(NAVEGACAO.length, 9);
-  assert.equal((html.match(/<a\s/g) || []).length, 9);
+  assert.equal(NAVEGACAO.length, 10);
+  assert.equal((html.match(/<a\s/g) || []).length, 10);
   assert.equal((html.match(/aria-current="page"/g) || []).length, 1);
 
   const linkAtivo = html.match(/<a[^>]*aria-current="page"[^>]*>[\s\S]*?<\/a>/);
@@ -65,7 +66,7 @@ test("montarShell usa a marca Leon$, sem glifos antigos nem textos legados", () 
     assert.ok(!html.includes(texto), `texto legado ainda presente: ${texto}`);
   }
 
-  for (const texto of ["Dashboard", "Minhas contas", "Movimentações", "Cartões", "Assinaturas", "Investimentos", "Notícias do Mercado", "Relatórios", "Metas financeiras"]) {
+  for (const texto of ["Dashboard", "Minhas contas", "Movimentações", "Cartões", "Assinaturas", "Investimentos", "Notícias do Mercado", "Relatórios", "Metas financeiras", "Minha conta"]) {
     assert.ok(html.includes(texto), `item de navegação ausente: ${texto}`);
   }
 });
@@ -124,7 +125,7 @@ test("base.css define reset, tipografia, foco visível e reduced-motion", () => 
   assert.match(css, /prefers-reduced-motion:\s*reduce/);
 });
 
-test("as 9 páginas internas usam o shell único, tokens e assets da marca Leon$", () => {
+test("as 10 páginas internas usam o shell único, tokens e assets da marca Leon$", () => {
   for (const pagina of PAGINAS) {
     const arquivo = `frontend/${pagina}.html`;
     const html = ler(arquivo);

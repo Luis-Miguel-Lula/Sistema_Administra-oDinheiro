@@ -1,13 +1,15 @@
 const fs = require("fs");
 const mysql = require("mysql2/promise");
 require("dotenv").config();
+const { registrarErro, registrarInfo, registrarAviso } = require("./utils/logger");
 
 const VALORES_FALSOS = new Set(["", "0", "false", "off", "no", "nao", "não", "disabled", "disable"]);
 
 // Monta a configuração de TLS do MySQL a partir das variáveis de ambiente.
 // DB_SSL=true/required habilita TLS validando o certificado do servidor;
-// DB_SSL_CA aponta para o certificado CA (PEM); DB_SSL_REJECT_UNAUTHORIZED=false
-// só deve ser usado como último recurso em ambientes controlados.
+// DB_SSL_CA aceita um caminho de arquivo PEM ou o proprio PEM no valor;
+// DB_SSL_REJECT_UNAUTHORIZED=false só deve ser usado como último recurso em
+// ambientes controlados (ex.: rede privada sem CA gerenciada disponível).
 function obterSslBanco(env = process.env) {
   const valor = String(env.DB_SSL || "").trim().toLowerCase();
 
@@ -29,10 +31,14 @@ function obterSslBanco(env = process.env) {
     ),
   };
 
-  const caminhoCa = String(env.DB_SSL_CA || "").trim();
+  const caInformada = String(env.DB_SSL_CA || "").trim();
 
-  if (caminhoCa) {
-    ssl.ca = fs.readFileSync(caminhoCa, "utf8");
+  if (caInformada) {
+    if (caInformada.includes("-----BEGIN CERTIFICATE-----")) {
+      ssl.ca = caInformada;
+    } else {
+      ssl.ca = fs.readFileSync(caInformada, "utf8");
+    }
   }
 
   return ssl;
@@ -59,6 +65,20 @@ function obterConfiguracaoBanco(env = process.env) {
   }
 
   return configuracao;
+}
+
+function descreverTlsBanco(env = process.env) {
+  const ssl = obterSslBanco(env);
+
+  if (!ssl) {
+    return "desligado";
+  }
+
+  if (ssl.rejectUnauthorized) {
+    return ssl.ca ? "validado-com-ca" : "validado-com-cas-do-sistema";
+  }
+
+  return "criptografado-sem-validacao";
 }
 
 // Valida as variáveis obrigatórias antes de abrir conexões.
@@ -99,11 +119,25 @@ async function testarConexao() {
   try {
     const conexao = await pool.getConnection();
 
-    console.log("MySQL conectado com sucesso!");
+    registrarInfo("MySQL conectado com sucesso!");
+
+    const modoTls = descreverTlsBanco(process.env);
+
+    if (modoTls === "criptografado-sem-validacao") {
+      registrarAviso(
+        "banco",
+        "TLS ativo sem validacao de certificado. Configure DB_SSL_CA ou use a rede privada do provedor.",
+      );
+    } else if (modoTls === "desligado" && process.env.NODE_ENV === "production") {
+      registrarAviso(
+        "banco",
+        "Conexao com o MySQL sem TLS explicito; prefira rede privada do provedor.",
+      );
+    }
 
     conexao.release();
   } catch (erro) {
-    console.error("Erro ao conectar ao MySQL:", erro.message);
+    registrarErro("conexao-mysql", erro);
     throw erro;
   }
 }
@@ -114,4 +148,5 @@ module.exports = {
   validarConfiguracaoBanco,
   obterConfiguracaoBanco,
   obterSslBanco,
+  descreverTlsBanco,
 };

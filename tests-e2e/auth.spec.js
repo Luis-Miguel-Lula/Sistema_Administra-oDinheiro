@@ -107,10 +107,13 @@ test("login valida campos inline e mostra erro da API em role=alert sem alert()"
   await expect(email).toBeFocused();
 
   await email.fill("email-invalido");
+  // Senhas legadas curtas continuam aceitas no login (a política forte
+  // vale para criar ou redefinir a senha).
   await senha.fill("123");
   await btnEntrar.click();
   await expect(page.locator("#erroEmailLogin")).toContainText("e-mail válido");
-  await expect(page.locator("#erroSenhaLogin")).toContainText("8 caracteres");
+  await expect(page.locator("#erroSenhaLogin")).toBeHidden();
+  await expect(senha).not.toHaveAttribute("aria-invalid", "true");
 
   let corpoEnviado = null;
   await page.route("**/api/auth/login", async (rota) => {
@@ -266,7 +269,16 @@ test("cadastro valida inline, envia payload correto e navega para o dashboard", 
   await page.locator("#emailCadastro").fill("maria@exemplo.com");
   await page.locator("#senhaCadastro").fill("curta");
   await btn.click();
-  await expect(page.locator("#erroSenhaCadastro")).toContainText("8 caracteres");
+  await expect(page.locator("#erroSenhaCadastro")).toContainText("12 e 72 caracteres");
+
+  // A senha continua inválida até combinar letras e números e não repetir
+  // um único caractere.
+
+  await page.locator("#senhaCadastro").fill("senhasemnumero");
+  await btn.click();
+  await expect(page.locator("#erroSenhaCadastro")).toContainText(
+    "combinar letras e números",
+  );
 
   let corpo = null;
   await page.route("**/api/auth/cadastro", async (rota) => {
@@ -454,7 +466,7 @@ test("redefinir senha valida inline, envia token e senha e redireciona para /ent
   await page.locator("#novaSenha").fill("curta");
   await page.locator("#confirmarSenha").fill("curta");
   await page.locator("#btnRedefinir").click();
-  await expect(page.locator("#erroNovaSenha")).toContainText("8 e 72 caracteres");
+  await expect(page.locator("#erroNovaSenha")).toContainText("12 e 72 caracteres");
 
   let corpo = null;
   await page.route("**/api/auth/redefinir-senha", async (rota) => {
@@ -474,4 +486,449 @@ test("redefinir senha valida inline, envia token e senha e redireciona para /ent
   await page.waitForURL("**/entrar.html", { timeout: 6000 });
   const alertas = await page.evaluate(() => window.__alertas);
   expect(alertas).toEqual([]);
+});
+
+test("cadastro com e-mail pendente redireciona para a verificação", async ({
+  page,
+}) => {
+  await prepararSemAlertas(page);
+  await page.route("**/verificar-email.html", (rota) =>
+    rota.fulfill({
+      status: 200,
+      contentType: "text/html; charset=utf-8",
+      body: "<!doctype html><html lang='pt-BR'><body><h1>Verificar e-mail</h1></body></html>",
+    }),
+  );
+  await page.route("**/api/auth/cadastro", (rota) =>
+    rota.fulfill({
+      status: 201,
+      json: {
+        mensagem: "Cadastro realizado com sucesso!",
+        verificacaoEmail: { pendente: true, enviado: true },
+      },
+    }),
+  );
+
+  await page.goto(`${servidor.url}/entrar.html?aba=cadastro`);
+  await page.locator("#nomeCadastro").fill("Maria Silva");
+  await page.locator("#emailCadastro").fill("maria@exemplo.com");
+  await page.locator("#senhaCadastro").fill("Cacau-Forte-4821");
+  await page.locator("#aceiteTermosCadastro").check();
+  await page.locator("#btnCadastrar").click();
+
+  await page.waitForURL("**/verificar-email.html");
+  await expect(
+    page.getByRole("heading", { name: "Verificar e-mail" }),
+  ).toBeVisible();
+});
+
+test("login com 2FA pede código, tolera erro e conclui a autenticação", async ({
+  page,
+}) => {
+  await prepararSemAlertas(page);
+  await interceptarDashboard(page);
+  await page.goto(`${servidor.url}/entrar.html`);
+
+  let corpoLogin = null;
+  await page.route("**/api/auth/login", async (rota) => {
+    corpoLogin = rota.request().postDataJSON();
+    await rota.fulfill({
+      json: {
+        mensagem: "Informe o código do seu aplicativo autenticador.",
+        doisFatores: { necessario: true, desafio: "desafio-assinado" },
+        verificacaoEmail: { pendente: false },
+      },
+    });
+  });
+
+  let corpo2fa = null;
+  let tentativas = 0;
+  await page.route("**/api/auth/2fa/verificar", async (rota) => {
+    corpo2fa = rota.request().postDataJSON();
+    tentativas += 1;
+    if (tentativas === 1) {
+      await rota.fulfill({
+        status: 401,
+        json: {
+          erro: "Código de verificação inválido.",
+          codigo: "DOIS_FATORES_INVALIDO",
+        },
+      });
+      return;
+    }
+    await rota.fulfill({
+      json: {
+        mensagem: "Login realizado com sucesso!",
+        termos: { pendente: false },
+        verificacaoEmail: { pendente: false },
+      },
+    });
+  });
+
+  await page.locator("#emailLogin").fill("maria@exemplo.com");
+  await page.locator("#senhaLogin").fill("senha-segura-123");
+  await page.locator("#btnEntrar").click();
+
+  await expect(page.locator("#camposLogin")).toBeHidden();
+  await expect(page.locator("#etapaDoisFatores")).toBeVisible();
+  await expect(page.locator("#codigoDoisFatores")).toBeFocused();
+
+  await page.locator("#btnVerificarDoisFatores").click();
+  await expect(page.locator("#erroCodigoDoisFatores")).toContainText(
+    "Informe o código de verificação.",
+  );
+
+  await page.locator("#codigoDoisFatores").fill("000000");
+  await page.locator("#btnVerificarDoisFatores").click();
+  await expect(page.locator("#erroCodigoDoisFatores")).toContainText(
+    "Código de verificação inválido.",
+  );
+  expect(corpo2fa).toEqual({ desafio: "desafio-assinado", codigo: "000000" });
+
+  await page.locator("#codigoDoisFatores").fill("123456");
+  await page.locator("#btnVerificarDoisFatores").click();
+  await page.waitForURL("**/dashboard.html");
+
+  expect(corpoLogin).toEqual({
+    email: "maria@exemplo.com",
+    senha: "senha-segura-123",
+  });
+  expect(corpo2fa).toEqual({ desafio: "desafio-assinado", codigo: "123456" });
+  expect(await page.evaluate(() => window.__alertas)).toEqual([]);
+});
+
+test("desafio 2FA expirado volta ao início do login com aviso", async ({
+  page,
+}) => {
+  await prepararSemAlertas(page);
+  await page.goto(`${servidor.url}/entrar.html`);
+
+  await page.route("**/api/auth/login", (rota) =>
+    rota.fulfill({
+      json: {
+        doisFatores: { necessario: true, desafio: "desafio-expirado" },
+      },
+    }),
+  );
+  await page.route("**/api/auth/2fa/verificar", (rota) =>
+    rota.fulfill({
+      status: 401,
+      json: {
+        erro: "Desafio expirado ou inválido. Entre novamente.",
+        codigo: "DOIS_FATORES_EXPIRADO",
+      },
+    }),
+  );
+
+  await page.locator("#emailLogin").fill("maria@exemplo.com");
+  await page.locator("#senhaLogin").fill("senha-segura-123");
+  await page.locator("#btnEntrar").click();
+  await expect(page.locator("#etapaDoisFatores")).toBeVisible();
+
+  await page.locator("#codigoDoisFatores").fill("123456");
+  await page.locator("#btnVerificarDoisFatores").click();
+
+  await expect(page.locator("#camposLogin")).toBeVisible();
+  await expect(page.locator("#etapaDoisFatores")).toBeHidden();
+  await expect(page.locator("#mensagemLogin")).toContainText(
+    "Desafio expirado ou inválido",
+  );
+  await expect(page.locator("#senhaLogin")).toHaveValue("");
+});
+
+test("verificação de e-mail com token confirma e limpa a URL", async ({
+  page,
+}) => {
+  let corpo = null;
+  await page.route("**/api/auth/verificar-email", async (rota) => {
+    corpo = rota.request().postDataJSON();
+    await rota.fulfill({
+      json: { mensagem: "E-mail verificado com sucesso!" },
+    });
+  });
+
+  const token = "a".repeat(64);
+  await page.goto(`${servidor.url}/verificar-email.html?token=${token}`);
+
+  await expect(page.locator("#blocoSucesso")).toBeVisible();
+  await expect(page.locator("#mensagemSucesso")).toContainText(
+    "E-mail verificado com sucesso!",
+  );
+  expect(corpo).toEqual({ token });
+  expect(new URL(page.url()).search).toBe("");
+});
+
+test("verificação de e-mail com token inválido não chama a API", async ({
+  page,
+}) => {
+  let chamadas = 0;
+  await page.route("**/api/auth/verificar-email", (rota) => {
+    chamadas += 1;
+    return rota.fulfill({ json: {} });
+  });
+
+  await page.goto(`${servidor.url}/verificar-email.html?token=abc`);
+
+  await expect(page.locator("#mensagemVerificacao")).toContainText(
+    "Link de verificação inválido",
+  );
+  await expect(page.locator("#blocoAcoes")).toBeVisible();
+  expect(chamadas).toBe(0);
+});
+
+test("verificação pendente mostra o e-mail e reenvia o link", async ({
+  page,
+}) => {
+  await prepararSemAlertas(page);
+  await page.route("**/api/auth/me", (rota) =>
+    rota.fulfill({
+      json: {
+        usuario: { id_usuario: 7, nome: "Maria Silva", email: "maria@exemplo.com" },
+        termos: { pendente: false },
+        verificacaoEmail: { pendente: true, verificadoEm: null },
+        seguranca: { doisFatoresAtivo: false, emailVerificado: false },
+      },
+    }),
+  );
+
+  let corpoReenvio = null;
+  await page.route("**/api/auth/reenviar-verificacao", async (rota) => {
+    corpoReenvio = rota.request().postDataJSON();
+    await rota.fulfill({
+      json: {
+        mensagem: "Enviamos um novo link de verificação para o seu e-mail.",
+        verificacaoEmail: { pendente: true, enviado: true },
+      },
+    });
+  });
+
+  await page.goto(`${servidor.url}/verificar-email.html`);
+
+  await expect(page.locator("#emailPendente")).toHaveText("maria@exemplo.com");
+  await expect(page.locator("#blocoPendente")).toBeVisible();
+
+  await page.locator("#btnReenviar").click();
+  await expect(page.locator("#mensagemVerificacao")).toContainText(
+    "Enviamos um novo link de verificação",
+  );
+  await expect(page.locator("#btnReenviar")).toBeEnabled();
+  expect(corpoReenvio).toEqual({});
+
+  const transbordo = await page.evaluate(
+    () => document.documentElement.scrollWidth > window.innerWidth + 1,
+  );
+  expect(transbordo).toBe(false);
+});
+
+test("minha conta exibe status, ativa 2FA e exporta os dados em JSON", async ({
+  page,
+}) => {
+  await prepararSemAlertas(page);
+  let doisFatoresAtivo = false;
+
+  await page.route("**/api/auth/me", (rota) =>
+    rota.fulfill({
+      json: {
+        usuario: {
+          id_usuario: 7,
+          nome: "Maria Silva",
+          email: "maria@exemplo.com",
+        },
+        termos: { versaoAtual: "1.0", pendente: false, versaoAceita: "1.0" },
+        verificacaoEmail: { pendente: false },
+        seguranca: { doisFatoresAtivo, emailVerificado: true },
+      },
+    }),
+  );
+
+  await page.route("**/api/auth/2fa/configurar", (rota) =>
+    rota.fulfill({
+      json: {
+        mensagem: "Configure o aplicativo autenticador e confirme o código.",
+        chaveManual: "JBSWY3DPEHPK3PXP",
+        conta: "maria@exemplo.com",
+        emissor: "Leon$",
+      },
+    }),
+  );
+
+  let corpoAtivar = null;
+  await page.route("**/api/auth/2fa/ativar", async (rota) => {
+    corpoAtivar = rota.request().postDataJSON();
+    doisFatoresAtivo = true;
+    await rota.fulfill({
+      json: {
+        mensagem: "Autenticação em dois fatores ativada.",
+        codigosRecuperacao: ["AAAAA-BBBBB", "CCCCC-DDDDD"],
+        seguranca: { doisFatoresAtivo: true },
+      },
+    });
+  });
+
+  let corpoExportar = null;
+  await page.route("**/api/auth/exportar", (rota) => {
+    corpoExportar = rota.request().postDataJSON();
+    return rota.fulfill({
+      json: {
+        exportadoEm: "2026-12-29T12:00:00.000Z",
+        versaoFormato: "1.0",
+        usuario: { nome: "Maria Silva", email: "maria@exemplo.com" },
+        dados: { contas: [] },
+      },
+    });
+  });
+
+  await page.goto(`${servidor.url}/conta.html`);
+
+  await expect(page.locator("#nomeConta")).toHaveText("Maria Silva");
+  await expect(page.locator("#emailConta")).toHaveText("maria@exemplo.com");
+  await expect(page.locator("#statusEmail")).toHaveText("Verificado");
+  await expect(page.locator("#status2fa")).toHaveText("Desativado");
+  await expect(page.locator("#doisFatoresInativo")).toBeVisible();
+  await expect(page.locator("#doisFatoresAtivo")).toBeHidden();
+
+  await page.locator("#btnConfigurar2fa").click();
+  await expect(page.locator("#chaveManual")).toHaveText("JBSWY3DPEHPK3PXP");
+  await expect(page.locator("#contaAutenticador")).toHaveText(
+    "maria@exemplo.com",
+  );
+  await expect(page.locator("#doisFatoresConfigurando")).toBeVisible();
+
+  await page.locator("#codigoAtivar2fa").fill("123456");
+  await page.locator("#btnAtivar2fa").click();
+
+  await expect(
+    page.locator("#listaCodigosRecuperacao li"),
+  ).toHaveCount(2);
+  await expect(page.locator("#listaCodigosRecuperacao")).toContainText(
+    "AAAAA-BBBBB",
+  );
+  await expect(page.locator("#doisFatoresAtivo")).toBeVisible();
+  await expect(page.locator("#status2fa")).toHaveText("Ativo");
+  expect(corpoAtivar).toEqual({ codigo: "123456" });
+
+  await page.locator("#senhaExportacao").fill("Cacau-Forte-4821");
+  await page.locator("#codigoExportacao").fill("123456");
+  const [download] = await Promise.all([
+    page.waitForEvent("download"),
+    page.locator("#btnExportarDados").click(),
+  ]);
+  expect(corpoExportar).toEqual({
+    senha: "Cacau-Forte-4821",
+    codigo: "123456",
+  });
+  expect(download.suggestedFilename()).toBe("leon-dados.json");
+  await expect(page.locator("#statusExportacao")).toContainText(
+    "Exportação gerada",
+  );
+
+  const transbordo = await page.evaluate(
+    () => document.documentElement.scrollWidth > window.innerWidth + 1,
+  );
+  expect(transbordo).toBe(false);
+  expect(await page.evaluate(() => window.__alertas)).toEqual([]);
+});
+
+test("minha conta exige senha, 2FA e confirmação EXCLUIR para excluir", async ({
+  page,
+}) => {
+  await prepararSemAlertas(page);
+  await page.route("**/entrar.html", (rota) =>
+    rota.fulfill({
+      status: 200,
+      contentType: "text/html; charset=utf-8",
+      body: "<!doctype html><html lang='pt-BR'><body><h1>Entrar</h1></body></html>",
+    }),
+  );
+  await page.route("**/api/auth/me", (rota) =>
+    rota.fulfill({
+      json: {
+        usuario: {
+          id_usuario: 7,
+          nome: "Maria Silva",
+          email: "maria@exemplo.com",
+        },
+        termos: { pendente: false, versaoAceita: "1.0" },
+        verificacaoEmail: { pendente: false },
+        seguranca: { doisFatoresAtivo: true, emailVerificado: true },
+      },
+    }),
+  );
+
+  let corpoExclusao = null;
+  await page.route("**/api/auth/conta", async (rota) => {
+    expect(rota.request().method()).toBe("DELETE");
+    corpoExclusao = rota.request().postDataJSON();
+    await rota.fulfill({
+      json: { mensagem: "Conta e dados excluídos permanentemente." },
+    });
+  });
+
+  await page.goto(`${servidor.url}/conta.html`);
+  await expect(page.locator("#status2fa")).toHaveText("Ativo");
+
+  await page.locator("#btnAbrirExclusao").click();
+  await expect(page.locator("#formExcluirConta")).toBeVisible();
+  await expect(page.locator("#campoCodigoExclusao")).toBeVisible();
+
+  await page.locator("#btnExcluirConta").click();
+  await expect(page.locator("#erroSenhaExclusao")).toContainText(
+    "Informe sua senha",
+  );
+
+  await page.locator("#senhaExclusao").fill("Cacau-Forte-4821");
+  await page.locator("#btnExcluirConta").click();
+  await expect(page.locator("#erroCodigoExclusao")).toContainText(
+    "código do autenticador",
+  );
+
+  await page.locator("#codigoExclusao").fill("123456");
+  await page.locator("#confirmacaoExclusao").fill("excluir");
+  await page.locator("#btnExcluirConta").click();
+  await expect(page.locator("#erroConfirmacaoExclusao")).toContainText(
+    "EXCLUIR",
+  );
+
+  await page.locator("#confirmacaoExclusao").fill("EXCLUIR");
+  await page.locator("#btnExcluirConta").click();
+  await page.waitForURL("**/entrar.html");
+
+  expect(corpoExclusao).toEqual({
+    senha: "Cacau-Forte-4821",
+    codigo: "123456",
+    confirmacao: "EXCLUIR",
+  });
+  expect(await page.evaluate(() => window.__alertas)).toEqual([]);
+});
+
+test("desativar 2FA com senha incorreta mostra erro sem redirecionar", async ({
+  page,
+}) => {
+  await prepararSemAlertas(page);
+  await page.route("**/api/auth/me", (rota) =>
+    rota.fulfill({
+      json: {
+        usuario: { nome: "Maria Silva", email: "maria@exemplo.com" },
+        termos: { pendente: false, versaoAceita: "1.0" },
+        verificacaoEmail: { pendente: false },
+        seguranca: { doisFatoresAtivo: true, emailVerificado: true },
+      },
+    }),
+  );
+  await page.route("**/api/auth/2fa/desativar", (rota) =>
+    rota.fulfill({ status: 401, json: { erro: "Senha incorreta." } }),
+  );
+
+  await page.goto(`${servidor.url}/conta.html`);
+  await expect(page.locator("#doisFatoresAtivo")).toBeVisible();
+
+  await page.locator("#senhaDesativar2fa").fill("senha-errada-123");
+  await page.locator("#codigoDesativar2fa").fill("123456");
+  await page.locator("#btnDesativar2fa").click();
+
+  await expect(page.locator("#erroSenhaDesativar2fa")).toContainText(
+    "Senha incorreta.",
+  );
+  expect(new URL(page.url()).pathname).toBe("/conta.html");
+  await expect(page.locator("#btnDesativar2fa")).toBeEnabled();
 });

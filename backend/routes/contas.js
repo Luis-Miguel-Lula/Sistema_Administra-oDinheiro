@@ -7,6 +7,7 @@ const {
   textoOpcional,
   numeroOuTextoNumerico,
 } = require("../utils/validacao");
+const { registrarErro, registrarInfo, registrarAviso } = require("../utils/logger");
 
 const router = express.Router();
 
@@ -73,7 +74,7 @@ router.get("/", async (req, res) => {
 
     res.json(contas);
   } catch (erro) {
-    console.error(erro);
+    registrarErro("contas", erro);
 
     res.status(500).json({
       erro: "Não foi possível carregar as contas.",
@@ -151,7 +152,7 @@ router.post("/", async (req, res) => {
       id_conta: resultado.insertId,
     });
   } catch (erro) {
-    console.error(erro);
+    registrarErro("contas", erro);
 
     res.status(500).json({
       erro: "Erro ao cadastrar conta.",
@@ -220,7 +221,7 @@ router.put("/:id", async (req, res) => {
       mensagem: "Conta atualizada com sucesso!",
     });
   } catch (erro) {
-    console.error(erro);
+    registrarErro("contas", erro);
 
     res.status(500).json({
       erro: "Erro ao atualizar conta.",
@@ -261,7 +262,7 @@ router.patch("/:id/desativar", async (req, res) => {
       mensagem: "Conta desativada com sucesso!",
     });
   } catch (erro) {
-    console.error(erro);
+    registrarErro("contas", erro);
 
     res.status(500).json({
       erro: "Erro ao desativar conta.",
