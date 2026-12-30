@@ -341,6 +341,18 @@
   font-size: var(--texto-xs);
 }
 
+.auth-aviso-lgpd {
+  margin-top: 10px;
+  line-height: 1.5;
+}
+
+.auth-aviso-lgpd a {
+  color: var(--cor-tigre-escuro);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
 /* ---------- Páginas de recuperação / redefinição ---------- */
 
 .auth-painel-simples .auth-painel-form {

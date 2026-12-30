@@ -22,6 +22,26 @@ for (const pagina of [
     titulo: "Política de Privacidade do Leon$",
     outro: "termos.html",
   },
+  {
+    arquivo: "cookies.html",
+    titulo: "Política de Cookies do Leon$",
+    outro: "privacidade.html",
+  },
+  {
+    arquivo: "reembolso.html",
+    titulo: "Política de Reembolso do Leon$",
+    outro: "termos.html",
+  },
+  {
+    arquivo: "acessibilidade.html",
+    titulo: "Acessibilidade do Leon$",
+    outro: "cookies.html",
+  },
+  {
+    arquivo: "transparencia.html",
+    titulo: "Transparência do Leon$",
+    outro: "privacidade.html",
+  },
 ]) {
   test(`${pagina.arquivo} exibe conteúdo legal acessível e sem transbordo`, async ({
     page,
@@ -65,4 +85,30 @@ test("landing e telas de autenticação linkam Termos e Privacidade", async ({
       page.locator('.auth-rodape a[href="privacidade.html"]'),
     ).toBeVisible();
   }
+});
+
+test("aviso de cookies aparece uma vez, é acessível e pode ser dispensado", async ({
+  page,
+}) => {
+  await page.goto(`${servidor.url}/index.html`);
+
+  const aviso = page.locator('[data-aviso-cookies]');
+  await expect(aviso).toBeVisible();
+  await expect(aviso.getByRole("button", { name: "Entendi" })).toBeVisible();
+  await expect(aviso.locator('a[href="cookies.html"]')).toBeVisible();
+
+  await aviso.getByRole("button", { name: "Entendi" }).click();
+  await expect(aviso).toHaveCount(0);
+
+  await page.reload();
+  await expect(page.locator('[data-aviso-cookies]')).toHaveCount(0);
+});
+
+test("cadastro informa o tratamento de dados conforme a LGPD", async ({ page }) => {
+  await page.goto(`${servidor.url}/entrar.html?aba=cadastro`);
+
+  await expect(
+    page.locator('.auth-aviso-lgpd a[href="privacidade.html"]'),
+  ).toBeVisible();
+  await expect(page.locator('a[href="cookies.html"]').first()).toBeVisible();
 });

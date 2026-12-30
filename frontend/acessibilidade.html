@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#2F2524" />
+    <meta
+      name="description"
+      content="Acessibilidade do Leon$: compromisso com WCAG 2.1 AA, navegação por teclado, contraste, textos alternativos e respeito a preferências de movimento."
+    />
+    <title>Acessibilidade | Leon$</title>
+    <link rel="icon" type="image/svg+xml" href="assets/logo/leon-favicon.svg" />
+    <link rel="stylesheet" href="css/tokens.css" />
+    <link rel="stylesheet" href="css/base.css" />
+    <link rel="stylesheet" href="css/legal.css" />
+  </head>
+
+  <body class="pagina-legal">
+    <a class="pular-link" href="#conteudoLegal">Pular para o conteúdo</a>
+
+    <header class="legal-topo">
+      <div class="legal-topo-interno">
+        <a class="legal-marca" href="index.html" aria-label="Leon$ — página inicial">
+          <img src="assets/mascote/leon-logo.svg" alt="" width="40" height="40" />
+          <img src="assets/logo/leon-wordmark.svg" alt="Leon$" width="104" height="37" />
+        </a>
+
+        <nav class="legal-nav" aria-label="Navegação legal">
+          <a href="termos.html">Termos de Uso</a>
+          <a href="privacidade.html">Privacidade</a>
+          <a href="cookies.html">Cookies</a>
+          <a href="reembolso.html">Reembolso</a>
+          <a href="acessibilidade.html" aria-current="page">Acessibilidade</a>
+          <a href="transparencia.html">Transparência</a>
+          <a href="entrar.html">Entrar</a>
+        </nav>
+      </div>
+    </header>
+
+    <main class="legal-principal" id="conteudoLegal">
+      <header class="legal-cabecalho">
+        <p class="legal-etiqueta">Atualizado em 30/12/2026</p>
+        <h1>Acessibilidade do Leon$</h1>
+        <p>
+          O Leon$ busca ser utilizável por todas as pessoas, incluindo quem usa
+          leitor de tela, navegação por teclado, zoom ou prefere menos animação.
+          Esta página descreve o que já está implementado e como relatar
+          barreiras.
+        </p>
+      </header>
+
+      <div class="legal-conteudo">
+        <section class="legal-secao" aria-labelledby="acess-compromisso">
+          <h2 id="acess-compromisso">1. Compromisso</h2>
+          <p>
+            O desenvolvimento do site segue boas práticas de acessibilidade e os
+            critérios das Diretrizes de Acessibilidade para Conteúdo Web
+            (WCAG) 2.1, nível AA, no que se aplica às telas e funcionalidades
+            atuais. Não há certificação externa de acessibilidade; esta é uma
+            declaração de compromisso e de medidas técnicas adotadas.
+          </p>
+        </section>
+
+        <section class="legal-secao" aria-labelledby="acess-medidas">
+          <h2 id="acess-medidas">2. Medidas implementadas</h2>
+          <ul>
+            <li>estrutura semântica com <code>lang="pt-BR"</code>, títulos hierárquicos, navegação, <code>main</code> e rodapé;</li>
+            <li>link “Pular para o conteúdo” ou “Pular para o formulário” em todas as páginas;</li>
+            <li>navegação por teclado com foco visível e ordem lógica de tabulação;</li>
+            <li>diálogos com foco gerenciado, fechamento por <code>Escape</code> e retorno de foco;</li>
+            <li>contraste de cores verificado nos pares de texto e fundo da paleta, atendendo ao nível AA;</li>
+            <li>textos alternativos em imagens informativas e <code>alt=""</code> com <code>aria-hidden="true"</code> em imagens decorativas;</li>
+            <li>respeito à preferência <code>prefers-reduced-motion</code> para reduzir animações e transições;</li>
+            <li>formulários com rótulos, dicas, mensagens de erro associadas por <code>aria-describedby</code>, <code>aria-invalid</code> e regiões de status;</li>
+            <li>layout responsivo que suporta ampliação de zoom e telas menores.</li>
+          </ul>
+        </section>
+
+        <section class="legal-secao" aria-labelledby="acess-verificacao">
+          <h2 id="acess-verificacao">3. Verificação</h2>
+          <p>
+            O projeto mantém testes automatizados de interface e de unidade que
+            cobrem fluxos principais, navegação, estados de erro e estrutura
+            semântica. Relatos de barreiras são analisados e corrigidos conforme
+            a gravidade e a prioridade.
+          </p>
+        </section>
+
+        <section class="legal-secao" aria-labelledby="acess-limites">
+          <h2 id="acess-limites">4. Limitações conhecidas</h2>
+          <ul>
+            <li>
+              as notícias do mercado são fornecidas por terceiros (NewsData) e
+              as imagens exibidas podem ter descrição limitada; por isso usamos
+              texto alternativo genérico e identificamos a fonte e o link da
+              notícia;
+            </li>
+            <li>
+              conteúdo externo aberto em nova aba depende das práticas de
+              acessibilidade do site de origem.
+            </li>
+          </ul>
+        </section>
+
+        <section class="legal-secao" aria-labelledby="acess-contato">
+          <h2 id="acess-contato">5. Relatar uma barreira</h2>
+          <p>
+            Se encontrar dificuldade de acesso, envie um e-mail para
+            <a href="mailto:luismiguelms0503@gmail.com?subject=Acessibilidade%20-%20Leon%24">luismiguelms0503@gmail.com</a>
+            com o assunto “Acessibilidade”, informando a página, o dispositivo
+            ou tecnologia assistiva usada e o que aconteceu. Responderemos em
+            prazo razoável e buscaremos uma alternativa de acesso.
+          </p>
+        </section>
+      </div>
+    </main>
+
+    <footer class="legal-rodape">
+      <span>Leon$ · Finanças pessoais</span>
+      <span class="legal-rodape-links">
+        <a href="termos.html">Termos de Uso</a>
+        <a href="privacidade.html">Política de Privacidade</a>
+        <a href="cookies.html">Política de Cookies</a>
+        <a href="reembolso.html">Política de Reembolso</a>
+        <a href="acessibilidade.html">Acessibilidade</a>
+        <a href="transparencia.html">Transparência</a>
+        <a href="index.html">Página inicial</a>
+        <a href="mailto:luismiguelms0503@gmail.com">Contato: luismiguelms0503@gmail.com</a>
+      </span>
+    </footer>
+
+    <script src="js/aviso-cookies.js"></script>
+  </body>
+</html>
